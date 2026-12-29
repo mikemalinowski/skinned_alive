@@ -20,6 +20,9 @@ log = logging.getLogger(__name__)
 UNLOCKED = "Follows the selection. Click to stay on this item."
 LOCKED = "Stays on this item. Click to follow the selection."
 
+# -- How many items back the history goes
+MOST_HISTORY = 100
+
 
 # ----------------------------------------------------------------------------------------------------------------------
 class TraitsPanel(skinned_alive.Panel):
@@ -27,6 +30,9 @@ class TraitsPanel(skinned_alive.Panel):
     Shows the item which was selected last, with a tab for each of its traits
     which has a widget. The lock keeps it on one item, and a second panel can be
     opened to see two.
+
+    The back and forward buttons select the items it has shown again, as a web
+    browser does with pages. Each panel has a history of its own.
     """
 
     identifier = "traits"
@@ -67,6 +73,21 @@ class TraitsPanel(skinned_alive.Panel):
         # -- is selected
         self._notice = ""
 
+        # -- The items which were shown, oldest first, and where in them the one
+        # -- shown last is
+        self._history: list[weakref.ref] = []
+        self._history_index = -1
+        self._back_button = library.FlatIconButton(
+            icon_path=resources.icon("chevron_left"),
+            tool_tip="Back to the item shown before",
+        )
+        self._back_button.clicked.connect(self._on_back_clicked)
+        self._forward_button = library.FlatIconButton(
+            icon_path=resources.icon("chevron_right"),
+            tool_tip="Forward to the item shown after",
+        )
+        self._forward_button.clicked.connect(self._on_forward_clicked)
+
         self._is_locked = False
         self._lock_button = library.FlatIconButton(
             icon_path=resources.icon("unlock"),
@@ -103,13 +124,17 @@ class TraitsPanel(skinned_alive.Panel):
     # ------------------------------------------------------------------------------------------------------------------
     def header_widgets(self) -> list[QtWidgets.QWidget]:
         """
-        Gives the lock.
+        Gives the buttons to go back and forward, and the lock.
 
         Returns:
-            The button.
+            The buttons.
 
         """
-        return [self._lock_button]
+        return [
+            self._back_button,
+            self._forward_button,
+            self._lock_button,
+        ]
 
     # -- State
     # ------------------------------------------------------------------------------------------------------------------
@@ -198,6 +223,8 @@ class TraitsPanel(skinned_alive.Panel):
             item = None if self._notice else scene.selection().last_item()
 
         self._show_item(item=item)
+        self._add_to_history(item=item)
+        self._update_history_buttons()
         self._follow(scene=scene, item=item)
 
     # ------------------------------------------------------------------------------------------------------------------
@@ -271,6 +298,89 @@ class TraitsPanel(skinned_alive.Panel):
             log.exception(f"Could not make the widget of the {trait.identifier!r} trait")
             return None
 
+    # -- History
+    # ------------------------------------------------------------------------------------------------------------------
+    def _add_to_history(self, item: skinned_alive.Item | None) -> None:
+        """
+        Notes the item which is shown. Those which going forward led to are dropped,
+        unless it is the item the history is at already.
+
+        Args:
+            item: The item, or None for none, which is not noted.
+
+        """
+        if item is None:
+            return
+        if self._history and self._history[self._history_index]() is item:
+            return
+
+        self._history = [
+            *self._history[:self._history_index + 1],
+            weakref.ref(item),
+        ][-MOST_HISTORY:]
+        self._history_index = len(self._history) - 1
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def _history_index_towards(self, step: int) -> int | None:
+        """
+        Finds where in the history going back or forward leads. Items which are not
+        in the scene are passed over, as deleting one can be undone.
+
+        Args:
+            step: -1 to go back, or 1 to go forward.
+
+        Returns:
+            The index, or None if there is nowhere to go.
+
+        """
+        # -- A locked panel stays on its item
+        if self.is_locked():
+            return None
+
+        # -- With nothing shown, back is the item which was shown last
+        shown = self.item()
+        index = self._history_index
+        if shown is not None or step > 0:
+            index += step
+
+        scene = self.application().scene()
+        while 0 <= index < len(self._history):
+            item = self._history[index]()
+            if item is not None and item is not shown and scene.find_item(guid=item.guid()) is item:
+                return index
+            index += step
+        return None
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def _update_history_buttons(self) -> None:
+        """
+        Enables the buttons which lead somewhere.
+
+        """
+        self._back_button.setEnabled(self._history_index_towards(step=-1) is not None)
+        self._forward_button.setEnabled(self._history_index_towards(step=1) is not None)
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def _go_through_history(self, step: int) -> None:
+        """
+        Selects the item shown before or after this one, and so shows it. Selecting
+        it keeps the panel in step with everything else which follows the selection.
+
+        Args:
+            step: -1 to go back, or 1 to go forward.
+
+        """
+        index = self._history_index_towards(step=step)
+        if index is None:
+            return
+
+        self._history_index = index
+        self._notice = ""
+        self.application().scene().selection().select_items(items=[self._history[index]()])
+
+        # -- It may have been selected all along, and then nothing says so
+        self._refresh_timer.start()
+
     # -- What the scene says
     # ------------------------------------------------------------------------------------------------------------------
     def _follow(self, scene: skinned_alive.Scene, item: skinned_alive.Item | None) -> None:
@@ -286,7 +396,7 @@ class TraitsPanel(skinned_alive.Panel):
             signals=[scene.selection().changed],
             slot=self._on_selection_changed,
         )
-        signals = [self.application().scene_changed, scene.item_removed]
+        signals = [self.application().scene_changed, scene.item_added, scene.item_removed]
         if item is not None:
             signals += [item.traits_changed, item.trait(constants.DEFAULT_TRAIT).name_changed]
         self.follow(
@@ -318,6 +428,28 @@ class TraitsPanel(skinned_alive.Panel):
         self._refresh_timer.start()
 
     # -- What the user asks for
+    # ------------------------------------------------------------------------------------------------------------------
+    def _on_back_clicked(self, *args: Any) -> None:
+        """
+        Goes back to the item shown before this one.
+
+        Args:
+            *args: Whatever the signal passes, which is not used.
+
+        """
+        self._go_through_history(step=-1)
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def _on_forward_clicked(self, *args: Any) -> None:
+        """
+        Goes forward to the item which was left by going back.
+
+        Args:
+            *args: Whatever the signal passes, which is not used.
+
+        """
+        self._go_through_history(step=1)
+
     # ------------------------------------------------------------------------------------------------------------------
     def _on_lock_clicked(self, *args: Any) -> None:
         """

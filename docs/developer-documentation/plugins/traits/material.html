@@ -73,11 +73,12 @@ body.add_material(mat)                         # 0: the slot index</code></pre>
 <div class="api-class k-trait">
     <header>
         <h3>MaterialTrait <span class="badge trait">ItemTrait</span></h3>
-        <div class="path">skinned_alive/extensions/traits/plugins/material.py</div>
+        <div class="path">skinned_alive/extensions/traits/plugins/material/material.py</div>
         <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/traits.html#contract">ItemTrait</a> has is available too.</p>
     </header>
     <div class="body">
 <!-- members:plugin:traits:material -->
+<div class="member" id="MaterialTrait.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>() → <span class="r">ui.MaterialTexturesWidget</span></div><div class="desc">Gives the file paths of the textures as a widget. <span class="returns">Returns: A new MaterialTexturesWidget for this material.</span></div></div>
 <div class="member" id="MaterialTrait.diffuse_texture"><span class="flags"></span><div class="sig"><span class="n">diffuse_texture</span>()</div><div class="desc">Returns the diffuse texture. <span class="returns">Returns: The texture item.</span></div></div>
 <div class="member" id="MaterialTrait.set_diffuse_texture"><span class="flags"><span class="badge undo" title="One undo step">undo · Set diffuse texture</span></span><div class="sig"><span class="n">set_diffuse_texture</span>(<span class="p">texture</span>)</div><div class="desc">Sets the diffuse texture. A file path changes the path of the current texture, while a texture item replaces it. <span class="returns">Returns: <code>None</code> for the caller, and the previous texture item as the undo data. Nothing is recorded here when given a path or the current texture.</span></div></div>
 <div class="member" id="MaterialTrait.normal_texture"><span class="flags"></span><div class="sig"><span class="n">normal_texture</span>()</div><div class="desc">Returns the normal texture. <span class="returns">Returns: The texture item.</span></div></div>

@@ -48,6 +48,7 @@ from numpy.typing import NDArray
 import skinned_alive
 from skinned_alive import resources
 from skinned_alive.lib import MeshData
+from . import ui
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -123,6 +124,17 @@ class MeshTrait(skinned_alive.ItemTrait):
 
         # -- Every edit, to either shape, emits changed
         self.changed.connect(self._on_mesh_changed)
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def ui(self) -> ui.MeshMaterialsWidget:
+        """
+        Gives the materials of the mesh as a widget.
+
+        Returns:
+            A new MeshMaterialsWidget for this mesh.
+
+        """
+        return ui.MeshMaterialsWidget(mesh=self)
 
     # -- Parameters
     # ------------------------------------------------------------------------------------------------------------------

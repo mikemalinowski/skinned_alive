@@ -1,5 +1,6 @@
 import skinned_alive
 from skinned_alive import constants, resources
+from . import ui
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -28,6 +29,17 @@ class MaterialTrait(skinned_alive.ItemTrait):
         self._diffuse_texture = self.item().scene().add_item("texture")
         self._normal_texture = self.item().scene().add_item("texture")
         self._specular_texture = self.item().scene().add_item("texture")
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def ui(self) -> ui.MaterialTexturesWidget:
+        """
+        Gives the file paths of the textures as a widget.
+
+        Returns:
+            A new MaterialTexturesWidget for this material.
+
+        """
+        return ui.MaterialTexturesWidget(material=self)
 
     # ------------------------------------------------------------------------------------------------------------------
     def diffuse_texture(self):

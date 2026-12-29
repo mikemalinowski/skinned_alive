@@ -20,9 +20,10 @@
 <p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/panels/traits.html">Traits</a>.</p>
 
 <h2 id="overview">Overview</h2>
-<p>There is a tab down the left, with the name of the trait, for each trait which implements <code>ui()</code>, and the page is the widget it returns. Every item has at least that of <a href="../traits/default.html"><code>default</code></a>, with its name and visibility, which comes last. <code>skin</code>, <code>blendshape</code> and <code>deformer_stack</code> have one too.</p>
+<p>There is a tab down the left, with the name of the trait, for each trait which implements <code>ui()</code>, and the page is the widget it returns. Every item has at least that of <a href="../traits/default.html"><code>default</code></a>, with its name and visibility, which comes last. <code>mesh</code>, <code>material</code>, <code>skin</code>, <code>blendshape</code> and <code>deformer_stack</code> have one too.</p>
 <ul>
     <li>The tab you choose stays chosen for the next item which has that trait.</li>
+    <li>The arrows in the title bar go back and forward through the items the panel has shown. They change the selection, which the panel then follows. Each copy has its own history, which is not saved. Deleted items are passed over, and a locked panel goes nowhere.</li>
     <li>The lock in the title bar keeps the panel on its item, whatever is selected. If that item is deleted the panel says so, and follows the selection again.</li>
     <li>Each click on the menu entry opens another copy. Lock one to compare two items.</li>
 </ul>

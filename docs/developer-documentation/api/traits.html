@@ -141,11 +141,12 @@
 <section class="api-class k-trait" id="MeshTrait">
     <header>
         <h3>MeshTrait <span class="badge trait">trait · "mesh"</span></h3>
-        <div class="path">skinned_alive/extensions/traits/plugins/mesh.py</div>
+        <div class="path">skinned_alive/extensions/traits/plugins/mesh/mesh.py</div>
         <p>Requires <code>hierarchical</code>, <code>transform</code>. <a href="../plugins/traits/mesh.html">Guide →</a></p>
     </header>
     <div class="body">
 <!-- members:plugin:traits:mesh -->
+<div class="member" id="MeshTrait.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>() → <span class="r">ui.MeshMaterialsWidget</span></div><div class="desc">Gives the materials of the mesh as a widget. <span class="returns">Returns: A new MeshMaterialsWidget for this mesh.</span></div></div>
 <div class="member" id="MeshTrait.vertex_count"><span class="flags"></span><div class="sig"><span class="n">vertex_count</span>() → <span class="r">int</span></div><div class="desc">Returns the number of vertices. <span class="returns">Returns: The number of vertices as an int.</span></div></div>
 <div class="member" id="MeshTrait.face_count"><span class="flags"></span><div class="sig"><span class="n">face_count</span>() → <span class="r">int</span></div><div class="desc">Returns the number of faces. <span class="returns">Returns: The number of faces as an int.</span></div></div>
 <div class="member" id="MeshTrait.corner_count"><span class="flags"></span><div class="sig"><span class="n">corner_count</span>() → <span class="r">int</span></div><div class="desc">Returns the number of corners. This is the sum of the corners of every face, e.g. 11 for two quads and a triangle. <span class="returns">Returns: The number of corners as an int.</span></div></div>
@@ -402,11 +403,12 @@
 <section class="api-class k-trait" id="MaterialTrait">
     <header>
         <h3>MaterialTrait <span class="badge trait">trait · "material"</span></h3>
-        <div class="path">skinned_alive/extensions/traits/plugins/material.py</div>
+        <div class="path">skinned_alive/extensions/traits/plugins/material/material.py</div>
         <p>Requires nothing. <a href="../plugins/traits/material.html">Guide →</a></p>
     </header>
     <div class="body">
 <!-- members:plugin:traits:material -->
+<div class="member" id="MaterialTrait.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>() → <span class="r">ui.MaterialTexturesWidget</span></div><div class="desc">Gives the file paths of the textures as a widget. <span class="returns">Returns: A new MaterialTexturesWidget for this material.</span></div></div>
 <div class="member" id="MaterialTrait.diffuse_texture"><span class="flags"></span><div class="sig"><span class="n">diffuse_texture</span>()</div><div class="desc">Returns the diffuse texture. <span class="returns">Returns: The texture item.</span></div></div>
 <div class="member" id="MaterialTrait.set_diffuse_texture"><span class="flags"><span class="badge undo" title="One undo step">undo · Set diffuse texture</span></span><div class="sig"><span class="n">set_diffuse_texture</span>(<span class="p">texture</span>)</div><div class="desc">Sets the diffuse texture. A file path changes the path of the current texture, while a texture item replaces it. <span class="returns">Returns: <code>None</code> for the caller, and the previous texture item as the undo data. Nothing is recorded here when given a path or the current texture.</span></div></div>
 <div class="member" id="MaterialTrait.normal_texture"><span class="flags"></span><div class="sig"><span class="n">normal_texture</span>()</div><div class="desc">Returns the normal texture. <span class="returns">Returns: The texture item.</span></div></div>

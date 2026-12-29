@@ -13,7 +13,7 @@ import numpy as np
 import pygfx as gfx
 from numpy.typing import NDArray
 
-from ..lib.types.mesh import MeshData, face_normals, polygon_edges, triangulate
+from ..lib.types.mesh import MeshData, face_normals, fan_triangles, polygon_edges, triangulate
 from . import layers
 from .conversion import to_gfx_matrix
 
@@ -85,9 +85,10 @@ class MeshObject:
             side=material.side,
         )
 
-        # -- The topology the triangles were built for, so they are only built
-        # -- again when it changes
+        # -- The topology the geometry was built for, so it is only built again
+        # -- when it changes
         self._topology_key: tuple | None = None
+        self._fan = np.zeros((0, 3), dtype=np.uint32)
         self._triangles = np.zeros((0, 3), dtype=np.uint32)
 
         # -- Whether each face was drawn last time, or None when all of them were
@@ -136,14 +137,18 @@ class MeshObject:
             )
             normals[missing] = face_normals(mesh_data=mesh_data, positions=positions)[corner_faces[missing]]
 
-        # -- Only triangulate again when the topology has changed
         topology_key = (
             id(mesh_data.face_vertex_indices.base),
             len(corner_vertices),
             len(mesh_data.face_vertex_counts),
         )
+
+        # -- How a face is cut depends on its shape, so moving the points can change it
         if topology_key != self._topology_key:
-            self._triangles = triangulate(mesh_data=mesh_data)
+            self._fan = fan_triangles(mesh_data=mesh_data)
+        triangles = triangulate(mesh_data=mesh_data, fan=self._fan)
+        is_recut = not np.array_equal(triangles, self._triangles)
+        self._triangles = triangles
 
         corner_positions = positions[corner_vertices]
         geometry = self.world_object.geometry
@@ -159,7 +164,7 @@ class MeshObject:
             geometry.positions.update_full()
             geometry.normals.update_full()
 
-            if not _is_same_visibility(face_visibility, self._face_visibility):
+            if is_recut or not _is_same_visibility(face_visibility, self._face_visibility):
                 geometry.indices.data[:] = self._drawn_triangles(
                     mesh_data=mesh_data,
                     face_visibility=face_visibility,

@@ -2,6 +2,7 @@
 The generic tabs down the left of a page, with no scene.
 """
 import os
+import weakref
 
 import pytest
 
@@ -123,3 +124,22 @@ def test_names_are_cut_short_when_there_is_no_room():
     assert long.shown_text() != "Deformer stack"
     assert not widget.grab().isNull()
     widget.close()
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+def test_the_buttons_do_not_keep_the_widget():
+    """
+    The widget goes as soon as nothing holds it, even with its old buttons waiting to
+    be deleted. If they held it, deleting the last of them would crash.
+
+    """
+    widget = library.VerticalTabWidget()
+    widget.set_tabs([
+        library.VerticalTab(key=key, label=key, create=lambda: None)
+        for key in ("a", "b")
+    ])
+    widget.set_tabs([])
+    reference = weakref.ref(widget)
+    del widget
+    assert reference() is None
+    QtCore.QCoreApplication.sendPostedEvents(None, QtCore.QEvent.DeferredDelete)

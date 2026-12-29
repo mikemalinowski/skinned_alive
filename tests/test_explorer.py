@@ -761,7 +761,7 @@ def test_traits_follow_the_selection(app, items, create_panel, caplog):
     assert shown() == ("", [], None)
     assert panel._message.text() == "Nothing is selected"
     selection.select_items([items["body"]])
-    assert shown() == ("body", ["default"], "default")
+    assert shown() == ("body", ["mesh", "default"], "mesh")
 
     selection.select_items([items["body_skin"]])
     assert shown() == ("body_skin", ["skin", "default"], "skin")
@@ -832,3 +832,124 @@ def test_unlocking_goes_to_the_selection(app, items, create_panel):
     panel.set_locked(False)
     process_events()
     assert panel.item() is items["leg"]
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+def test_traits_go_back_and_forward(app, items, create_panel):
+    """
+    The buttons go through the items which were shown, as in a web browser. Selecting
+    something else after going back drops what was ahead.
+
+    """
+    panel = create_panel("traits")
+    back, forward = panel._back_button, panel._forward_button
+
+    def show(name):
+        """
+        Selects an item.
+
+        Args:
+            name: Its name in items.
+
+        """
+        app.selection().select_items([items[name]])
+        process_events()
+
+    def press(button):
+        """
+        Clicks a button.
+
+        Args:
+            button: The button.
+
+        Returns:
+            The item shown afterwards.
+
+        """
+        QtTest.QTest.mouseClick(button, QtCore.Qt.LeftButton)
+        process_events()
+        return panel.item()
+
+    assert not back.isEnabled() and not forward.isEnabled()
+    for name in ("root", "arm", "body"):
+        show(name)
+    assert back.isEnabled() and not forward.isEnabled()
+
+    assert press(back) is items["arm"]
+    assert app.selection().last_item() is items["arm"]
+    assert press(back) is items["root"]
+    assert not back.isEnabled()
+    assert press(forward) is items["arm"]
+    show("leg")
+    assert not forward.isEnabled()
+    assert press(back) is items["arm"]
+
+    # -- With nothing selected, back is what was shown last
+    app.selection().clear()
+    process_events()
+    assert panel.item() is None
+    assert press(back) is items["arm"]
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+def test_the_history_of_traits_passes_over_deleted_items(app, items, create_panel):
+    """
+    A deleted item is passed over until it is back. A locked panel goes nowhere, and
+    neither does one which shows another scene.
+
+    """
+    panel = create_panel("traits")
+    for name in ("root", "body", "leg"):
+        app.selection().select_items([items[name]])
+        process_events()
+
+    items["body"].delete()
+    process_events()
+    assert panel._history_index_towards(step=-1) == 0
+    items["root"].delete()
+    process_events()
+    assert not panel._back_button.isEnabled()
+    skinned_alive.undo()
+    skinned_alive.undo()
+    process_events()
+    app.selection().select_items([items["leg"]])
+    process_events()
+    assert panel._back_button.isEnabled()
+
+    panel.set_locked(True)
+    process_events()
+    assert not panel._back_button.isEnabled()
+    panel.set_locked(False)
+    process_events()
+    assert panel._back_button.isEnabled()
+
+    app.new()
+    process_events()
+    assert not panel._back_button.isEnabled() and not panel._forward_button.isEnabled()
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+def test_from_a_mesh_to_its_material_and_back(app, items, create_panel):
+    """
+    Clicking a material on the mesh shows its textures, and back is the mesh again.
+
+    """
+    material = app.scene().add_item("material")
+    material.set_name("cloth")
+    items["body"].add_material(material)
+    panel = create_panel("traits")
+    app.selection().select_items([items["body"]])
+    process_events()
+
+    materials = next(
+        widget
+        for widget in panel.findChildren(QtWidgets.QWidget)
+        if type(widget).__name__ == "MeshMaterialsWidget"
+    )
+    QtTest.QTest.mouseClick(materials._list._rows[0], QtCore.Qt.LeftButton, pos=QtCore.QPoint(40, 10))
+    process_events()
+    assert panel.item() is material
+    assert panel._tabs.keys() == ["material", "default"]
+    QtTest.QTest.mouseClick(panel._back_button, QtCore.Qt.LeftButton)
+    process_events()
+    assert panel.item() is items["body"]

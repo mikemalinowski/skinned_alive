@@ -80,11 +80,12 @@ body.get_deformed_positions()[6]       # [1.5, 1.6, 0.0]: no deformers, so the r
 <div class="api-class k-trait">
     <header>
         <h3>MeshTrait <span class="badge trait">ItemTrait</span></h3>
-        <div class="path">skinned_alive/extensions/traits/plugins/mesh.py</div>
+        <div class="path">skinned_alive/extensions/traits/plugins/mesh/mesh.py</div>
         <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/traits.html#contract">ItemTrait</a> has is available too.</p>
     </header>
     <div class="body">
 <!-- members:plugin:traits:mesh -->
+<div class="member" id="MeshTrait.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>() → <span class="r">ui.MeshMaterialsWidget</span></div><div class="desc">Gives the materials of the mesh as a widget. <span class="returns">Returns: A new MeshMaterialsWidget for this mesh.</span></div></div>
 <div class="member" id="MeshTrait.vertex_count"><span class="flags"></span><div class="sig"><span class="n">vertex_count</span>() → <span class="r">int</span></div><div class="desc">Returns the number of vertices. <span class="returns">Returns: The number of vertices as an int.</span></div></div>
 <div class="member" id="MeshTrait.face_count"><span class="flags"></span><div class="sig"><span class="n">face_count</span>() → <span class="r">int</span></div><div class="desc">Returns the number of faces. <span class="returns">Returns: The number of faces as an int.</span></div></div>
 <div class="member" id="MeshTrait.corner_count"><span class="flags"></span><div class="sig"><span class="n">corner_count</span>() → <span class="r">int</span></div><div class="desc">Returns the number of corners. This is the sum of the corners of every face, e.g. 11 for two quads and a triangle. <span class="returns">Returns: The number of corners as an int.</span></div></div>

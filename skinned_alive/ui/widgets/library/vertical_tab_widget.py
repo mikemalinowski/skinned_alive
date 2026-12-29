@@ -2,10 +2,9 @@
 Pages with a column of names down the left to choose between them, which read
 upwards.
 """
-import functools
 import math
 from collections.abc import Callable, Sequence
-from typing import Any, NamedTuple
+from typing import NamedTuple
 
 from Qt import QtCore, QtGui, QtWidgets
 
@@ -262,7 +261,10 @@ class VerticalTabWidget(QtWidgets.QWidget):
                 colour=self._colour,
                 parent=self,
             )
-            button.clicked.connect(functools.partial(self._on_clicked, tab.key))
+
+            # -- Not a partial or lambda, which would keep this widget alive until its
+            # -- buttons are deleted, and then delete it from within the last of them
+            button.clicked.connect(self._on_clicked)
             self._tab_layout.insertWidget(position, button)
             self._buttons[tab.key] = button
 
@@ -325,14 +327,14 @@ class VerticalTabWidget(QtWidgets.QWidget):
         return area
 
     # ------------------------------------------------------------------------------------------------------------------
-    def _on_clicked(self, key: str, *args: Any) -> None:
+    def _on_clicked(self) -> None:
         """
-        Shows the page of a tab which was clicked.
-
-        Args:
-            key: The key of the tab.
-            *args: Whatever the signal passes, which is not used.
+        Shows the page of the tab whose button was clicked.
 
         """
-        self.set_current(key=key)
-        self.tab_clicked.emit(key)
+        button = self.sender()
+        for key, other in self._buttons.items():
+            if other is button:
+                self.set_current(key=key)
+                self.tab_clicked.emit(key)
+                return

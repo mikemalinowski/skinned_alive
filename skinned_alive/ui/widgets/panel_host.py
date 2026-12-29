@@ -230,6 +230,10 @@ class PanelDock(QtWidgets.QDockWidget):
             self._expanded_height = self.height()
 
         self.panel.setVisible(not collapsed)
+
+        # -- Once expanding has set a smallest height, Qt takes the one its own layout
+        # -- sets later for ours too, and would keep the dock that tall
+        self.setMinimumHeight(0)
         self.setMaximumHeight(self.collapsed_height() if collapsed else NO_MAXIMUM)
 
         # -- The height it had has gone to other docks, or to nothing when it is

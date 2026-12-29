@@ -17,7 +17,7 @@ import skinned_alive
 import skinned_alive.viewport
 from skinned_alive import preferences, resources
 from skinned_alive.application import canonical_key, split_key
-from skinned_alive.lib.types.mesh import triangulate
+from skinned_alive.lib.types.mesh import fan_triangles, triangulate
 from skinned_alive.ui.widgets import library
 from skinned_alive.ui.widgets.supporting import theme
 from skinned_alive.viewport.picking import seen_triangles
@@ -642,6 +642,7 @@ class _Surface:
         self.positions = np.zeros((0, 3))
         self.triangles = np.zeros((0, 3), dtype=np.int64)
         self._corners = self.triangles
+        self._fan = None
         self._matrix = np.identity(4)
         self._data = None
 
@@ -668,10 +669,15 @@ class _Surface:
             return
         self._is_stale = False
 
-        # -- The arrays share the memory of the faces for as long as they are the same
+        # -- The arrays share the memory of the faces for as long as they are the same.
+        # -- Moving the points can still change how a face is cut into triangles.
         faces = data.face_vertex_indices
-        if self._faces is None or len(faces) != len(self._faces) or not np.shares_memory(faces, self._faces):
-            self._corners = triangulate(mesh_data=data).astype(np.int64)
+        is_same = self._faces is not None and len(faces) == len(self._faces) and np.shares_memory(faces, self._faces)
+        if not is_same:
+            self._fan = fan_triangles(mesh_data=data)
+        corners = triangulate(mesh_data=data, fan=self._fan)
+        if not is_same or not np.array_equal(corners, self._corners):
+            self._corners = corners.astype(np.int64)
             self.triangles = np.asarray(faces, dtype=np.int64)[self._corners]
             self._faces = faces
 

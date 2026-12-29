@@ -512,6 +512,28 @@ def test_collapsing(host):
         assert dock.width() == 240
 
 
+# ----------------------------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("identifier", ["explorer", "traits", "bone_list"])
+def test_collapsing_again_after_expanding(host, identifier):
+    """
+    A panel shrinks to its header each time. Those written for these
+    tests always did, so this opens real ones.
+
+    """
+    host.parent().resize(1200, 1000)
+    docks = {
+        name: dock_of(host.open(name))
+        for name in ("explorer", "traits", "bone_list")
+    }
+    process_events()
+
+    dock = docks[identifier]
+    for collapsed in (True, False, True, False, True):
+        dock.header._collapse_button.click()
+        process_events()
+        assert dock.is_collapsed() == collapsed
+        assert (dock.height() == dock.collapsed_height()) == collapsed
+
 # -- The menu
 # ----------------------------------------------------------------------------------------------------------------------
 def test_the_menu(host):
