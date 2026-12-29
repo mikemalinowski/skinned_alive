@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undo &amp; redo · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-undo">Concepts</div>
+    <h1>Undo &amp; redo</h1>
+    <p class="lead">One history for everything. Plugins never talk to the undo library directly: they use five helpers exported from <code>skinned_alive</code>, so every trait, tool and selection change lands on the same stack.</p>
+</div>
+
+<div class="facts">
+    <div><dt>Stack</dt><dd>"skinned_alive"</dd></div>
+    <div><dt>Max depth</dt><dd>150 steps</dd></div>
+    <div><dt>Library</dt><dd>undostack, from pip</dd></div>
+    <div><dt>Exports</dt><dd>undoable · undo_chunk · undo_suspended · IgnoreUndo · undo · redo · undo_stack · UndoError</dd></div>
+</div>
+
+<h2 id="contract">The contract of an undoable method</h2>
+<p>An <code>@undoable</code> method returns a <strong>pair</strong>: what the caller gets, and the data the undoer needs. The undoer is attached with <code>.undoer</code> and receives the same arguments plus <code>undo_data</code>.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 940 260" width="940">
+    <defs><marker id="u1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <rect x="20" y="60" width="200" height="56" rx="10" fill="#1c222c" stroke="#3b4757"/>
+    <text x="120" y="84" fill="#d9dfe8" font-size="12.5" text-anchor="middle" class="mono">bone.set_name("arm")</text>
+    <text x="120" y="104" fill="#8b97a9" font-size="11" text-anchor="middle">caller</text>
+
+    <rect x="290" y="30" width="250" height="116" rx="12" fill="rgba(45,212,191,0.07)" stroke="#2dd4bf" stroke-width="1.5"/>
+    <text x="306" y="54" fill="#ffcb6b" font-size="12" class="mono">@undoable("Rename")</text>
+    <text x="306" y="74" fill="#82aaff" font-size="12.5" class="mono">set_name(self, name)</text>
+    <text x="306" y="98" fill="#8b97a9" font-size="11.5">changes state, emits changed</text>
+    <text x="306" y="124" fill="#c3e88d" font-size="12.5" class="mono">return True, "old_name"</text>
+
+    <rect x="620" y="30" width="140" height="56" rx="10" fill="#1c222c" stroke="#3b4757"/>
+    <text x="690" y="54" fill="#d9dfe8" font-size="12.5" text-anchor="middle" class="mono">True</text>
+    <text x="690" y="74" fill="#8b97a9" font-size="11" text-anchor="middle">back to the caller</text>
+
+    <rect x="620" y="110" width="300" height="56" rx="10" fill="rgba(248,113,113,0.08)" stroke="#f87171" stroke-width="1.5"/>
+    <text x="636" y="134" fill="#f87171" font-size="12.5" font-weight="700">step "Rename"</text>
+    <text x="636" y="154" fill="#8b97a9" font-size="11.5" class="mono">args=("arm",) · undo_data="old_name"</text>
+
+    <rect x="290" y="186" width="250" height="56" rx="10" fill="rgba(45,212,191,0.07)" stroke="#2dd4bf" stroke-dasharray="4 3"/>
+    <text x="306" y="208" fill="#ffcb6b" font-size="12" class="mono">@set_name.undoer</text>
+    <text x="306" y="228" fill="#82aaff" font-size="12.5" class="mono">undo_rename(self, name, undo_data)</text>
+
+    <g stroke-width="1.6" fill="none" marker-end="url(#u1)">
+        <path d="M220 88 H288" stroke="#5d6879"/>
+        <path d="M540 58 H618" stroke="#d9dfe8"/>
+        <path d="M540 118 C580 118, 580 138, 618 138" stroke="#f87171"/>
+        <path d="M770 166 C770 214, 600 214, 542 214" stroke="#f87171" stroke-dasharray="5 4"/>
+    </g>
+    <text x="780" y="200" fill="#fca5a5" font-size="11.5">undo() calls the undoer</text>
+    <text x="780" y="216" fill="#fca5a5" font-size="11.5">with the recorded data</text>
+</svg>
+</figure>
+
+<pre data-title="default.py (simplified)"><code>@skinned_alive.undoable("Rename")
+def set_name(self, name):
+    if name == self._name:
+        return True, skinned_alive.IgnoreUndo      # nothing changed, no step
+
+    original_name = self._name
+    self._name = name
+    self.changed.emit()
+    return True, original_name
+
+@set_name.undoer
+def _undo_set_name(self, name, undo_data):
+    self._name = undo_data
+    self.changed.emit()                              # same signals as the function</code></pre>
+
+<h2 id="rules">Rules for undoers</h2>
+<div class="grid c2">
+    <div class="callout rule" style="margin:0"><strong>Revert only direct changes</strong><p>Undoable calls the method made, on this trait or any other, are undone for you before the undoer runs.</p></div>
+    <div class="callout rule" style="margin:0"><strong>Direct changes come first</strong><p>Make direct changes before the undoable calls that build on them, so they unwind in the right order.</p></div>
+    <div class="callout rule" style="margin:0"><strong>Emit the same signals</strong><p>Listeners such as drawables and deformer stacks must hear about an undo exactly as they heard about the change.</p></div>
+    <div class="callout rule" style="margin:0"><strong>undo_data never changes</strong><p>Store a copy of anything edited in place, such as a list or a numpy array. The value types in <code>skinned_alive.lib</code> are immutable, so they need no copy.</p></div>
+</div>
+
+<h2 id="chunks">Grouping with <code>undo_chunk</code></h2>
+<p>A chunk turns everything recorded inside it into one step. It works as a context manager or a decorator, and is for code that only calls other undoable methods. Most public trait methods are chunks over small private <code>@undoable</code> methods.</p>
+
+<div class="split">
+<figure class="diagram" style="margin-top:0">
+<svg viewBox="0 0 440 300" width="440">
+    <rect x="20" y="20" width="400" height="260" rx="12" fill="rgba(248,113,113,0.05)" stroke="#f87171" stroke-width="1.5"/>
+    <text x="36" y="44" fill="#f87171" font-size="13" font-weight="700">one step · "Smooth weights"</text>
+    <g font-size="12" class="mono">
+        <rect x="40" y="60" width="360" height="90" rx="10" fill="rgba(45,212,191,0.05)" stroke="#2dd4bf" stroke-dasharray="4 3"/>
+        <text x="54" y="80" fill="#2dd4bf">chunk "Set weights"  (body skin)</text>
+        <rect x="60" y="92" width="320" height="22" rx="5" fill="#1c222c" stroke="#3b4757"/><text x="70" y="107" fill="#d9dfe8">_set_layer_weights(base, …)</text>
+        <rect x="60" y="118" width="320" height="22" rx="5" fill="#1c222c" stroke="#3b4757"/><text x="70" y="133" fill="#d9dfe8">_set_layer_weights(… match counts)</text>
+        <rect x="40" y="164" width="360" height="62" rx="10" fill="rgba(45,212,191,0.05)" stroke="#2dd4bf" stroke-dasharray="4 3"/>
+        <text x="54" y="184" fill="#2dd4bf">chunk "Set weights"  (arm skin)</text>
+        <rect x="60" y="196" width="320" height="22" rx="5" fill="#1c222c" stroke="#3b4757"/><text x="70" y="211" fill="#d9dfe8">_set_layer_weights(base, …)</text>
+    </g>
+    <text x="230" y="258" fill="#8b97a9" font-size="11.5" text-anchor="middle">nested chunks fold into the outermost one</text>
+</svg>
+</figure>
+<pre><code>import skinned_alive
+
+# -- As a context manager
+with skinned_alive.undo_chunk("Smooth weights"):
+    for mesh, vertex_ids in selected.items():
+        skin = skinned_alive.library("skinning").evaluated_skins(mesh)[0]
+        skin.set_weights_array(smoothed_for(mesh))
+
+# -- As a decorator
+@skinned_alive.undo_chunk("Align bones")
+def align(bones, target):
+    for bone in bones:
+        bone.set_position(target)</code></pre>
+</div>
+
+<h2 id="ignore-and-suspend">Recording nothing</h2>
+<div class="table-wrap"><table>
+    <thead><tr><th>Tool</th><th>Use it when</th><th>Effect</th></tr></thead>
+    <tbody>
+        <tr><td><code>return result, IgnoreUndo</code></td><td>The call changed nothing directly, such as renaming to the same name.</td><td>No step is added for this call. Undoable calls it made are still recorded.</td></tr>
+        <tr><td><code>with undo_suspended():</code></td><td>A change that does not belong in the history: a bone moved temporarily and back, or data derived from other data.</td><td>Nothing inside is recorded or undoable, so it must leave the history making sense.</td></tr>
+    </tbody>
+</table></div>
+<div class="callout warn"><strong>IgnoreUndo is not a way to hide changes</strong><p>It only says “this call changed nothing”. To keep a real change out of the history, use <code>undo_suspended()</code>.</p></div>
+
+<h2 id="try-it">Try it: one history</h2>
+<div class="widget k-undo" id="undo-demo">
+    <h4>A linear history</h4>
+    <div class="hint">Each button is a recorded step. Undo moves the marker back; doing something new after an undo discards the redo branch, exactly like the real stack.</div>
+    <div class="controls">
+        <button data-act="Add item">add_item("bone")</button>
+        <button data-act="Rename">set_name("arm")</button>
+        <button data-act="Set position">set_position(…)</button>
+        <button data-act="Add bone">skin.add_bone(arm)</button>
+        <button data-act="Set weights">set_weights(…)</button>
+        <span style="flex:1"></span>
+        <button data-op="undo">↶ undo</button>
+        <button data-op="redo">redo ↷</button>
+    </div>
+    <svg id="undo-svg" viewBox="0 0 900 110" width="100%"></svg>
+    <div class="out" id="undo-out"></div>
+</div>
+
+<h2 id="stack">The stack, for UI</h2>
+<p><code>skinned_alive.undo_stack()</code> gives the stack for undo menus and save prompts. There is one history for the whole process, and the <a href="../api/application.html">App</a> owns it: creating the App, <code>App.new()</code> and <code>App.open()</code> empty it and mark it clean, and a full <code>App.save()</code> marks it clean. <code>App.is_dirty()</code> asks the stack, and <kbd>Ctrl</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd> are App shortcuts for undo and redo.</p>
+<div class="table-wrap"><table>
+    <thead><tr><th>Member</th><th>Kind</th><th>Gives</th></tr></thead>
+    <tbody>
+        <tr><td><code>can_undo</code> · <code>can_redo</code></td><td>property</td><td>Whether there is anything to undo or redo.</td></tr>
+        <tr><td><code>undo_label</code> · <code>redo_label</code></td><td>property</td><td>The label of the next step, for “Undo Rename”.</td></tr>
+        <tr><td><code>undo_labels</code> · <code>redo_labels</code></td><td>property</td><td>Every label, most recent first.</td></tr>
+        <tr><td><code>undo(count)</code> · <code>redo(count)</code></td><td>method</td><td>Steps back or forward.</td></tr>
+        <tr><td><code>is_dirty</code> · <code>mark_clean()</code></td><td>property · method</td><td>Unsaved changes since the last <code>mark_clean()</code>. The App calls <code>mark_clean()</code>; use <code>App.is_dirty()</code>.</td></tr>
+        <tr><td><code>add_listener(cb)</code> · <code>remove_listener(cb)</code></td><td>method</td><td>Called with the stack on every change.</td></tr>
+        <tr><td><code>clear()</code></td><td>method</td><td>Empties the history. The App does this whenever the scene is replaced.</td></tr>
+        <tr><td><code>max_depth</code></td><td>attribute</td><td>150.</td></tr>
+    </tbody>
+</table></div>
+
+<h2 id="keep-alive">Items stay alive while they are in the history</h2>
+<p>Traits hold their item weakly. Each step made from a trait method holds that trait's item, so undoing never finds the item garbage collected, even after it has been removed from the scene. Undoing a removal puts back the <em>same</em> object.</p>
+
+<h2 id="errors">When an undo fails</h2>
+<p>If an undo or redo raises part way through, the history is cleared and <code>skinned_alive.UndoError</code> is raised: a half-undone history cannot be trusted.</p>
+
+<h2 id="testing">Testing a trait's undo</h2>
+<p><code>skinned_alive.testing.check_undo</code> runs an action, then undoes and redoes it (twice by default). After every undo the given items, and everything below them, must be exactly as they were; after every redo exactly as they were after the action. Caches such as <code>_world_matrix</code> and <code>_resolved_weights</code> are ignored. It raises an <code>AssertionError</code> naming the item, trait and attribute that differ.</p>
+<pre data-title="test_my_trait.py"><code>import skinned_alive
+from skinned_alive.testing import check_undo
+
+
+def test_rename():
+    bone = skinned_alive.Scene().add_item("bone")
+    check_undo(lambda: bone.set_name("arm"), bone)
+
+
+def test_add_bone():
+    scene = skinned_alive.Scene()
+    mesh, bone, skin = build_rig(scene)        # your own fixture
+    steps = check_undo(lambda: skin.add_bone(bone), mesh, skin)
+    assert steps == 1</code></pre>
+
+<script>
+window.pageInit = function () {
+    const svg = document.getElementById("undo-svg");
+    const out = document.getElementById("undo-out");
+    let steps = [];
+    let cursor = 0;
+    const draw = () => {
+        let html = `<line x1="10" y1="60" x2="890" y2="60" stroke="#2a3240" stroke-width="2"/>`;
+        steps.forEach((label, i) => {
+            const x = 20 + i * 140;
+            const done = i < cursor;
+            html += `<rect x="${x}" y="40" width="128" height="40" rx="8" fill="${done ? "rgba(248,113,113,0.12)" : "#161b23"}" stroke="${done ? "#f87171" : "#3b4757"}" stroke-dasharray="${done ? "" : "4 3"}"/>`;
+            html += `<text x="${x + 64}" y="65" fill="${done ? "#fca5a5" : "#5d6879"}" font-size="12.5" text-anchor="middle">${label}</text>`;
+        });
+        const mx = 14 + cursor * 140;
+        html += `<path d="M${mx} 22 V96" stroke="#fbbf24" stroke-width="2"/><text x="${mx}" y="16" fill="#fbbf24" font-size="11" text-anchor="middle">now</text>`;
+        svg.innerHTML = html;
+        out.textContent = `can_undo=${cursor > 0}  undo_label=${cursor ? JSON.stringify(steps[cursor - 1]) : "''"}  can_redo=${cursor < steps.length}  redo_label=${cursor < steps.length ? JSON.stringify(steps[cursor]) : "''"}`;
+    };
+    document.querySelectorAll("#undo-demo button").forEach(button => {
+        button.addEventListener("click", () => {
+            if (button.dataset.act) {
+                steps = steps.slice(0, cursor);
+                steps.push(button.dataset.act);
+                if (steps.length > 6) steps.shift();
+                cursor = steps.length;
+            } else if (button.dataset.op === "undo" && cursor > 0) cursor--;
+            else if (button.dataset.op === "redo" && cursor < steps.length) cursor++;
+            draw();
+        });
+    });
+    draw();
+};
+</script>
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

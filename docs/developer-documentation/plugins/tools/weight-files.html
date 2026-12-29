@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>weight_files · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>weight_files</code></h1>
+    <p class="lead">Saves weights to a file, and loads them onto a new layer of the meshes with the same names.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>weight_files</code></dd></div><div><dt>Class</dt><dd><code>WeightFilesTool</code></dd></div><div><dt>Label</dt><dd>Weight Files</dd></div><div><dt>Reads</dt><dd>the <code>vertices</code> selection, or every visible skin without one</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/weight_files/tool.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/weight-files.html">Weight Files</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>A <code>.weights</code> file is JSON. It has the weights with every layer combined, and the positions of the vertices at rest, so that they can still be found after the mesh has changed. Only the first skin of a mesh is saved. Loading adds an Override layer, so the result can be faded, compared or removed, and is one undo step.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Save Weights File</td><td>Saves the meshes with selected vertices, or every visible one when there are none</td></tr>
+<tr><td>Load Weights File</td><td>Loads onto a new layer</td></tr>
+<tr><td>Load Method</td><td>How to find each vertex. <b>Auto</b> goes by order when the mesh has not changed, and by position when it has. <b>Forced Vertex Id</b> always goes by order</td></tr>
+</table>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has a skinned mesh, and path: where to save
+tool = app.tool("weight_files")
+tool.save(path)
+tool.load(path)</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>WeightFilesTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/weight_files/tool.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:weight_files -->
+<div class="member" id="WeightFilesTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Starts with no file.</div></div>
+<div class="member" id="WeightFilesTool.save_with_prompt"><span class="flags"></span><div class="sig"><span class="n">save_with_prompt</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Asks for a file, and saves to it.</div></div>
+<div class="member" id="WeightFilesTool.save"><span class="flags"></span><div class="sig"><span class="n">save</span>(<span class="p">path</span>: <span class="t">str</span>) → <span class="r">bool</span></div><div class="desc">Saves the skinned meshes with selected vertices, or every visible one when there are none. <span class="returns">Returns: <code>True</code> if it was saved.</span></div></div>
+<div class="member" id="WeightFilesTool.meshes_to_save"><span class="flags"></span><div class="sig"><span class="n">meshes_to_save</span>() → <span class="r">list</span></div><div class="desc">Gives the meshes which would be saved. <span class="returns">Returns: The mesh items.</span></div></div>
+<div class="member" id="WeightFilesTool.load_with_prompt"><span class="flags"></span><div class="sig"><span class="n">load_with_prompt</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Asks for a file, and loads it.</div></div>
+<div class="member" id="WeightFilesTool.load"><span class="flags"></span><div class="sig"><span class="n">load</span>(<span class="p">path</span>: <span class="t">str</span>) → <span class="r">bool</span></div><div class="desc">Puts the weights of a file on a new layer of every skinned mesh it has the name of. All of the file is checked before anything changes. <span class="returns">Returns: <code>True</code> if anything was loaded.</span></div></div>
+<div class="member" id="WeightFilesTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/skin.html#editing">Editing and locks</a> <a class="btn" href="copy-weights-to-target-vertices.html">copy_weights_to_target_vertices</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

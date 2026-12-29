@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flood · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-painting">Painting tool</div>
+    <h1>Flood</h1>
+    <p class="lead">Paints every selected vertex at once, with the settings of the brush.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Painting domain (<kbd>2</kbd>), under Flood</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>A bone, and the vertices</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>The active <a href="../panels/skin-layers.html">skin layer</a> of each mesh</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/weight_flood/clip.webp" alt="Flood" loading="lazy"></figure>
+<ol class="steps">
+    <li><span>Select the bone, and the vertices to change.</span></li>
+    <li><span>Choose the mode, strength and value as for the <a href="../tools/weight-brush.html">brush</a>.</span></li>
+    <li><span>Press <strong>Flood</strong>.</span></li>
+</ol>
+<p>It paints what the brush would: the weights or the mask, in the same mode, with the same numbers.</p>
+<div class="callout warn"><strong>With no vertices selected</strong><p>It paints <strong>every visible skinned mesh</strong>. Undo brings them back.</p></div>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/weight-brush.html">Brush</a> <a class="btn" href="../tools/forward-flood.html">Forward Flood</a> <a class="btn" href="../tools/smooth-selected.html">Smooth Selected</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

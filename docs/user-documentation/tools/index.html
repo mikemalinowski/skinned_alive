@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every tool · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">Tools</div>
+    <h1>Every tool</h1>
+    <p class="lead">There are 38, in six domains. Choose a domain at the top right of the window, or with the keys 1 to 6. In the application, hold <kbd>Shift</kbd> over a tool for its help.</p>
+</div>
+
+<h2 id="selection"><span class="swatch" style="background:var(--selection)"></span>Selection</h2>
+<p>Choosing what to work on. Key <kbd>1</kbd>.</p>
+<div class="grid c3">
+    <a class="card accent-top k-selection" href="select.html"><h3>Select</h3><p>Selects vertices, bones, transforms and meshes by clicking or dragging in the viewport. It is always there, whichever other tool is running.</p></a>
+    <a class="card accent-top k-selection" href="resize-selection.html"><h3>Resize Selection</h3><p>Expands or contracts the selected vertices by one step along the edges of the mesh.</p></a>
+    <a class="card accent-top k-selection" href="isolate.html"><h3>Isolate</h3><p>Hides what is not selected, so you can work on part of a character with nothing in the way.</p></a>
+    <a class="card accent-top k-selection" href="focus.html"><h3>Focus</h3><p>Moves the camera to see the whole scene, or what is selected, without turning it.</p></a>
+</div>
+
+<h2 id="painting"><span class="swatch" style="background:var(--painting)"></span>Painting</h2>
+<p>Painting weights by hand. Key <kbd>2</kbd>.</p>
+<div class="grid c3">
+    <a class="card accent-top k-painting" href="weight-brush.html"><h3>Brush</h3><p>Paints the weights of the selected bone, or the mask of the active layer, with strokes on the surface.</p></a>
+    <a class="card accent-top k-painting" href="weight-flood.html"><h3>Flood</h3><p>Paints every selected vertex at once, with the settings of the brush.</p></a>
+</div>
+
+<h2 id="skinning"><span class="swatch" style="background:var(--skinning)"></span>Skinning</h2>
+<p>Weighting whole areas at once. Key <kbd>3</kbd>.</p>
+<div class="grid c3">
+    <a class="card accent-top k-skinning" href="copy-paste-weights.html"><h3>Copy and Paste Weights</h3><p>Copies the weights of one vertex, or the average of several, onto other vertices of any skinned mesh.</p></a>
+    <a class="card accent-top k-skinning" href="seam-copy.html"><h3>Copy Seam</h3><p>Keeps the seam between two meshes closed, such as where a head meets a body.</p></a>
+    <a class="card accent-top k-skinning" href="match-sides.html"><h3>Match Sides</h3><p>Gives both sides of something thick the same weights, so that they move together.</p></a>
+    <a class="card accent-top k-skinning" href="skin-lerp.html"><h3>Skin Lerp</h3><p>Blends the selected vertices between the weights of two others, with a slider.</p></a>
+    <a class="card accent-top k-skinning" href="forward-flood.html"><h3>Forward Flood</h3><p>Gives each selected vertex to one of the selected bones. It is a quick start for a spine or a tail.</p></a>
+    <a class="card accent-top k-skinning" href="tube-skin.html"><h3>Tube Skin</h3><p>Gives every vertex in a ring the same weights, so that a sleeve, a tail or a tube keeps its shape as it bends.</p></a>
+    <a class="card accent-top k-skinning" href="flood-line.html"><h3>Flood Line</h3><p>Spreads the selected bones along a line of vertices, such as down a tentacle or a belt.</p></a>
+    <a class="card accent-top k-skinning" href="gradient-stroke.html"><h3>Gradient Stroke</h3><p>Spreads the selected bones across the selected vertices, along a line you draw in the viewport.</p></a>
+    <a class="card accent-top k-skinning" href="copy-weights-to-target-vertices.html"><h3>Copy From Mesh</h3><p>Gives the selected vertices the weights of the closest place on another mesh. Use it to fit clothes to a body.</p></a>
+    <a class="card accent-top k-skinning" href="mirror-weights.html"><h3>Mirror Weights</h3><p>Gives one side of a mesh the mirrored weights of the other. The vertices do not have to match.</p></a>
+    <a class="card accent-top k-skinning" href="move-weights-to-bone.html"><h3>Move Weights To Bone</h3><p>Gives all of the weight of the selected bones to one other bone, and leaves every other bone as it is.</p></a>
+    <a class="card accent-top k-skinning" href="bone-limit.html"><h3>Bone Per Vertex Limit</h3><p>Takes the smallest weights off vertices which have too many bones, and sets the limit which every weight tool keeps to.</p></a>
+    <a class="card accent-top k-skinning" href="optimise-skin.html"><h3>Optimise Skin</h3><p>Takes off the weights of bones which hardly move a vertex.</p></a>
+    <a class="card accent-top k-skinning" href="add-all-bones-to-all-skins.html"><h3>Add All Bones To All Skins</h3><p>Lets every skin in the scene use every bone. The bones are added with no weight, so no mesh changes.</p></a>
+    <a class="card accent-top k-skinning" href="smooth-selected.html"><h3>Smooth Selected</h3><p>Moves the weights of the selected vertices towards those of their neighbours.</p></a>
+    <a class="card accent-top k-skinning" href="vertex-locks.html"><h3>Vertex Locks</h3><p>Locks vertices, so that no weight tool changes them. Use it to protect a part which is finished.</p></a>
+    <a class="card accent-top k-skinning" href="weight-files.html"><h3>Weight Files</h3><p>Saves weights to a file, and loads them onto a new layer of the meshes with the same names.</p></a>
+</div>
+
+<h2 id="transformation"><span class="swatch" style="background:var(--transformation)"></span>Transformation</h2>
+<p>Posing, and arranging skeletons. Key <kbd>4</kbd>.</p>
+<div class="grid c3">
+    <a class="card accent-top k-transformation" href="move.html"><h3>Move</h3><p>Moves what is selected, by dragging handles in the viewport.</p></a>
+    <a class="card accent-top k-transformation" href="rotate.html"><h3>Rotate</h3><p>Turns what is selected, by dragging handles in the viewport.</p></a>
+    <a class="card accent-top k-transformation" href="scale.html"><h3>Scale</h3><p>Scales what is selected, by dragging handles in the viewport.</p></a>
+    <a class="card accent-top k-transformation" href="match.html"><h3>Match</h3><p>Moves the selected items to a target, which is another item or the middle of some vertices.</p></a>
+    <a class="card accent-top k-transformation" href="aim.html"><h3>Aim</h3><p>Turns the selected items until one of their axes points at a target. They stay where they are.</p></a>
+    <a class="card accent-top k-transformation" href="mirror-transforms.html"><h3>Mirror Transforms</h3><p>Mirrors a pose across to the other side, or an item to its own mirror image.</p></a>
+    <a class="card accent-top k-transformation" href="align-axis.html"><h3>Align Axis</h3><p>Turns bones so that one axis points at the next bone, without moving any of them or the mesh.</p></a>
+</div>
+
+<h2 id="creation"><span class="swatch" style="background:var(--creation)"></span>Creation</h2>
+<p>Making bones, meshes and first skins. Key <kbd>5</kbd>.</p>
+<div class="grid c3">
+    <a class="card accent-top k-creation" href="transform-creation.html"><h3>Create Transform</h3><p>Adds a transform in the middle of what is selected, and deletes transforms without moving what is below them.</p></a>
+    <a class="card accent-top k-creation" href="bone-creation.html"><h3>Create Bone</h3><p>Adds a bone below the active item, and deletes a bone without losing its weight.</p></a>
+    <a class="card accent-top k-creation" href="build-chain.html"><h3>Build Chain</h3><p>Lays out a chain of bones by clicking in the viewport, each below the one before.</p></a>
+    <a class="card accent-top k-creation" href="duplicate-bones.html"><h3>Duplicate Bones</h3><p>Copies a bone, or a whole chain, and mirrors the copy if you want. That is how to make a right arm from a left one.</p></a>
+    <a class="card accent-top k-creation" href="duplicate-mesh.html"><h3>Duplicate Mesh</h3><p>Copies a mesh as it is at rest, with no skin, and hides the one it was copied from.</p></a>
+    <a class="card accent-top k-creation" href="mid-surface.html"><h3>Mid Surface</h3><p>Makes a mesh with no thickness half way through one which has some. Skin that, then give the weights back to both sides.</p></a>
+    <a class="card accent-top k-creation" href="create-skin.html"><h3>Create Skin</h3><p>Gives a mesh its first weights, or binds a skinned one again.</p></a>
+</div>
+
+<h2 id="connection"><span class="swatch" style="background:var(--connection)"></span>Connection</h2>
+<p>Working with Maya and Blender. Key <kbd>6</kbd>.</p>
+<div class="grid c3">
+    <a class="card accent-top k-connection" href="live-stream.html"><h3>Live Stream</h3><p>Poses the character here as it moves in Maya or Blender, so you can skin with the real motion in front of you.</p></a>
+</div>
+
+<h2 id="weights">What every weight tool does</h2>
+<p>Whatever changes weights, from the brush to a file being loaded, keeps to the same rules:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Rule</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td>Locks come first</td><td>A locked <a href="../panels/bone-list.html">bone</a>, <a href="../tools/vertex-locks.html">vertex</a> or <a href="../panels/weight-editor.html">cell</a> keeps its weight</td></tr>
+<tr><td>The others make room</td><td>When you change one bone, the unlocked ones give or take the difference, in proportion to what they had. With 0.5, 0.3 and 0.2, setting the first to 0.8 gives 0.8, 0.12 and 0.08</td></tr>
+<tr><td>There is a limit</td><td>A vertex keeps its strongest bones, up to the <a href="../tools/bone-limit.html">limit</a></td></tr>
+<tr><td>It adds up to one</td><td>The weights of a vertex always do, apart from on a transparent layer, where they can be less</td></tr>
+</tbody>
+</table></div>
+<ul>
+    <li>They change the active <a href="../panels/skin-layers.html">skin layer</a>, unless their page says otherwise.</li>
+    <li>A message at the bottom of the viewport says how much was held back.</li>
+    <li>Opening a file leaves its weights as they are, even over the limit.</li>
+</ul>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Select · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-selection">Selection tool</div>
+    <h1>Select</h1>
+    <p class="lead">Selects vertices, bones, transforms and meshes by clicking or dragging in the viewport. It is always there, whichever other tool is running.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Selection domain (<kbd>1</kbd>), under Select</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span><kbd>Q</kbd> stops the running tool and goes back to selecting</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>Each change of selection is a step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/select/clip.webp" alt="Select" loading="lazy"></figure>
+
+<h2 id="selecting">Selecting</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Do this</th><th>To</th></tr></thead>
+<tbody>
+<tr><td>Left click or drag</td><td>Select <strong>vertices</strong></td></tr>
+<tr><td>Middle click or drag</td><td>Select <strong>bones</strong>, transforms, and meshes which have no skin</td></tr>
+<tr><td>Hold <kbd>Shift</kbd></td><td>Add to what is selected</td></tr>
+<tr><td>Hold <kbd>Ctrl</kbd></td><td>Deselect</td></tr>
+<tr><td>Click on nothing</td><td>Deselect everything of that kind</td></tr>
+</tbody>
+</table></div>
+<p>The two buttons are kept apart. Selecting vertices never changes which bones are selected, and the other way round, so you can choose a bone and then the vertices to give it.</p>
+<p>The middle button works while other tools run as well. While you paint or draw a gradient it only selects bones, and a click on nothing leaves them alone, so you do not lose the bone you are painting by accident.</p>
+
+<h2 id="double-click">Double click</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Double click</th><th>Beside a selected vertex</th><th>Anywhere else</th></tr></thead>
+<tbody>
+<tr><td>On its own</td><td>Selects the edge loop through both</td><td>Selects the whole surface</td></tr>
+<tr><td>With <kbd>Shift</kbd></td><td>Adds the edge loop</td><td>Adds the whole surface</td></tr>
+<tr><td>With <kbd>Ctrl</kbd></td><td>Deselects the whole surface</td><td>Deselects the whole surface</td></tr>
+</tbody>
+</table></div>
+<p>A surface is one separate piece of a mesh. A loop ends at a border, at a pole, and beside a polygon which does not have four sides.</p>
+
+<h2 id="options">Options</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Drag Shape</td><td>Whether a drag draws a <strong>lasso</strong> or a <strong>box</strong></td></tr>
+<tr><td>Hidden Vertices</td><td>Whether a drag also selects vertices behind the surface. Bones are drawn over everything, so a drag always reaches them</td></tr>
+</tbody>
+</table></div>
+<div class="clips">
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/select_drag/clip.webp" alt="How a drag selects" loading="lazy"><figcaption><strong>How a drag selects</strong>. A lasso or a box, with or without the vertices behind the surface.</figcaption></figure>
+</div>
+<p>How far the mouse can move before a click becomes a drag is the <strong>Click Distance</strong> <a href="../preferences.html#tools">preference</a>.</p>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/resize-selection.html">Resize Selection</a> <a class="btn" href="../tools/isolate.html">Isolate</a> <a class="btn" href="../tools/focus.html">Focus</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

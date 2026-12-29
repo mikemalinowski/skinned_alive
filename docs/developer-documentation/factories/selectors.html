@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selection types factory · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-selector">Factories</div>
+    <h1>Selection types</h1>
+    <p class="lead">A scene keeps one selection per selection type, each independent of the others. A selection type says which items it can select, whether it holds components such as vertex ids, and how a viewport pick becomes something to select.</p>
+</div>
+
+<div class="facts">
+    <div><dt>Base class</dt><dd><code>skinned_alive.SelectionType</code></dd></div>
+    <div><dt>Factory</dt><dd><code>SelectionTypeFactory</code> · <code>selection_type_factory()</code></dd></div>
+    <div><dt>Folder</dt><dd><code>extensions/selectors/plugins</code></dd></div>
+    <div><dt>Versioning</dt><dd>same identifier → highest <code>priority</code> wins</dd></div>
+    <div><dt>Built in</dt><dd>4</dd></div>
+</div>
+
+<h2 id="types">Three selections, side by side</h2>
+<figure class="diagram">
+<svg viewBox="0 0 960 300" width="960">
+    <g font-size="12.5">
+        <rect x="20" y="20" width="290" height="250" rx="14" fill="rgba(251,191,36,0.05)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="40" y="50" fill="#fcd34d" font-weight="700" font-size="15" class="mono">"transforms"</text>
+        <text x="40" y="72" fill="#8b97a9" font-size="11.5">whole items with a transform</text>
+        <g class="mono" font-size="12">
+            <rect x="40" y="92" width="250" height="34" rx="7" fill="#161b23" stroke="#3b4757"/><text x="56" y="114" fill="#d9dfe8">root</text><text x="276" y="114" fill="#5d6879" text-anchor="end">None</text>
+            <rect x="40" y="134" width="250" height="34" rx="7" fill="#161b23" stroke="#3b4757"/><text x="56" y="156" fill="#d9dfe8">body</text><text x="276" y="156" fill="#5d6879" text-anchor="end">None</text>
+        </g>
+        <text x="40" y="200" fill="#8b97a9" font-size="11.5">move, rotate, parent, constrain</text>
+
+        <rect x="335" y="20" width="290" height="250" rx="14" fill="rgba(251,191,36,0.05)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="355" y="50" fill="#fcd34d" font-weight="700" font-size="15" class="mono">"bones"</text>
+        <text x="355" y="72" fill="#8b97a9" font-size="11.5">whole items with a bone · priority 2</text>
+        <g class="mono" font-size="12">
+            <rect x="355" y="92" width="250" height="34" rx="7" fill="#161b23" stroke="#3b4757"/><text x="371" y="114" fill="#d9dfe8">spine_02</text><text x="591" y="114" fill="#5d6879" text-anchor="end">None</text>
+        </g>
+        <text x="355" y="200" fill="#8b97a9" font-size="11.5">tools that move, rotate or parent bones;</text>
+        <text x="355" y="216" fill="#8b97a9" font-size="11.5">middle-click in the select tool</text>
+
+        <rect x="650" y="20" width="290" height="250" rx="14" fill="rgba(251,191,36,0.05)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="670" y="50" fill="#fcd34d" font-weight="700" font-size="15" class="mono">"vertices"</text>
+        <text x="670" y="72" fill="#8b97a9" font-size="11.5">vertex ids of meshes · holds_components</text>
+        <g class="mono" font-size="12">
+            <rect x="670" y="92" width="250" height="34" rx="7" fill="#161b23" stroke="#3b4757"/><text x="686" y="114" fill="#d9dfe8">body</text><text x="906" y="114" fill="#fcd34d" text-anchor="end">[12 13 40 41]</text>
+            <rect x="670" y="134" width="250" height="34" rx="7" fill="#161b23" stroke="#3b4757"/><text x="686" y="156" fill="#d9dfe8">eyes</text><text x="906" y="156" fill="#fcd34d" text-anchor="end">[0 1 2]</text>
+        </g>
+        <text x="670" y="200" fill="#8b97a9" font-size="11.5">weight painting, smoothing,</text>
+        <text x="670" y="216" fill="#8b97a9" font-size="11.5">left-click in the select tool</text>
+    </g>
+    <text x="480" y="292" fill="#8b97a9" font-size="12" text-anchor="middle">Selecting bones does not touch the vertex selection, and the other way round. Each is a dict of item → components (or None).</text>
+</svg>
+</figure>
+
+<h2 id="contract">The SelectionType contract</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Default</th><th>What it is for</th></tr></thead>
+<tbody>
+<tr><td><code>identifier</code></td><td><code>""</code></td><td>The name passed to <code>selection.get(…)</code>, <code>select(…)</code> and <code>clear(…)</code>.</td></tr>
+<tr><td><code>priority</code></td><td><code>0</code></td><td>Only used to replace a type of the same identifier: highest wins.</td></tr>
+<tr><td><code>required_traits</code></td><td><code>[]</code></td><td>The default <code>can_select</code> checks the item has them all.</td></tr>
+<tr><td><code>holds_components</code></td><td><code>False</code></td><td><code>False</code> selects whole items (value <code>None</code>); <code>True</code> holds sorted unique int64 ids.</td></tr>
+<tr><td><code>preferences</code></td><td><code>{}</code></td><td>Preference defaults it reads.</td></tr>
+<tr><td><code>can_select(item) → bool</code></td><td>trait check</td><td>Items it refuses are dropped when selecting.</td></tr>
+<tr><td><code>valid_components(item, components)</code></td><td>all kept</td><td>Drop ids that no longer exist. Asked when selecting and whenever the selection is read.</td></tr>
+<tr><td><code>components_from_pick(item, pick_info, drawable)</code></td><td><code>None</code></td><td>Turn a pygfx pick into ids. <code>drawable</code> is the drawable that built the picked object.</td></tr>
+</tbody></table></div>
+<div class="callout info"><strong>Stateless</strong><p>A selection type holds no state. The scene's selection creates one of each type it is asked about and keeps it; the data, and its undo, live in <a href="../concepts/selection.html"><code>Selection</code></a>.</p></div>
+
+<h2 id="writing">Writing a selection type: faces</h2>
+<pre><code>import skinned_alive
+
+
+class FaceSelection(skinned_alive.SelectionType):
+    """The "faces" selection: polygon ids of items with a mesh trait."""
+
+    identifier = "faces"
+    required_traits = ["mesh"]
+    holds_components = True
+
+    def valid_components(self, item, components):
+        face_count = item.trait("mesh").face_count()
+        return components[(components &gt;= 0) &amp; (components &lt; face_count)]</code></pre>
+<pre><code>from skinned_alive import SelectionModifier
+
+sel = scene.selection()
+sel.select("faces", {body: [1, 7]})                       # body has 2 faces
+sel.get("faces")                                          # {body: array([1])}  7 dropped
+sel.select("faces", {body: [0]}, modifier=SelectionModifier.ADD)
+sel.get("faces")                                          # {body: array([0, 1])}
+skinned_alive.undo()                                      # {body: array([1])}
+sel.select("faces", [bone])                               # {}  bones have no mesh</code></pre>
+<p>Tested against the current source. To make faces clickable, add <code>components_from_pick</code>: <code>pick_info</code> is whatever pygfx's <code>get_pick_info</code> gives for the drawable's object, so pair it with a drawable that can map a pick back to a polygon.</p>
+
+<h2 id="replace">Replacing a built-in type</h2>
+<p>Studios can change what a built-in selection means without touching the source: same identifier, higher priority, on <code>SKINNED_ALIVE_PLUGIN_PATHS</code>.</p>
+<pre><code>class StudioBoneSelection(skinned_alive.SelectionType):
+    identifier = "bones"
+    priority = 3                         # beats the built-in 2
+    required_traits = ["bone"]
+
+    def can_select(self, item):
+        # -- Never select helper joints
+        return super().can_select(item) and not item.name().startswith("helper_")</code></pre>
+
+<h2 id="builtin">Built-in selection types</h2>
+<div class="grid c3">
+    <a class="card k-selector" href="../plugins/selectors/transforms.html"><h3>transforms</h3><p>Whole items with a transform.</p></a>
+    <a class="card k-selector" href="../plugins/selectors/bones.html"><h3>bones</h3><p>Whole items with a bone.</p></a>
+    <a class="card k-selector" href="../plugins/selectors/vertices.html"><h3>vertices</h3><p>Vertex ids on meshes; pickable.</p></a>
+    <a class="card k-selector" href="../plugins/selectors/items.html"><h3>items</h3><p>Any whole item, for panels.</p></a>
+</div>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

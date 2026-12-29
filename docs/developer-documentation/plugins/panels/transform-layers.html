@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>transform_layers · Panel plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow">Panel plugin</div>
+    <h1><code>transform_layers</code></h1>
+    <p class="lead">Lists the transform layers of the scene, and changes them through the scene's <a href="../traits/transform_stack.html">transform stack</a>.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>transform_layers</code></dd></div><div><dt>Class</dt><dd><code>TransformLayersPanel</code></dd></div><div><dt>Menu</dt><dd>Window &gt; Panels</dd></div><div><dt>Shows</dt><dd>the one <code>transform_stack</code> item</dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/panels/transform-layers.html">Transform Layers</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>The highest layer is at the top. The base layer is at the bottom, shown as <strong>Bind Transform</strong>, and can only be made active. A new scene has an empty <strong>Offset</strong> layer above it, which is active, and can be renamed or removed like any other. The selection makes no difference, as the layers belong to the whole scene.</p>
+<ul>
+    <li>Click a row to make it active. Double-click it to rename it, and drag it to move it.</li>
+    <li>Drag the alpha to change it. Click it to mute the layer, and again to bring back the alpha it had.</li>
+    <li><strong>+</strong> adds a layer at the top, makes it active and lets you type its name. The other buttons remove and move the active layer.</li>
+    <li>Right-click a layer and choose <strong>Reset Transforms</strong> to put every transform on it back to the identity, whether or not it is active or selected. <strong>Bind Transform</strong> has no menu, as that would lose the bind pose.</li>
+    <li>With no transform stack in the scene, it offers to create one.</li>
+</ul>
+<p>Everything is one undo step, a whole drag included. A name which is taken is refused, with the reason below the list. An alpha which another parameter drives is shown but can not be changed.</p>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class">
+    <header>
+        <h3>TransformLayersPanel <span class="badge muted">Panel</span></h3>
+        <div class="path">skinned_alive/extensions/panels/plugins/transform_layers.py</div>
+        <p>It has no public methods of its own. Everything a <a href="../../factories/panels.html#contract">Panel</a> has is available.</p>
+    </header>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/transform_stack.html">transform_stack trait</a> <a class="btn" href="../../concepts/transforms.html">Transforms &amp; layers</a> <a class="btn" href="../../factories/panels.html">Panels factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

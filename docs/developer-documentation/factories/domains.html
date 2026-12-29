@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domains factory · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow">Factories</div>
+    <h1>Domains</h1>
+    <p class="lead">A domain is an area of work, such as skinning or painting. Its colour is used by every tool and panel for that work, so they can be told apart at a glance.</p>
+</div>
+
+<div class="facts">
+    <div><dt>Base class</dt><dd><code>skinned_alive.Domain</code></dd></div>
+    <div><dt>Factory</dt><dd><code>DomainFactory</code> · <code>domain_factory()</code></dd></div>
+    <div><dt>Folder</dt><dd><code>extensions/domains/plugins</code></dd></div>
+    <div><dt>Versioning</dt><dd>same identifier → highest <code>priority</code> wins</dd></div>
+    <div><dt>Built in</dt><dd>6</dd></div>
+</div>
+
+<h2 id="builtin">Built-in domains</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Domain</th><th>Colour</th><th>What it is for</th><th>Main domain of</th></tr></thead>
+<tbody>
+<tr><td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#8fcc6c"></span> <code>selection</code></td><td><code>#8fcc6c</code></td><td>Choosing what to work on</td><td><code>select</code>, <code>resize_selection</code>, <code>isolate</code>, <code>view_focus</code>, <code>explorer</code>, <code>traits</code></td></tr>
+<tr><td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#e97a94"></span> <code>painting</code></td><td><code>#e97a94</code></td><td>Changing things with a brush in the viewport</td><td><code>weight_brush</code>, <code>weight_flood</code></td></tr>
+<tr><td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#d070cc"></span> <code>skinning</code></td><td><code>#d070cc</code></td><td>How bones move the vertices of a mesh</td><td>The tools which change weights without a brush, <code>bone_list</code>, <code>skin_layers</code>, <code>weight_editor</code></td></tr>
+<tr><td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#e3aa65"></span> <code>transformation</code></td><td><code>#e3aa65</code></td><td>Moving, rotating and scaling</td><td><code>move</code>, <code>rotate</code>, <code>scale</code>, <code>match</code>, <code>aim</code>, <code>mirror_transforms</code>, <code>align_axis</code>, <code>transform_layers</code></td></tr>
+<tr><td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#9a80dc"></span> <code>creation</code></td><td><code>#9a80dc</code></td><td>Making bones, transforms and other items</td><td><code>transform_creation</code>, <code>bone_creation</code>, <code>build_chain</code>, <code>duplicate_bones</code>, <code>duplicate_mesh</code>, <code>mid_surface</code>, <code>create_skin</code></td></tr>
+<tr><td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#b4bac6"></span> <code>connection</code></td><td><code>#b4bac6</code></td><td>Working along with Maya and Blender</td><td><code>live_stream</code></td></tr>
+</tbody></table></div>
+<p>The viewport is not a domain, but its buttons have colours too: <code>theme.VIEWPORT_CONTENT</code> (blue) for what is drawn, and <code>theme.VIEWPORT_STYLE</code> (yellow) for how it is drawn. The grey behind them is <code>theme.PANEL</code>, and buttons have a body in <code>theme.BUTTON</code>, only just lighter. A <code>ColourButton</code> also has a black border, which takes its colour while it is active.</p>
+
+<h2 id="contract">The Domain contract</h2>
+<p>What a domain is like is on the class. The App creates one of each before it creates the tools, which <code>app.domain("skinning")</code> gives. It holds the <a href="#overlays">overlays</a> of its icon.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Default</th><th>What it is for</th></tr></thead>
+<tbody>
+<tr><td><code>identifier</code></td><td><code>""</code></td><td>What tools and panels name it by.</td></tr>
+<tr><td><code>priority</code></td><td><code>0</code></td><td>Replaces a domain of the same identifier: highest wins.</td></tr>
+<tr><td><code>label</code></td><td><code>""</code></td><td>Its name, shown in the tool tip.</td></tr>
+<tr><td><code>description</code></td><td><code>""</code></td><td>What it is for, also in the tool tip.</td></tr>
+<tr><td><code>colour</code></td><td><code>""</code></td><td>Such as <code>"#d070cc"</code>. Use a soft, middling tone, as it is drawn on dark backgrounds.</td></tr>
+<tr><td><code>icon</code></td><td><code>None</code></td><td>The path of an image, which is drawn in the colour.</td></tr>
+<tr><td><code>order</code></td><td><code>100</code></td><td>Lower ones are further left, and have the lower <a href="#keys">number keys</a>. The built-in ones are 10 to 70.</td></tr>
+<tr><td><code>default_tool_activation</code></td><td><code>None</code></td><td>The identifier of a tool to <a href="tools.html#contract">activate</a> when the user switches to the domain. With none, whatever is running goes on. Selection has <code>select</code>, painting <code>weight_brush</code> and transformation <code>move</code>.</td></tr>
+</tbody></table></div>
+
+<h2 id="overlays">Overlays on the icon</h2>
+<p>A tool can draw over the icon of a domain while something is going on, such as while it waits for a connection. The domain knows nothing about the tool.</p>
+<pre><code>self.domain().apply_icon_overlay(
+    label=self.identifier,
+    icon=resources.icon("overlay_connection"),
+    colour="#4f9dff",
+    pulse=True,
+)
+self.domain().remove_icon_overlay(label=self.identifier)</code></pre>
+<p>Use the identifier of the tool as the <code>label</code>, so that no tool takes away what belongs to another. Applying one again with the same label replaces it, and removing one which is not there does nothing. The first is the lowest. With <code>pulse</code> it slowly fades in and out. <code>icon_overlays()</code> gives what there is, and <code>icon_overlays_changed</code> is emitted when that changes.</p>
+
+<h2 id="writing">Writing a domain</h2>
+<pre><code>import skinned_alive
+from skinned_alive import resources
+
+
+class RiggingDomain(skinned_alive.Domain):
+    identifier = "rigging"
+    label = "Rigging"
+    description = "Building rigs"
+    colour = "#c9e59a"
+    icon = resources.icon("bone")
+    order = 35</code></pre>
+<p>To change the colour of a built-in domain, write one with the same <code>identifier</code> and a higher <code>priority</code>.</p>
+
+<h2 id="keys">Number keys</h2>
+<p>The keys <kbd>1</kbd> to <kbd>9</kbd> and then <kbd>0</kbd> switch to the domains from left to right, as clicking them does. A domain does not say which key it has: the one above has an order of 35, so it is fourth and gets <kbd>4</kbd>, and those after it move along by one. Any after the tenth have no key. The tool tip of a domain shows its key.</p>
+<p>They are ordinary shortcuts, called <code>domain.&lt;identifier&gt;</code>. The user can not change them, and nothing else can use a number on its own, even one with no domain yet. A number with a modifier, such as <code>ctrl+1</code>, is free.</p>
+
+<h2 id="using">Using a domain</h2>
+<p>Tools and panels list their domains in <code>expose_to_domains</code>. <strong>The first is the main one</strong>, and gives a panel its colour. A tool can be shown in any of its domains, so <code>ui()</code> is given the one which is active and takes the colour from that.</p>
+<pre><code>from skinned_alive.ui.widgets.supporting import theme
+
+
+class PaintWeightsTool(skinned_alive.Tool):
+    identifier = "paint_weights"
+    expose_to_domains = ["painting", "skinning"]
+
+    def ui(self, domain=None):
+        # -- Red in painting and pink in skinning, or red when there is no domain
+        colour = theme.domain_colour([domain.identifier] if domain else self.expose_to_domains)
+        ...</code></pre>
+<p>The title bar of a panel gets the colour by itself. Pass it on to the widgets inside, such as <code>StackList(colour=...)</code>. For a darker shade use <code>theme.mixed</code>. A name which is not a domain is passed over, and with none left the colour is <code>theme.ACCENT</code>.</p>
+
+<h2 id="bar">The domain bar</h2>
+<p>The border round the viewport has the colour of the active domain, dimmed like the border of a panel. It is a <code>library.ColourFrame</code>, which can go round any widget.</p>
+<p><code>SkinnedAliveWidget.domain_bar</code> has an icon for each domain, each in a <code>BorderedContainer</code> of its colour, one of which is active. It emits <code>activated</code> with the identifier, and <code>tool_bar</code>, the column down the right, shows the <a href="tools.html#ui">widget</a> of each tool in that domain.</p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

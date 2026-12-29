@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aim · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>aim</code></h1>
+    <p class="lead">Turns the selected items so that one of their axes points at a target.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>aim</code></dd></div><div><dt>Class</dt><dd><code>AimTool</code></dd></div><div><dt>Label</dt><dd>Aim</dd></div><div><dt>Reads</dt><dd>the selected items, and vertices for the targets</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/aim.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/aim.html">Aim</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>Right-click the button to set what to aim at, and optionally something for the up axis to lean towards. Without that, up is the up of the world. It is one undo step on the active transform layer.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Aim</td><td>Turns what is selected. Its right-click menu sets and clears both targets</td></tr>
+<tr><td>Aim Axis</td><td>The axis which points at the target</td></tr>
+<tr><td>Aim Up Axis</td><td>The axis which leans up</td></tr>
+</table>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has two items, eye and prop
+tool = app.tool("aim")
+app.selection().select_items([prop])
+tool.set_target("Aim")
+app.selection().select_items([eye])
+tool.aim()</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>AimTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/aim.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:aim -->
+<div class="member" id="AimTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Starts with no targets.</div></div>
+<div class="member" id="AimTool.set_target"><span class="flags"></span><div class="sig"><span class="n">set_target</span>(<span class="p">which</span>: <span class="t">str</span>) → <span class="r">None</span></div><div class="desc">Stores what was selected last, which is not recorded.</div></div>
+<div class="member" id="AimTool.clear_target"><span class="flags"></span><div class="sig"><span class="n">clear_target</span>(<span class="p">which</span>: <span class="t">str</span>) → <span class="r">None</span></div><div class="desc">Forgets a target.</div></div>
+<div class="member" id="AimTool.target"><span class="flags"></span><div class="sig"><span class="n">target</span>(<span class="p">which</span>: <span class="t">str</span>) → <span class="r">Any</span></div><div class="desc">Gives a target. <span class="returns">Returns: The TransformTarget, or <code>None</code> if there is none or it has been deleted.</span></div></div>
+<div class="member" id="AimTool.aim"><span class="flags"></span><div class="sig"><span class="n">aim</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Turns the selected items to the target. Their position and scale are kept, and what is below them turns with them.</div></div>
+<div class="member" id="AimTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="AimTool.targets_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">targets_changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/transform.html">transform trait</a> <a class="btn" href="match.html">match</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traits factory · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-trait">Factories</div>
+    <h1>Traits</h1>
+    <p class="lead">An item is blank until traits are bound to it. Each trait adds data and methods; together they make an item a bone, a mesh, a skin, or something only your studio has.</p>
+</div>
+
+<div class="facts">
+    <div><dt>Base class</dt><dd><code>skinned_alive.ItemTrait</code></dd></div>
+    <div><dt>Factory</dt><dd><code>ItemTypeFactory</code> · <code>trait_factory()</code></dd></div>
+    <div><dt>Folder</dt><dd><code>extensions/traits/plugins</code></dd></div>
+    <div><dt>Versioning</dt><dd>none — identifiers must be unique</dd></div>
+    <div><dt>Built in</dt><dd>13</dd></div>
+</div>
+
+<h2 id="explorer">Trait dependencies</h2>
+<p>Asking for one trait binds every trait it requires first. Click a trait to see what <code>scene.add_item("…")</code> gives you, in binding order.</p>
+<div class="widget k-trait" id="tx">
+    <div class="hint">Required traits are bound before the trait that needs them. Arrows point from a trait to what it requires.</div>
+    <svg id="tx-svg" viewBox="0 0 900 330" width="100%"></svg>
+    <div class="out" id="tx-out"></div>
+</div>
+
+<h2 id="contract">The ItemTrait contract</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Kind</th><th>What it is for</th></tr></thead>
+<tbody>
+<tr><td><code>identifier</code></td><td>class attr</td><td>The name used in <code>add_item</code>, <code>item.trait()</code>, <code>has_trait()</code> and saved files.</td></tr>
+<tr><td><code>priority = 0</code></td><td>class attr</td><td>Traits on an item are sorted by it. When two traits have an attribute of the same name, the higher priority one answers <code>item.attribute</code>; on a tie, the one bound last (the one you asked for, since requirements bind first).</td></tr>
+<tr><td><code>required_traits = []</code></td><td>class attr</td><td>Identifiers bound to the item before this trait.</td></tr>
+<tr><td><code>preferences = []</code></td><td>class attr</td><td>Preference defaults the trait reads.</td></tr>
+<tr><td><code>data_version = 1</code></td><td>class attr</td><td>The version of what <code>serialise()</code> gives. Nothing reads it yet, and files in an older format do not open.</td></tr>
+<tr><td><code>__init__(item)</code></td><td>method</td><td>Holds the item weakly and creates <code>self.changed</code>, a <code>signalling.WeakSignal</code>. Call <code>super().__init__</code> first.</td></tr>
+<tr><td><code>item()</code></td><td>method</td><td>The item, or <code>None</code> once it has gone.</td></tr>
+<tr><td><code>serialise() → dict</code></td><td>method</td><td>Everything needed to rebuild the trait, as JSON-safe data. Refer to items by guid.</td></tr>
+<tr><td><code>deserialise(data) → list[str]</code></td><td>method</td><td>Rebuild from <code>serialise()</code> data. Every item in the file exists by now, so guids can be looked up. Return warnings for what was left out; raise to roll back the whole load.</td></tr>
+</tbody></table></div>
+
+<h2 id="writing">Writing a trait</h2>
+<p>Three rules make a trait behave like the built-in ones: every change goes through an <a href="../concepts/undo.html"><code>@undoable</code></a> method, emits a signal when data changes, and round-trips through <code>serialise</code>.</p>
+<pre><code>import signalling
+import skinned_alive
+
+
+class MuscleTrait(skinned_alive.ItemTrait):
+    """A volume-preserving muscle between two bones."""
+
+    identifier = "muscle"
+    required_traits = ["transform"]      # brings hierarchical too
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._origin = None
+        self._insertion = None
+        self.attachments_changed = signalling.WeakSignal()
+
+    def attachments(self):
+        return self._origin, self._insertion
+
+    @skinned_alive.undoable("Set muscle attachments")
+    def set_attachments(self, origin, insertion):
+        previous = (self._origin, self._insertion)
+        if previous == (origin, insertion):
+            return None, skinned_alive.IgnoreUndo   # nothing to record
+        self._origin, self._insertion = origin, insertion
+        self.attachments_changed.emit()
+        return None, previous                       # (result, undo data)
+
+    @set_attachments.undoer
+    def undo_set_attachments(self, origin, insertion, undo_data):
+        self._origin, self._insertion = undo_data
+        self.attachments_changed.emit()
+
+    def serialise(self):
+        return {
+            "origin": self._origin.guid() if self._origin else None,
+            "insertion": self._insertion.guid() if self._insertion else None,
+        }
+
+    def deserialise(self, data):
+        scene = self.item().scene()
+        self._origin = scene.find_item(guid=data["origin"]) if data["origin"] else None
+        self._insertion = scene.find_item(guid=data["insertion"]) if data["insertion"] else None
+        return []</code></pre>
+<p>Drop the file in a folder on <code>SKINNED_ALIVE_PLUGIN_PATHS</code>, then:</p>
+<pre><code>bicep = scene.add_item("muscle")
+bicep                                  # &lt;Item [DefaultTrait, HierarchicalTrait, TransformTrait, MuscleTrait]&gt;
+bicep.set_attachments(upper_arm, fore_arm)
+bicep.set_position([0, 1.2, 0])        # from the transform trait</code></pre>
+
+<div class="callout tip"><strong>Test the undo</strong><p><code>skinned_alive.testing.check_undo(action, *items)</code> runs an action, undoes and redoes it, and fails naming the item, trait and attribute if anything below the given items is not exactly as it was. It returns how many undo steps the action added (1 for <code>set_attachments</code> above). See <a href="../concepts/undo.html#testing">testing undo</a>.</p></div>
+
+<h2 id="menu">In the interface</h2>
+<p>A trait says how it appears, and whatever shows items asks it:</p>
+<ul>
+    <li><code>icon</code> is the path of an image. An item has the icon of its trait with the highest priority which has one.</li>
+    <li><code>ui()</code> returns a widget, which is a page in the <a href="../plugins/panels/traits.html">Traits panel</a>. Hold the trait weakly in it, and disconnect from its signals once the widget is destroyed.</li>
+    <li><code>contextual_functions()</code> returns what to add to the right-click menu of the item. It is asked each time the menu opens, so a label can follow the state.</li>
+</ul>
+<pre><code>class NotesTrait(skinned_alive.ItemTrait):
+    identifier = "notes"
+    icon = resources.icon("table")
+
+    def contextual_functions(self):
+        return [
+            {
+                "label": "Clear notes",
+                "callable": self.clear,         # takes no arguments
+                "icon": resources.icon("close"),  # optional
+            },
+        ]</code></pre>
+
+<h2 id="writing-a-deformer">Writing a deformer</h2>
+<p>A deformer is any item with the <span class="tag trait">deformer</span> trait, placed in a <span class="tag trait">deformer_stack</span> under a mesh. The stack is its parent, and gives it its mesh. To make a new kind, write a trait that requires <code>deformer</code> and gives its own <code>evaluate</code> and <code>dependent_signals</code>. The stack calls them through the item, so the new trait's versions answer. The new kind is also offered by the + of the stack in the Traits panel.</p>
+<figure class="diagram">
+<svg viewBox="0 0 960 220" width="960">
+    <defs><marker id="tr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <rect x="20" y="30" width="330" height="160" rx="14" fill="rgba(45,212,191,0.05)" stroke="#2dd4bf" stroke-width="1.5"/>
+    <text x="40" y="58" fill="#f3f6fa" font-weight="700" font-size="14">body_lift</text>
+    <g class="mono" font-size="12">
+        <rect x="40" y="72" width="90" height="28" rx="6" fill="#161b23" stroke="#3b4757"/><text x="85" y="91" fill="#8b97a9" text-anchor="middle">default</text>
+        <rect x="140" y="72" width="90" height="28" rx="6" fill="#161b23" stroke="#3b4757"/><text x="185" y="91" fill="#8b97a9" text-anchor="middle">deformer</text>
+        <rect x="240" y="72" width="90" height="28" rx="6" fill="rgba(45,212,191,0.2)" stroke="#2dd4bf"/><text x="285" y="91" fill="#fff" text-anchor="middle">lift</text>
+        <text x="40" y="130" fill="#5eead4">item.evaluate(data)</text><text x="200" y="130" fill="#8b97a9">→ lift</text>
+        <text x="40" y="152" fill="#5eead4">item.dependent_signals()</text><text x="236" y="152" fill="#8b97a9">→ lift</text>
+        <text x="40" y="174" fill="#5eead4">item.mesh()</text><text x="200" y="174" fill="#8b97a9">→ deformer</text>
+    </g>
+    <rect x="420" y="30" width="230" height="160" rx="14" fill="rgba(45,212,191,0.05)" stroke="#2dd4bf"/>
+    <text x="440" y="58" fill="#f3f6fa" font-weight="700" font-size="14">deformer_stack</text>
+    <text x="440" y="84" fill="#8b97a9" font-size="12">listens to every</text>
+    <text x="440" y="102" fill="#8b97a9" font-size="12">dependent signal</text>
+    <text x="440" y="132" fill="#8b97a9" font-size="12">on read: copies the rest</text>
+    <text x="440" y="150" fill="#8b97a9" font-size="12">shape, runs each deformer's</text>
+    <text x="440" y="168" fill="#5eead4" font-size="12" class="mono">evaluate(mesh_data)</text>
+    <rect x="720" y="60" width="220" height="100" rx="14" fill="rgba(203,213,225,0.05)" stroke="#cbd5e1"/>
+    <text x="830" y="98" fill="#f3f6fa" font-weight="700" font-size="14" text-anchor="middle">body (mesh)</text>
+    <text x="830" y="122" fill="#8b97a9" font-size="12" text-anchor="middle">get_deformed_positions()</text>
+    <g stroke-width="1.6" fill="none" marker-end="url(#tr1)">
+        <path d="M350 110 H418" stroke="#2dd4bf" stroke-dasharray="5 4"/>
+        <path d="M650 110 H718" stroke="#2dd4bf"/>
+    </g>
+    <text x="384" y="100" fill="#5eead4" font-size="11" text-anchor="middle">signals</text>
+</svg>
+</figure>
+<pre><code>import signalling
+import skinned_alive
+
+
+class LiftDeformerTrait(skinned_alive.ItemTrait):
+    """Moves every vertex up by a height."""
+
+    identifier = "lift"
+    priority = 10                   # make sure evaluate() resolves here, not on "deformer"
+    required_traits = ["deformer"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._height = 0.0
+        self.height_changed = signalling.WeakSignal()
+
+    def height(self):
+        return self._height
+
+    @skinned_alive.undoable("Set lift height")
+    def set_height(self, height):
+        previous = self._height
+        self._height = float(height)
+        self.height_changed.emit()
+        return None, previous
+
+    @set_height.undoer
+    def undo_set_height(self, height, undo_data):
+        self._height = undo_data
+        self.height_changed.emit()
+
+    def evaluate(self, mesh_data):
+        # -- In place. Only positions and corner normals may change,
+        # -- and their counts must stay the same.
+        mesh_data.positions[:, 1] += self._height
+
+    def dependent_signals(self):
+        # -- Start from the deformer trait's list, so moving to another stack still counts
+        return self.item().trait("deformer").dependent_signals() + [self.height_changed]
+
+    def serialise(self):
+        return {"height": self._height}
+
+    def deserialise(self, data):
+        self._height = data.get("height", 0.0)
+        return []</code></pre>
+<pre><code>lift = scene.add_item("lift")          # &lt;… [DefaultTrait, HierarchicalTrait, DeformerTrait, LiftDeformerTrait]&gt;
+lift.set_name("body_lift")
+stack.add_deformer(lift)               # stack is a deformer_stack under body
+
+lift.set_height(2.0)
+body.get_deformed_positions()          # every y is 2.0 higher
+skinned_alive.undo()                   # the stack re-evaluates: back to rest</code></pre>
+<p>This exact plugin was run against the current source; it deforms, and undo puts the mesh back. The skin is built the same way: see <a href="../plugins/traits/skin.html">skin</a>.</p>
+
+<h2 id="builtin">Built-in traits</h2>
+<div class="grid c3">
+    <a class="card k-trait" href="../plugins/traits/default.html"><h3>default</h3><p>On every item: name, visibility and delete.</p></a>
+    <a class="card k-trait" href="../plugins/traits/hierarchical.html"><h3>hierarchical</h3><p>Parent and children.</p></a>
+    <a class="card k-trait" href="../plugins/traits/transform.html"><h3>transform</h3><p>Layered local matrix, cached world matrix.</p></a>
+    <a class="card k-trait" href="../plugins/traits/bone.html"><h3>bone</h3><p>Marks a transform as a joint.</p></a>
+    <a class="card k-trait" href="../plugins/traits/mesh.html"><h3>mesh</h3><p>Polygons, normals, UVs, materials, deformed data.</p></a>
+    <a class="card k-trait" href="../plugins/traits/mid_surface.html"><h3>mid_surface</h3><p>Links a mesh to the thick one it lies within.</p></a>
+    <a class="card k-trait" href="../plugins/traits/deformer.html"><h3>deformer</h3><p>Base of everything that deforms a mesh.</p></a>
+    <a class="card k-trait" href="../plugins/traits/deformer_stack.html"><h3>deformer_stack</h3><p>Ordered deformers, lazily evaluated.</p></a>
+    <a class="card k-trait" href="../plugins/traits/skin.html"><h3>skin</h3><p>Linear blend skinning with weight layers.</p></a>
+    <a class="card k-trait" href="../plugins/traits/blendshape.html"><h3>blendshape</h3><p>Moves vertices towards other shapes.</p></a>
+    <a class="card k-trait" href="../plugins/traits/transform_stack.html"><h3>transform_stack</h3><p>The scene's transform layers.</p></a>
+    <a class="card k-trait" href="../plugins/traits/material.html"><h3>material</h3><p>Diffuse, normal and specular textures.</p></a>
+    <a class="card k-trait" href="../plugins/traits/texture.html"><h3>texture</h3><p>A path to an image.</p></a>
+</div>
+
+<script>
+window.pageInit = function () {
+    const REQ = {
+        default: [], hierarchical: [], texture: [],
+        transform: ["hierarchical"],
+        bone: ["hierarchical", "transform"],
+        mesh: ["hierarchical", "transform"],
+        deformer: ["hierarchical"], skin: ["hierarchical", "deformer"], blendshape: ["hierarchical", "deformer"],
+        deformer_stack: ["hierarchical"],
+        transform_stack: ["hierarchical"],
+        material: [],
+    };
+    const POS = {
+        default: [120, 290], hierarchical: [330, 290], texture: [780, 290],
+        transform: [225, 180], material: [560, 180], deformer: [700, 180],
+        bone: [100, 60], mesh: [270, 60], deformer_stack: [440, 60], transform_stack: [450, 180], skin: [610, 60], blendshape: [780, 60],
+    };
+    const W = 130, H = 34;
+    let selected = "bone";
+    const svg = document.getElementById("tx-svg"), out = document.getElementById("tx-out");
+
+    // -- Same order the item gets: the default trait, then depth first, requirements before the trait
+    const order = (id, seen = []) => {
+        REQ[id].slice().sort().forEach(r => { if (!seen.includes(r)) order(r, seen); });
+        if (!seen.includes(id)) seen.push(id);
+        return seen;
+    };
+    const draw = () => {
+        const bound = order(selected, selected === "default" ? [] : ["default"]);
+        let h = `<defs><marker id="txm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
+        Object.entries(REQ).forEach(([id, reqs]) => reqs.forEach(r => {
+            const [x1, y1] = POS[id], [x2, y2] = POS[r];
+            const on = bound.includes(id) && bound.includes(r);
+            const sy = y1 < y2 ? y1 + H / 2 : y1 - H / 2, ey = y1 < y2 ? y2 - H / 2 - 2 : y2 + H / 2 + 2;
+            h += `<path d="M${x1} ${sy} L${x2} ${ey}" stroke="${on ? "#2dd4bf" : "#2a323e"}" stroke-width="${on ? 2 : 1.2}" fill="none" marker-end="url(#txm)"/>`;
+        }));
+        Object.entries(POS).forEach(([id, [x, y]]) => {
+            const on = bound.includes(id), me = id === selected;
+            h += `<g data-id="${id}" style="cursor:pointer"><rect x="${x - W / 2}" y="${y - H / 2}" width="${W}" height="${H}" rx="8" fill="${me ? "rgba(45,212,191,0.35)" : on ? "rgba(45,212,191,0.12)" : "#161b23"}" stroke="${on ? "#2dd4bf" : "#3b4757"}" stroke-width="${me ? 2 : 1.2}"/>`;
+            h += `<text x="${x}" y="${y + 5}" fill="${on ? "#fff" : "#8b97a9"}" font-size="13" text-anchor="middle" font-family="monospace">${id}</text></g>`;
+        });
+        svg.innerHTML = h;
+        svg.querySelectorAll("g[data-id]").forEach(g => g.addEventListener("click", () => { selected = g.dataset.id; draw(); }));
+        out.innerHTML = `scene.add_item("${selected}") → traits bound in order: <b>${bound.join(" → ")}</b> · <a href="../plugins/traits/${selected}.html">${selected} reference</a>`;
+    };
+    draw();
+};
+</script>
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

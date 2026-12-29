@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preferences · API · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-runtime">API</div>
+    <h1>Preferences</h1>
+    <p class="lead">Get, set, reset and declare user preferences.</p>
+</div>
+
+<p>Module <code>skinned_alive.preferences</code>. Values a user can change, declared by plugins with defaults and stored on disk with scribble. See <a href="../concepts/preferences.html">preferences</a> for the full list of built-in identifiers.</p>
+<section class="api-class k-runtime" id="functions"><header><h3>skinned_alive.preferences <span class="badge runtime">functions</span></h3><div class="path">skinned_alive/preferences.py</div><p>Reading, writing and declaring preferences.</p></header><div class="body">
+<!-- members:functions:skinned_alive.preferences:get_preference,set_preference,reset_preference,default_preference,declared_preferences,declare_preference,declare_from_factory,snapshot,clear_stored_preferences label=preferences. -->
+<div class="member" id="get_preference"><span class="flags"></span><div class="sig"><span class="t">preferences.</span><span class="n">get_preference</span>(<span class="p">preference_id</span>: <span class="t">str</span>, <span class="p">fallback</span>: <span class="t">Any</span> = <span class="d">None</span>) → <span class="r">Any</span></div><div class="desc">Reads a preference based on a preference id. This is the stored value if there is one, otherwise the declared default, otherwise the fallback. <span class="returns">Returns: A copy of the preference value.</span></div></div>
+<div class="member" id="set_preference"><span class="flags"></span><div class="sig"><span class="t">preferences.</span><span class="n">set_preference</span>(<span class="p">preference_id</span>: <span class="t">str</span>, <span class="p">value</span>: <span class="t">Any</span>)</div><div class="desc">This will store the preference in a persistent manor.</div></div>
+<div class="member" id="reset_preference"><span class="flags"></span><div class="sig"><span class="t">preferences.</span><span class="n">reset_preference</span>(<span class="p">preference_id</span>: <span class="t">str</span>)</div><div class="desc">Removes the stored value, so the preference goes back to its declared default.</div></div>
+<div class="member" id="default_preference"><span class="flags"></span><div class="sig"><span class="t">preferences.</span><span class="n">default_preference</span>(<span class="p">preference_id</span>: <span class="t">str</span>, <span class="p">fallback</span>: <span class="t">Any</span> = <span class="d">None</span>) → <span class="r">Any</span></div><div class="desc">Returns the declared default of a preference, whatever the user has stored. <span class="returns">Returns: A copy of the declared default, or the fallback.</span></div></div>
+<div class="member" id="declared_preferences"><span class="flags"></span><div class="sig"><span class="t">preferences.</span><span class="n">declared_preferences</span>() → <span class="r">dict</span></div><div class="desc">Lists every declared preference with its default. <span class="returns">Returns: {<code>preference_id</code>: default} for every declared preference.</span></div></div>
+<div class="member" id="declare_preference"><span class="flags"></span><div class="sig"><span class="t">preferences.</span><span class="n">declare_preference</span>(<span class="p">preference_id</span>: <span class="t">str</span>, <span class="p">default_value</span>: <span class="t">Any</span>, <span class="p">ui_type</span>: <span class="t">str | None</span>, <span class="p">label</span>: <span class="t">str</span> = <span class="d">&#x27;&#x27;</span>, <span class="p">options</span>: <span class="t">list | None</span> = <span class="d">None</span>, <span class="p">owner</span>: <span class="t">str</span> = <span class="d">&#x27;&#x27;</span>) → <span class="r">Preference</span></div><div class="desc">Registers a preference, so <code>get_preference</code> returns its default until the user stores a value and a preferences window can show it. When two declarations share an id the first one is kept, and a clash in their default or <code>ui_type</code> is reported. <span class="returns">Returns: The declaration which is in use, which is the existing one when the id was already declared.</span></div></div>
+<div class="member" id="declare_from_factory"><span class="flags"></span><div class="sig"><span class="t">preferences.</span><span class="n">declare_from_factory</span>(<span class="p">factory</span>)</div><div class="desc">Declares the preferences of every plugin in the factory, and of any plugins it loads later. Each plugin class gives them in a preferences attribute, as a list of Preference.</div></div>
+<div class="member" id="snapshot"><span class="flags"></span><div class="sig"><span class="t">preferences.</span><span class="n">snapshot</span>() → <span class="r">dict</span></div><div class="desc">Returns a snapshot of all the preferences the user has stored. Declared defaults which have not been changed are not included. <span class="returns">Returns: A copy of the stored preferences, as {<code>preference_id</code>: value}.</span></div></div>
+<div class="member" id="clear_stored_preferences"><span class="flags"></span><div class="sig"><span class="t">preferences.</span><span class="n">clear_stored_preferences</span>()</div><div class="desc">Removes every stored preference, so they all go back to their declared defaults, and deletes the file. Declared defaults are kept.</div></div>
+<!-- /members -->
+</div></section>
+
+<section class="api-class k-runtime" id="Preferences">
+    <header>
+        <h3>Preferences <span class="badge runtime">class</span></h3>
+        <div class="path">skinned_alive.Preferences · skinned_alive/preferences.py</div>
+        <p>Holds the shared state. Connect to <code>Preferences.changed</code> to hear about every change; it passes the preference identifier.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.preferences:Preferences -->
+
+<!-- /members -->
+    </div>
+</section>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

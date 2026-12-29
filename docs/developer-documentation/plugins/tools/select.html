@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>select · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>select</code></h1>
+    <p class="lead">Selects by clicking or dragging in any viewport. The left button selects vertices and the middle button selects objects: bones, plain transforms and unskinned meshes. It is always there, and gives way to other tools only for the buttons they use.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>select</code></dd></div><div><dt>Class</dt><dd><code>SelectTool</code></dd></div><div><dt>Label</dt><dd>Select</dd></div><div><dt>Shortcut</dt><dd><span class="tag tool">q</span> ends the running tool, which leaves only selecting (<code>"tool.select.start"</code>)</dd></div><div><dt>Preferences</dt><dd><code>tools.select.click_distance</code> 4.0 px, <code>tools.select.region_colour</code></dd></div></div>
+
+
+
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/select.html">Select</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<div class="grid c2">
+    <div class="card k-tool accent-top"><h3>Buttons → types</h3><p><span class="badge selector">left</span> vertices &nbsp; <span class="badge selector">middle</span> bones, transforms and unskinned meshes &nbsp; right is left free. The left button never changes which objects are selected, nor the middle button the vertices.</p></div>
+    <div class="card k-tool accent-top"><h3>Click or drag</h3><p>A press and release within <code>tools.select.click_distance</code> pixels is a click; further is a drag that selects inside a <strong>lasso</strong> (default) or <strong>box</strong> (<code>region_mode = "box"</code>).</p></div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Double click</th><th>Beside a selected vertex</th><th>Anywhere else</th></tr></thead>
+<tbody>
+<tr><td>on its own</td><td>Selects the edge loop through both</td><td>Selects the whole surface</td></tr>
+<tr><td><kbd>shift</kbd></td><td>Adds the edge loop</td><td>Adds the whole surface</td></tr>
+<tr><td><kbd>ctrl</kbd></td><td>Deselects the whole surface</td><td>Deselects the whole surface</td></tr>
+</tbody></table></div>
+<p>What counts as selected is what was before the first of the two clicks. With several selected vertices beside the one clicked, the nearest to the click gives the direction. With every one of them selected there is no direction, so it is the surface. A loop ends at a border, at a pole and beside a polygon which is not a quad.</p>
+<div class="widget k-tool" id="mods">
+    <div class="hint">Modifiers held on release choose how the new pick combines with the current selection. Pick a combination.</div>
+    <div class="controls" id="mods-buttons"></div>
+    <svg id="mods-svg" viewBox="0 0 900 120" width="100%"></svg>
+    <div class="out" id="mods-out"></div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Option</th><th>Default</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>region_mode</code></td><td><code>"lasso"</code></td><td><code>"lasso"</code> or <code>"box"</code>; anything else raises <code>ValueError</code>. A running drag keeps its shape.</td></tr>
+<tr><td><code>select_through</code></td><td><code>False</code></td><td>When true a drag also selects vertices hidden behind a surface. Bones are drawn over everything, so are never behind a surface. A drag always leaves out hidden items and the hidden vertices of a mesh.</td></tr>
+</tbody></table></div>
+<p>While another tool runs, any button which that tool does not use still selects. The middle button therefore works, with <kbd>shift</kbd> and <kbd>ctrl</kbd> too, during painting, moving, rotating, building a chain and drawing a gradient. While painting or drawing a gradient it only selects bones, and a click on nothing leaves them alone, so the bone being painted is not lost by accident. Esc during a drag gives up the drag and leaves the tool running.</p>
+<p>Each option has a button below the select button, which steps through its choices and lists them on a right-click. <code>options_changed</code> is emitted when either changes.</p>
+<p>Anything with <kbd>alt</kbd> held goes to the camera. Selecting nothing, or nothing the type accepts, clears that type when replacing. What a click means per type comes from the <a href="../../factories/selectors.html">selection type plugins</a>; working out what is inside a region is owned here, by the tool.</p>
+<script>
+window.pageInit = function () {
+    const combos = [["click", "REPLACE"], ["shift", "ADD"], ["ctrl", "REMOVE"]];
+    const current = [1, 2, 3, 4], picked = [3, 4, 5, 6];
+    const box = document.getElementById("mods-buttons"), svg = document.getElementById("mods-svg"), out = document.getElementById("mods-out");
+    let mode = "REPLACE";
+    const apply = () => {
+        let r;
+        if (mode === "REPLACE") r = picked.slice();
+        if (mode === "ADD") r = [...new Set([...current, ...picked])];
+        if (mode === "REMOVE") r = current.filter(v => !picked.includes(v));
+        r.sort((a, b) => a - b);
+        let h = "";
+        for (let v = 0; v < 9; v++) {
+            const x = 40 + v * 92, inC = current.includes(v), inP = picked.includes(v), inR = r.includes(v);
+            h += `<circle cx="${x}" cy="40" r="15" fill="${inR ? "#fbbf24" : "#161b23"}" stroke="${inP ? "#f472b6" : "#3b4757"}" stroke-width="${inP ? 3 : 1.5}"/>`;
+            h += `<text x="${x}" y="45" fill="${inR ? "#0b0e13" : "#8b97a9"}" font-size="12" text-anchor="middle">${v}</text>`;
+            if (inC) h += `<rect x="${x - 12}" y="66" width="24" height="5" rx="2" fill="#8b97a9"/>`;
+        }
+        h += `<text x="40" y="100" fill="#8b97a9" font-size="12">grey bar: selected before · pink ring: under the pick · gold: selected after</text>`;
+        svg.innerHTML = h; out.textContent = `SelectionModifier.${mode} → [${r.join(", ")}]`;
+        box.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
+    };
+    combos.forEach(([keys, m]) => { const b = document.createElement("button"); b.textContent = keys; b.dataset.mode = m; b.onclick = () => { mode = m; apply(); }; box.appendChild(b); });
+    apply();
+};
+</script>
+
+
+<h2 id="example">Example</h2>
+<pre><code>from skinned_alive.application import App
+
+app = App()
+select = app.tool(&quot;select&quot;)
+select.region_mode = &quot;box&quot;
+select.select_through = True
+app.handle_key(&quot;q&quot;)            # same as select.start_selecting(): ends the tool running in the active viewport</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>SelectTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/select.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:select -->
+<div class="member" id="SelectTool.region_mode"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">region_mode</span>()</div><div class="desc">Gives the shape a drag selects with. <span class="returns">Returns: &quot;lasso&quot; or &quot;box&quot;.</span></div></div>
+<div class="member" id="SelectTool.select_through"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">select_through</span>()</div><div class="desc">Gives whether a drag selects vertices hidden behind a surface. <span class="returns">Returns: <code>True</code> if hidden vertices are selected too.</span></div></div>
+<div class="member" id="SelectTool.start_selecting"><span class="flags"></span><div class="sig"><span class="n">start_selecting</span>(<span class="p">viewport</span> = <span class="d">None</span>)</div><div class="desc">Goes back to plain selecting, by ending whatever tool is running. This is what the select action calls.</div></div>
+<div class="member" id="SelectTool.activate"><span class="flags"></span><div class="sig"><span class="n">activate</span>() → <span class="r">None</span></div><div class="desc">Ends whatever tool is running in the active viewport.</div></div>
+<div class="member" id="SelectTool.is_selecting"><span class="flags"></span><div class="sig"><span class="n">is_selecting</span>()</div><div class="desc">Says whether every button is selecting, as no other tool is running. While one is, the buttons it does not use go on selecting. <span class="returns">Returns: <code>True</code> if no other tool runs in the active viewport.</span></div></div>
+<div class="member" id="SelectTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool: a button which goes back to selecting, one which chooses the shape of a drag, and one which chooses whether a drag selects hidden vertices too. <span class="returns">Returns: The QWidget.</span></div></div>
+<div class="member" id="SelectTool.options_ui"><span class="flags"></span><div class="sig"><span class="n">options_ui</span>() → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the options of a drag. <span class="returns">Returns: The QWidget.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="SelectTool.selecting_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">selecting_changed</span></div></div>
+<div class="member" id="SelectTool.options_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">options_changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../factories/tools.html">Tools factory</a> <a class="btn" href="../../concepts/selection.html">Selection</a> <a class="btn" href="../../api/application.html#App">App</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

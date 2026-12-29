@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · Skinned Alive</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">Start here</div>
+    <h1>Getting started</h1>
+    <p class="lead">Install the package, build a scene from Python, look at it in a viewport, and drive it the way a GUI would.</p>
+</div>
+
+<h2 id="install">Install</h2>
+<p>Skinned Alive needs <strong>Python 3.11 or newer</strong>. The model is built on numpy and three small libraries; the viewport and the Qt side add pygfx, wgpu, rendercanvas and PySide6. All of them are dependencies of the package and are imported with it, whatever you are doing.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 900 210" width="900">
+    <g font-size="13" font-weight="700" text-anchor="middle">
+        <rect x="20" y="20" width="410" height="170" rx="12" fill="rgba(203,213,225,0.05)" stroke="#cbd5e1"/>
+        <text x="225" y="46" fill="#f3f6fa">Model</text>
+        <rect x="470" y="20" width="410" height="170" rx="12" fill="rgba(251,146,60,0.06)" stroke="#fb923c"/>
+        <text x="675" y="46" fill="#fb923c">Viewport &amp; GUI</text>
+    </g>
+    <g font-size="12.5" class="mono" text-anchor="middle">
+        <rect x="40" y="66" width="175" height="50" rx="8" fill="#1c222c" stroke="#3b4757"/><text x="127" y="88" fill="#d9dfe8">numpy ≥ 2.5</text><text x="127" y="105" fill="#8b97a9" font-size="11">arrays, maths</text>
+        <rect x="235" y="66" width="175" height="50" rx="8" fill="#1c222c" stroke="#3b4757"/><text x="322" y="88" fill="#d9dfe8">factories ≥ 1.4.4</text><text x="322" y="105" fill="#8b97a9" font-size="11">plugin discovery</text>
+        <rect x="40" y="126" width="175" height="50" rx="8" fill="#1c222c" stroke="#3b4757"/><text x="127" y="148" fill="#d9dfe8">signalling ≥ 1.0.1</text><text x="127" y="165" fill="#8b97a9" font-size="11">signals</text>
+        <rect x="235" y="126" width="175" height="50" rx="8" fill="#1c222c" stroke="#3b4757"/><text x="322" y="148" fill="#d9dfe8">scribble ≥ 1.0.1</text><text x="322" y="165" fill="#8b97a9" font-size="11">preferences on disk</text>
+        <rect x="490" y="66" width="175" height="50" rx="8" fill="#1c222c" stroke="#3b4757"/><text x="577" y="88" fill="#d9dfe8">pygfx ≥ 0.18</text><text x="577" y="105" fill="#8b97a9" font-size="11">scene graph</text>
+        <rect x="685" y="66" width="175" height="50" rx="8" fill="#1c222c" stroke="#3b4757"/><text x="772" y="88" fill="#d9dfe8">wgpu ≥ 0.33</text><text x="772" y="105" fill="#8b97a9" font-size="11">GPU</text>
+        <rect x="490" y="126" width="175" height="50" rx="8" fill="#1c222c" stroke="#3b4757"/><text x="577" y="148" fill="#d9dfe8">rendercanvas ≥ 3.1.2</text><text x="577" y="165" fill="#8b97a9" font-size="11">windows / Qt canvas</text>
+        <rect x="685" y="126" width="175" height="50" rx="8" fill="#1c222c" stroke="#3b4757"/><text x="772" y="148" fill="#d9dfe8">PySide6 ≥ 6.12</text><text x="772" y="165" fill="#8b97a9" font-size="11">tool widgets</text>
+    </g>
+</svg>
+<figcaption>The undo library, <code>undostack</code>, is installed from pip with the rest. <code>vendor/</code> holds the Autodesk FBX modules, which are for Windows and only found from the project folder or an editable install.</figcaption>
+</figure>
+
+<p>To only use the application, run <code>run_skinned_alive.bat</code>. It makes the environment with the newest Python which has an FBX module in <code>vendor/</code>, installs what is in <code>requirements.txt</code>, and starts the application. Later it only installs something if <code>requirements.txt</code> has changed.</p>
+<p>To work on it, from the project root:</p>
+<pre data-title="powershell" class="plain"><code>python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pip install -e .[test]</code></pre>
+<p><code>requirements.txt</code> pins the exact versions the project venv uses; <code>pyproject.toml</code> gives lower bounds only. Check everything works by running the tests:</p>
+<pre class="plain"><code>python -m pytest</code></pre>
+
+<p>To open the application itself:</p>
+<pre class="plain"><code>python -m skinned_alive</code></pre>
+
+<h2 id="first-scene">Your first scene</h2>
+<p>A <code>Scene</code> creates items. <code>add_item</code> takes the identifier of a trait (or a list of them) and binds those traits, plus whatever they require, to a new item.</p>
+<pre data-title="first_scene.py"><code>import skinned_alive
+
+scene = skinned_alive.Scene()
+
+a = scene.add_item("transform")
+a.set_name("a")
+
+b = scene.add_item("transform")
+b.set_name("b")
+b.set_position([0.0, 1.0, 0.0])
+b.set_euler_rotation([0.0, 0.0, -30.0])
+a.add_child(b)
+
+scene.describe()
+# <a [DefaultTrait, HierarchicalTrait, TransformTrait]>
+# └── <b [DefaultTrait, HierarchicalTrait, TransformTrait]>
+
+print(b.world_matrix().translation)   # Vector3(0.0, 1.0, 0.0)</code></pre>
+
+<div class="callout info"><strong>Discovering what an item can do</strong>
+<p><code>item.assigned_traits()</code> lists the bound trait identifiers, and <code>item.print_methods()</code> prints every public method from every trait. Both are handy in an interactive session.</p></div>
+
+<h2 id="viewport">Look at it</h2>
+<p>The viewport lives in <code>skinned_alive.viewport</code>. In an application it is made through the App, which is shown below; on its own it is quick for a look at a scene.</p>
+<pre><code>import skinned_alive.viewport
+
+viewport = skinned_alive.viewport.Viewport(scene)   # makes its own window
+viewport.frame_all()
+viewport.run()                                    # blocks until the window closes</code></pre>
+<div class="grid c3">
+    <div class="card"><h3><kbd>Alt</kbd> + left drag</h3><p>Orbit the camera</p></div>
+    <div class="card"><h3><kbd>Alt</kbd> + middle drag</h3><p>Pan</p></div>
+    <div class="card"><h3><kbd>Alt</kbd> + right drag / wheel</h3><p>Zoom. Drag right or up for in, left or down for out</p></div>
+</div>
+<p>Plain clicks and drags <a href="plugins/tools/select.html">select</a> when the viewport belongs to an App, unless a tool uses them. To embed the viewport in Qt, pass a <code>rendercanvas.qt</code> canvas as <code>canvas=</code>.</p>
+
+<h2 id="app">Drive it like an application</h2>
+<p><code>skinned_alive.App</code> holds the scene, one instance of every tool, the shortcuts, the viewports and the undo history. It has no window of its own: a Qt window creates one App, gives it canvases, puts each tool's <code>ui()</code> in a panel and passes it key presses with <a href="api/application.html#qt"><code>ui.install_key_filter</code></a>. Scripts and tests drive exactly the same object.</p>
+<p>Every file is opened and saved through the App, and there is one App per process, as the undo history is shared.</p>
+<pre><code>import skinned_alive
+
+app = skinned_alive.App()
+scene = app.scene()              # nothing in it but an Offset transform layer
+viewport = app.add_viewport()    # first viewport becomes the active one
+
+app.handle_key("b")              # the weight brush shortcut
+app.handle_key("q")              # ends it, back to selecting
+app.handle_key("ctrl+z")         # undo is a shortcut too
+app.save("character.sa")         # marks the history clean
+app.open("character.sa")         # replaces the scene, with a new history
+app.is_dirty()                   # False</code></pre>
+
+<h2 id="scripts">Scripts in the repository</h2>
+<div class="table-wrap"><table>
+    <thead><tr><th>Script</th><th>What it does</th></tr></thead>
+    <tbody>
+        <tr><td><code>check_requirements.py</code></td><td>Says whether the packages of <code>requirements.txt</code> are installed. <code>run_skinned_alive.bat</code> uses it.</td></tr>
+        <tr><td><code>build_dcc_plugins.py</code></td><td>Copies the shared streaming code into the plugins for Maya and Blender.</td></tr>
+        <tr><td><code>help_clips/make.py</code></td><td>Draws the clips of the built in help pages.</td></tr>
+    </tbody>
+</table></div>
+
+<h2 id="own-plugins">Point it at your own plugins</h2>
+<p id="envvar">Every factory also looks in the folders listed in the <code>SKINNED_ALIVE_PLUGIN_PATHS</code> environment variable, separated by semicolons. Only <code>.py</code> files are loaded.</p>
+<pre data-title="powershell" class="plain"><code>$env:SKINNED_ALIVE_PLUGIN_PATHS = "D:\studio\sa_plugins;D:\project\sa_plugins"</code></pre>
+<div class="callout rule"><strong>Plugins import skinned_alive by name</strong>
+<p>Never import <code>skinned_alive</code> relatively, as a plugin can be loaded from any folder. When you build on another plugin import it by its full path, such as <code>from skinned_alive.extensions.traits.plugins.skin.layer_factory import SkinLayer</code>.</p></div>
+
+<div class="grid c3">
+    <a class="card k-core" href="concepts/scene-model.html"><h3>Scenes, items &amp; traits</h3><p>The model everything else builds on.</p><span class="arrow">→</span></a>
+    <a class="card k-core" href="concepts/plugin-system.html"><h3>The plugin system</h3><p>How factories find, rank and replace plugins.</p><span class="arrow">→</span></a>
+    <a class="card k-core" href="architecture.html"><h3>Architecture map</h3><p>Packages, dependencies and a frame from start to finish.</p><span class="arrow">→</span></a>
+</div>
+
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>

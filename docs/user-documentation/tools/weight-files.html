@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weight Files · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-skinning">Skinning tool</div>
+    <h1>Weight Files</h1>
+    <p class="lead">Saves weights to a file, and loads them onto a new layer of the meshes with the same names.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Skinning domain (<kbd>3</kbd>), under Files</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>Nothing, or vertices of the meshes to save</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>Loading adds a new skin layer</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>Loading is one step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/weight_files/clip.webp" alt="Weight Files" loading="lazy"></figure>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Save Weights File</td><td>Saves each mesh with selected vertices, or every visible one when there are none, as a <code>.weights</code> file</td></tr>
+<tr><td>Load Weights File</td><td>Puts the weights on a new layer of the meshes with the same names</td></tr>
+<tr><td>Load Method</td><td>How each vertex is found in the file</td></tr>
+</tbody>
+</table></div>
+<p>The layers are combined when saving. Loading adds a layer above those you have, so you can fade the result, compare it, or remove it.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Load Method</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Auto</td><td>Goes by the order of the vertices, or by their position when the mesh has changed</td></tr>
+<tr><td>Forced Vertex Id</td><td>Always goes by their order</td></tr>
+</tbody>
+</table></div>
+<div class="clips">
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/weight_files_method/clip.webp" alt="Load Method" loading="lazy"><figcaption><strong>Load Method</strong>. Auto still finds the vertices after the mesh has changed.</figcaption></figure>
+</div>
+<p>To save everything, including the layers, save a <code>.sa</code> file instead. See <a href="../files.html">Files</a>.</p>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/copy-weights-to-target-vertices.html">Copy From Mesh</a> <a class="btn" href="../tools/live-stream.html">Live Stream</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>preferences · Panel plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow">Panel plugin</div>
+    <h1><code>preferences</code></h1>
+    <p class="lead">Shows every setting which the plugins declare, and stores what is changed.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>preferences</code></dd></div><div><dt>Class</dt><dd><code>PreferencesPanel</code></dd></div><div><dt>Menu</dt><dd>Edit &gt; Preferences</dd></div><div><dt>Placement</dt><dd><code>Placement.MODAL</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/preferences.html">Preferences</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<ul>
+    <li>Nothing is stored until Save is pressed. Cancel closes it and changes nothing.</li>
+    <li>It is a dialog, so nothing else can change a setting while it is open.</li>
+    <li>Rest the mouse on a setting to see its id.</li>
+</ul>
+<p>The panel knows nothing about any plugin. Declare a <a href="../../concepts/preferences.html#declaring">preference</a> with a <code>ui_type</code>, and it is here. Its id says where:</p>
+<table>
+<tr><th>Part of <code>viewport.bones.colour</code></th><th>What it is</th></tr>
+<tr><td><code>viewport</code></td><td>The tab</td></tr>
+<tr><td><code>bones</code></td><td>A group box. Each part between the first and the last is one, inside the one before</td></tr>
+<tr><td><code>colour</code></td><td>The row, called by the <code>label</code> of the preference if it has one</td></tr>
+</table>
+<p>A preference is left out when it has no <code>ui_type</code>, no period in its id, or an id which starts with <code>internal.</code>. The <code>ui_type</code> is the identifier of a <a href="../../concepts/plugin-system.html#preference-widgets">preference widget</a>. When there is none, the log says so.</p>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class">
+    <header>
+        <h3>PreferencesPanel <span class="badge muted">Panel</span></h3>
+        <div class="path">skinned_alive/extensions/panels/plugins/preferences.py</div>
+        <p>Everything a <a href="../../factories/panels.html#contract">Panel</a> has is available.</p>
+    </header>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../concepts/preferences.html">Preferences</a> <a class="btn" href="shortcuts.html">shortcuts</a> <a class="btn" href="../../factories/panels.html">Panels factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

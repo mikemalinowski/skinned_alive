@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deformer · Trait plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-trait">Trait plugin</div>
+    <h1><code>deformer</code></h1>
+    <p class="lead">The base of everything that deforms a mesh. It is a child of a deformer stack, which calls its evaluate on a copy of the data of the mesh the stack is under. On its own it changes nothing: traits such as skin are bound alongside it and do the deforming.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>deformer</code></dd></div><div><dt>Class</dt><dd><code>DeformerTrait</code></dd></div><div><dt>Requires</dt><dd><a class="tag trait" href="../../plugins/traits/hierarchical.html">hierarchical</a></dd></div><div><dt>Priority</dt><dd><code>0</code></dd></div><div><dt>Data version</dt><dd><code>1</code></dd></div></div>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 180" width="760">
+    <text x="20" y="92" fill="#d9dfe8" font-size="13" class="mono">add_item("deformer")</text>
+    <path d="M200 87 H240" stroke="#5d6879" stroke-width="1.6" marker-end="url(#ta)"/>
+    <defs><marker id="ta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <rect x="236" y="30" width="336" height="134" rx="14" fill="rgba(203,213,225,0.03)" stroke="#cbd5e1"/>
+    <text x="250" y="54" fill="#5d6879" font-size="11" letter-spacing="1.2">TRAITS BOUND, IN ORDER</text>
+    <rect x="250" y="70" width="68" height="34" rx="8" fill="#161b23" stroke="#3b4757" stroke-width="1"/><text x="284" y="92" fill="#8b97a9" font-size="13" text-anchor="middle" class="mono">default</text><rect x="327.8" y="70" width="127" height="34" rx="8" fill="#161b23" stroke="#3b4757" stroke-width="1"/><text x="391" y="92" fill="#8b97a9" font-size="13" text-anchor="middle" class="mono">hierarchical</text><rect x="464.8" y="70" width="93" height="34" rx="8" fill="rgba(45,212,191,0.3)" stroke="#2dd4bf" stroke-width="1.8"/><text x="511" y="92" fill="#fff" font-size="13" text-anchor="middle" class="mono">deformer</text>
+    <rect x="250" y="128" width="75" height="24" rx="12" fill="rgba(251,146,60,0.1)" stroke="#fb923c"/><text x="288" y="144" fill="#fdba74" font-size="11.5" text-anchor="middle" class="mono">changed</text>
+    <text x="580" y="40" fill="#5d6879" font-size="11" letter-spacing="1.2">REQUIRED BY</text><a href="skin.html"><rect x="580" y="54" width="150" height="28" rx="7" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf"/><text x="655" y="73" fill="#5eead4" font-size="12.5" text-anchor="middle" class="mono">skin</text></a><a href="blendshape.html"><rect x="580" y="90" width="150" height="28" rx="7" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf"/><text x="655" y="109" fill="#5eead4" font-size="12.5" text-anchor="middle" class="mono">blendshape</text></a>
+</svg>
+<figcaption>Asking for <code>deformer</code> binds <code>default</code>, <code>hierarchical</code>, <code>deformer</code>. Orange: signals the trait emits. Click a trait on the right for its page.</figcaption>
+</figure>
+
+
+<h2 id="overview">Overview</h2>
+<figure class="diagram">
+<svg viewBox="0 0 960 170" width="960">
+    <defs><marker id="dd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <g font-size="12.5" class="mono" text-anchor="middle">
+        <rect x="20" y="60" width="140" height="40" rx="9" fill="#161b23" stroke="#3b4757"/><text x="90" y="85" fill="#8b97a9">hierarchical</text>
+        <rect x="180" y="60" width="140" height="40" rx="9" fill="rgba(45,212,191,0.25)" stroke="#2dd4bf"/><text x="250" y="85" fill="#fff">deformer</text>
+        <rect x="380" y="20" width="160" height="40" rx="9" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf"/><text x="460" y="45" fill="#5eead4">skin</text>
+        <rect x="380" y="100" width="160" height="40" rx="9" fill="rgba(45,212,191,0.04)" stroke="#2dd4bf" stroke-dasharray="4 3"/><text x="460" y="125" fill="#5eead4">your deformer</text>
+    </g>
+    <g stroke="#2dd4bf" stroke-width="1.5" fill="none" marker-end="url(#dd)"><path d="M378 40 C350 40, 340 70, 322 74"/><path d="M378 120 C350 120, 340 90, 322 86"/></g>
+    <text x="580" y="40" fill="#8b97a9" font-size="12.5">bound alongside, higher in the trait list, so</text>
+    <text x="580" y="60" fill="#d9dfe8" font-size="12.5" class="mono">item.evaluate(...)</text>
+    <text x="580" y="80" fill="#8b97a9" font-size="12.5">and</text>
+    <text x="610" y="80" fill="#d9dfe8" font-size="12.5" class="mono">item.dependent_signals()</text>
+    <text x="580" y="100" fill="#8b97a9" font-size="12.5">resolve to the specific deformer's versions</text>
+</svg>
+</figure>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>Contract</th></tr></thead>
+<tbody>
+<tr><td><code>evaluate(mesh_data)</code></td><td>Deform in place. Only <code>positions</code> and <code>corner_normals</code> may change, and their counts must stay the same.</td></tr>
+<tr><td><code>dependent_signals()</code></td><td>Every signal that means the result changed. The stack listens to these, so a new deformer needs to tell nothing else about itself. Include the base list (<code>changed</code>, which covers moving to another stack or mesh).</td></tr>
+<tr><td><code>mesh()</code></td><td>Which mesh it deforms: the one its stack is under, or <code>None</code> when it is not in the stack of a mesh. When the mesh or the stack is deleted, the deformer is deleted with it in the same undo step.</td></tr>
+</tbody></table></div>
+<div class="callout rule"><strong>Only the stack looks after it</strong><p>A deformer locks its parent and its children, and while it is in a stack it can not be deleted by the user, so no panel or menu can move or delete it. It is added, removed and ordered through its <a href="deformer_stack.html">deformer stack</a>. Scripts are not limited.</p></div>
+<p>The full worked example of a new deformer type is on the <a href="../../factories/traits.html#writing-a-deformer">traits factory page</a>.</p>
+
+
+<h2 id="example">Example</h2>
+<pre><code>import skinned_alive
+
+scene = skinned_alive.Scene()
+body = scene.add_item(&quot;mesh&quot;); body.set_name(&quot;body&quot;)
+deformer = scene.add_item(&quot;deformer&quot;); deformer.set_name(&quot;noop&quot;)
+
+stack = scene.add_item(&quot;deformer_stack&quot;); body.add_child(stack)
+
+stack.add_deformer(deformer)
+deformer.mesh() is body                 # True: the mesh of its stack
+deformer.dependent_signals()            # [deformer.changed]
+skinned_alive.undo()
+deformer.mesh()                         # None</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-trait">
+    <header>
+        <h3>DeformerTrait <span class="badge trait">ItemTrait</span></h3>
+        <div class="path">skinned_alive/extensions/traits/plugins/deformer.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/traits.html#contract">ItemTrait</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:traits:deformer -->
+<div class="member" id="DeformerTrait.mesh"><span class="flags"></span><div class="sig"><span class="n">mesh</span>() → <span class="r">Item | None</span></div><div class="desc">Returns the mesh this deformer works on, which is the one its stack is below. <span class="returns">Returns: The mesh item, or <code>None</code> if it is not in the stack of a mesh.</span></div></div>
+<div class="member" id="DeformerTrait.evaluate"><span class="flags"></span><div class="sig"><span class="n">evaluate</span>(<span class="p">mesh_data</span>: <span class="t">MeshData</span>) → <span class="r">None</span></div><div class="desc">Deforms the mesh data in place. Only the positions and corner normals can be changed, and there must be the same number of them afterwards. The base deformer leaves the data as it is.</div></div>
+<div class="member" id="DeformerTrait.dependent_signals"><span class="flags"></span><div class="sig"><span class="n">dependent_signals</span>() → <span class="r">list</span></div><div class="desc">Returns the signals which mean the result of this deformer has changed, such as a bone moving for a skin. The deformer stack listens to these to know when it must evaluate again, so a new kind of deformer only has to list what it reads here and nothing else needs to know about it. <span class="returns">Returns: A list of signals.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="DeformerTrait.changed"><span class="flags"><span class="badge runtime">WeakSignal</span></span><div class="sig"><span class="n">changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../factories/traits.html#writing-a-deformer">Writing a deformer</a> <a class="btn" href="deformer_stack.html">deformer_stack</a> <a class="btn" href="skin.html">skin</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

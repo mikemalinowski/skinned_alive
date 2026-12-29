@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools factory · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Factories</div>
+    <h1>Tools</h1>
+    <p class="lead">A tool is a set of related operations the user can run: one-shot buttons, brushes and gizmos that borrow a viewport's input, and a Qt panel. The application creates every tool once and knows nothing else about them.</p>
+</div>
+
+<div class="facts">
+    <div><dt>Base class</dt><dd><code>skinned_alive.Tool</code></dd></div>
+    <div><dt>Factory</dt><dd><code>ToolFactory</code> · <code>tool_factory()</code></dd></div>
+    <div><dt>Folder</dt><dd><code>extensions/tools/plugins</code></dd></div>
+    <div><dt>Versioning</dt><dd>same identifier → highest <code>priority</code> wins</dd></div>
+    <div><dt>Built in</dt><dd><a href="../plugins/tools/select.html">select</a>, <a href="../plugins/tools/resize-selection.html">resize_selection</a>, <a href="../plugins/tools/isolate.html">isolate</a>, <a href="../plugins/tools/move.html">move</a>, <a href="../plugins/tools/rotate.html">rotate</a>, <a href="../plugins/tools/scale.html">scale</a>, <a href="../plugins/tools/smooth-selected.html">smooth_selected</a>, <a href="../plugins/tools/move-weights-to-bone.html">move_weights_to_bone</a>, <a href="../plugins/tools/bone-limit.html">bone_limit</a>, <a href="../plugins/tools/optimise-skin.html">optimise_skin</a>, <a href="../plugins/tools/add-all-bones-to-all-skins.html">add_all_bones_to_all_skins</a>, <a href="../plugins/tools/vertex-locks.html">vertex_locks</a>, <a href="../plugins/tools/copy-paste-weights.html">copy_paste_weights</a>, <a href="../plugins/tools/seam-copy.html">seam_copy</a>, <a href="../plugins/tools/match-sides.html">match_sides</a>, <a href="../plugins/tools/forward-flood.html">forward_flood</a>, <a href="../plugins/tools/tube-skin.html">tube_skin</a>, <a href="../plugins/tools/skin-lerp.html">skin_lerp</a>, <a href="../plugins/tools/weight-flood.html">weight_flood</a>, <a href="../plugins/tools/weight-brush.html">weight_brush</a>, <a href="../plugins/tools/flood-line.html">flood_line</a>, <a href="../plugins/tools/gradient-stroke.html">gradient_stroke</a>, <a href="../plugins/tools/match.html">match</a>, <a href="../plugins/tools/aim.html">aim</a>, <a href="../plugins/tools/mirror-transforms.html">mirror_transforms</a>, <a href="../plugins/tools/align-axis.html">align_axis</a>, <a href="../plugins/tools/transform-creation.html">transform_creation</a>, <a href="../plugins/tools/bone-creation.html">bone_creation</a>, <a href="../plugins/tools/duplicate-bones.html">duplicate_bones</a>, <a href="../plugins/tools/duplicate-mesh.html">duplicate_mesh</a>, <a href="../plugins/tools/mid-surface.html">mid_surface</a>, <a href="../plugins/tools/copy-weights-to-target-vertices.html">copy_weights_to_target_vertices</a>, <a href="../plugins/tools/mirror-weights.html">mirror_weights</a>, <a href="../plugins/tools/weight-files.html">weight_files</a>, <a href="../plugins/tools/live-stream.html">live_stream</a>, <a href="../plugins/tools/build-chain.html">build_chain</a>, <a href="../plugins/tools/create-skin.html">create_skin</a>, <a href="../plugins/tools/focus.html">view_focus</a></dd></div>
+</div>
+
+<h2 id="shape">What a tool talks to</h2>
+<figure class="diagram">
+<svg viewBox="0 0 960 360" width="960">
+    <defs><marker id="to1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <rect x="360" y="130" width="240" height="100" rx="14" fill="rgba(244,114,182,0.1)" stroke="#f472b6" stroke-width="1.8"/>
+    <text x="480" y="168" fill="#f9a8d4" font-weight="700" font-size="16" text-anchor="middle">Tool</text>
+    <text x="480" y="192" fill="#8b97a9" font-size="12" text-anchor="middle">created once by App(…)</text>
+    <text x="480" y="210" fill="#8b97a9" font-size="12" text-anchor="middle">holds the app weakly</text>
+    <g font-size="12.5">
+        <rect x="20" y="20" width="250" height="70" rx="11" fill="rgba(251,146,60,0.08)" stroke="#fb923c"/>
+        <text x="38" y="46" fill="#fdba74" font-weight="700" class="mono">application()</text>
+        <text x="38" y="68" fill="#8b97a9" font-size="11.5">scene, selection, viewports, shortcuts</text>
+        <rect x="20" y="145" width="250" height="70" rx="11" fill="rgba(251,191,36,0.08)" stroke="#fbbf24"/>
+        <text x="38" y="171" fill="#fcd34d" font-weight="700" class="mono">selection().get("vertices")</text>
+        <text x="38" y="193" fill="#8b97a9" font-size="11.5">what to work on</text>
+        <rect x="20" y="270" width="250" height="70" rx="11" fill="rgba(248,113,113,0.08)" stroke="#f87171"/>
+        <text x="38" y="296" fill="#fca5a5" font-weight="700" class="mono">undo_chunk("…")</text>
+        <text x="38" y="318" fill="#8b97a9" font-size="11.5">one undo step per user action</text>
+
+        <rect x="690" y="20" width="250" height="70" rx="11" fill="rgba(203,213,225,0.05)" stroke="#cbd5e1"/>
+        <text x="708" y="46" fill="#f3f6fa" font-weight="700" class="mono">ui(domain) → QWidget</text>
+        <text x="708" y="68" fill="#8b97a9" font-size="11.5">may be called again; keep no widgets</text>
+        <rect x="690" y="145" width="250" height="70" rx="11" fill="rgba(167,139,250,0.08)" stroke="#a78bfa"/>
+        <text x="708" y="171" fill="#c4b5fd" font-weight="700" class="mono">begin_interaction(…)</text>
+        <text x="708" y="193" fill="#8b97a9" font-size="11.5">brushes and gizmos take a viewport</text>
+        <rect x="690" y="270" width="250" height="70" rx="11" fill="rgba(251,146,60,0.08)" stroke="#fb923c"/>
+        <text x="708" y="296" fill="#fdba74" font-weight="700" class="mono">register_shortcut(…)</text>
+        <text x="708" y="318" fill="#8b97a9" font-size="11.5">identifier, callable, default key</text>
+    </g>
+    <g stroke-width="1.6" fill="none" marker-end="url(#to1)">
+        <path d="M358 150 C320 150, 310 55, 272 55" stroke="#fb923c"/>
+        <path d="M358 180 H272" stroke="#fbbf24"/>
+        <path d="M358 210 C320 210, 310 305, 272 305" stroke="#f87171"/>
+        <path d="M602 150 C640 150, 650 55, 688 55" stroke="#cbd5e1"/>
+        <path d="M602 180 H688" stroke="#a78bfa"/>
+        <path d="M602 210 C640 210, 650 305, 688 305" stroke="#fb923c"/>
+    </g>
+</svg>
+</figure>
+
+<h2 id="contract">The Tool contract</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Kind</th><th>What it is for</th></tr></thead>
+<tbody>
+<tr><td><code>identifier</code></td><td>class attr</td><td>The name for <code>app.tool("…")</code>.</td></tr>
+<tr><td><code>priority = 0</code></td><td>class attr</td><td>Replace a built-in tool by using its identifier with a higher priority.</td></tr>
+<tr><td><code>expose_to_domains = []</code></td><td>class attr</td><td>Areas of work the tool belongs to, such as selection, transformation or skinning; the tools column shows the tools of the active <a href="domains.html">domain</a>. A tool may list several, of which the first is its main one.</td></tr>
+<tr><td><code>preferences = []</code></td><td>class attr</td><td>Preference defaults, e.g. <code>tools.select.click_distance</code>.</td></tr>
+<tr><td><code>label</code></td><td>class attr (convention)</td><td>A display name; the built-in tools set one.</td></tr>
+<tr><td><code>__init__(application)</code></td><td>method</td><td>Called once. Call <code>super().__init__</code>, then set options and register shortcuts.</td></tr>
+<tr><td><code>application()</code></td><td>method</td><td>The App, or <code>None</code> if it has gone.</td></tr>
+<tr><td><code>domain()</code></td><td>method</td><td>The main <a href="domains.html#overlays">domain</a> of the tool, to show over its icon that something is going on. For another use <code>application().domain("…")</code>.</td></tr>
+<tr><td><code>activate()</code></td><td>override</td><td>Start the tool if it runs until it is stopped and is not running yet. Called when the user switches to a domain with it as <code>default_tool_activation</code>.</td></tr>
+<tr><td><code>ui(domain=None) → QWidget | None</code></td><td>override</td><td>Build the widget which the tools column shows, with its signals already connected. Keep widgets in step through a signal on the tool, not by holding them. The widget manages its own connections: see <a href="#ui">building the widget</a>.</td></tr>
+</tbody></table></div>
+
+<h2 id="ui">Building the widget</h2>
+<p>The column down the right of the viewport shows the widget from <code>ui()</code> of each tool in the active domain. It knows nothing about what is inside, so a tool decides how it looks: a container of buttons, several containers, a slider, or anything else. The column is as wide as the widest one. A tool which returns <code>None</code> is left out.</p>
+<p>A tool can be in several domains, so <code>ui()</code> is given the <code>Domain</code> class it is shown in and can tailor itself to it: take its colour, or show other operations. It is <code>None</code> when the widget is shown somewhere else, and the built-in tools then use the colour of their main domain.</p>
+<p>The built-in tools use two widgets from <code>skinned_alive.ui.widgets.library</code>, which are there to use but not required:</p>
+<ul>
+    <li><strong><code>BorderedContainer</code></strong> groups widgets inside a rounded border. Give it a <code>label</code> and a <code>label_location</code> (<code>Qt.AlignLeft</code>, <code>AlignRight</code>, <code>AlignTop</code> or <code>AlignBottom</code>) to title the group.</li>
+    <li><strong><code>ColourButton</code></strong> is a flat icon button in the colour of a domain. <code>follow()</code> keeps it down while a tool runs, and lets go of the signal by itself. Give it <code>create_options</code> to show a widget with options on a right-click.</li>
+</ul>
+<p><code>ui()</code> is called again each time the domain changes, and Qt may delete a widget at any time. Changing the domain does not stop what is running, unless the new one activates a tool of its own. Each widget is responsible for its own connections, by three rules.</p>
+<ul>
+    <li><strong>Hold the model weakly.</strong> Keep the tool, the App, the scene and any items through <code>weakref</code>, so a widget never keeps them alive.</li>
+    <li><strong>Disconnect when destroyed.</strong> Tool, scene, selection and preference signals hold whatever is connected to them. Anything a widget connects to one must be disconnected when the widget's <code>destroyed</code> fires, or the signal keeps calling into a deleted widget. Holding the tool weakly does not prevent this.</li>
+    <li><strong>Keep trait slots alive.</strong> Trait signals only hold their callables weakly, so a lambda connected to one is collected at once and never fires. Keep anything connected to a trait signal alive for as long as the widget, such as on the widget itself.</li>
+</ul>
+<pre><code>def ui(self, domain=None):
+    colour = theme.domain_colour([domain.identifier] if domain else self.expose_to_domains)
+    container = library.BorderedContainer(
+        border_colour=theme.mixed(colour=colour, background=theme.PANEL, amount=0.4),
+        background_colour=theme.PANEL,
+        orientation=QtCore.Qt.Vertical,
+        spacing=2,
+        margin=2,
+    )
+    button = library.ColourButton(
+        label=self.label,
+        colour=colour,
+        icon_path=resources.icon("domain_selection"),
+        create_options=self.options_ui,
+    )
+    button.follow_shortcut(
+        shortcuts=self.application().shortcuts,
+        identifier="tool.select.start",
+    )
+    button.clicked.connect(self.start_selecting)
+    button.follow(
+        is_active=self.is_selecting,
+        changed=self.selecting_changed,
+    )
+    container.add_widget(button, label="select")
+    return container</code></pre>
+<p>This is the select tool's widget.</p>
+<p>Set the <code>skinned_alive_tooltip</code> property on the container, and on any button which needs more, to show a <a href="help.html">help page</a> while <kbd>shift</kbd> is held over it.</p>
+
+<h2 id="kinds">Two kinds of operation</h2>
+<div class="grid c2">
+    <div class="card k-tool accent-top"><h3>One-shot</h3><p>Read the selection, change data inside one <code>undo_chunk</code>, done. "Smooth Selected" is one. Easy to call from scripts too: <code>app.tool("smooth_selected").smooth()</code>.</p></div>
+    <div class="card k-tool accent-top"><h3>Interactive</h3><p>Call <code>viewport.begin_interaction(...)</code> with pointer and key handlers, and the <code>buttons</code> it uses, so that the others still select. Preview changes under <code>undo_suspended()</code>, then record the whole stroke as one step when it ends. See <a href="../plugins/tools/weight-brush.html">weight_brush</a> for the full pattern.</p></div>
+</div>
+
+<figure class="diagram">
+<svg viewBox="0 0 960 170" width="960">
+    <defs><marker id="to2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <text x="20" y="22" fill="#5d6879" font-size="11" letter-spacing="1.3">ONE BRUSH STROKE → ONE UNDO STEP</text>
+    <g font-size="12" text-anchor="middle">
+        <rect x="20" y="40" width="150" height="56" rx="10" fill="#161b23" stroke="#f472b6"/><text x="95" y="64" fill="#f9a8d4" font-weight="700">pointer_down</text><text x="95" y="82" fill="#8b97a9" font-size="11">keep start weights</text>
+        <rect x="200" y="40" width="200" height="56" rx="10" fill="#161b23" stroke="#3b4757" stroke-dasharray="4 3"/><text x="300" y="64" fill="#d9dfe8" font-weight="700">pointer_move × n</text><text x="300" y="82" fill="#8b97a9" font-size="11">dab under undo_suspended()</text>
+        <rect x="430" y="40" width="200" height="56" rx="10" fill="#161b23" stroke="#f87171"/><text x="530" y="64" fill="#fca5a5" font-weight="700">pointer_up</text><text x="530" y="82" fill="#8b97a9" font-size="11">restore start, suspended…</text>
+        <rect x="660" y="40" width="280" height="56" rx="10" fill="rgba(248,113,113,0.1)" stroke="#f87171"/><text x="800" y="64" fill="#fca5a5" font-weight="700">undo_chunk("Paint weights")</text><text x="800" y="82" fill="#8b97a9" font-size="11">…then set the final weights, recorded</text>
+    </g>
+    <g stroke="#5d6879" stroke-width="1.6" fill="none" marker-end="url(#to2)"><path d="M170 68 H198"/><path d="M400 68 H428"/><path d="M630 68 H658"/></g>
+    <text x="300" y="130" fill="#8b97a9" font-size="12" text-anchor="middle">Esc mid-stroke: restore start weights, record nothing</text>
+    <text x="800" y="130" fill="#8b97a9" font-size="12" text-anchor="middle">undo goes straight back to before the stroke</text>
+</svg>
+</figure>
+
+<h2 id="writing">Writing a tool: flood weights</h2>
+<pre><code>import skinned_alive
+
+
+class FloodWeightsTool(skinned_alive.Tool):
+    """Gives the selected vertices fully to the selected bone."""
+
+    identifier = "flood_weights"
+    label = "Flood Weights"
+    expose_to_domains = ["skinning"]
+    required_libraries = ["skinning"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.application().shortcuts.register_shortcut(
+            identifier="tool.flood_weights.flood",
+            callable_object=self.flood_selected,
+            default_keys=["ctrl+f"],
+            label="Flood the selection",
+        )
+
+    def flood_selected(self):
+        app = self.application()
+        bones = app.selection().items("bones")
+        if len(bones) != 1:
+            return False
+
+        with skinned_alive.undo_chunk("Flood weights"):
+            skinning = skinned_alive.library("skinning")
+            for skin, vertex_ids in skinning.skins_in_selection(selection=app.selection()):
+                skin.edit_weights(
+                    vertices=vertex_ids,
+                    bones=bones,
+                    weights=[[1.0]] * len(vertex_ids),
+                )
+        return True</code></pre>
+<p>A tool changes weights with <code>edit_weights</code>. It adds the bone to any skin which does not use it yet, leaves locked bones and vertices alone, and keeps each vertex adding up to one.</p>
+<pre><code>from skinned_alive.application import App
+
+app = App(scene=scene)
+[t.identifier for t in app.tools()]       # ['select', 'smooth_selected', 'vertex_locks', ..., 'flood_weights']
+
+app.selection().select("bones", [spine])
+app.selection().select("vertices", {body: [1, 2]})
+app.handle_key("ctrl+f")                  # True: the shortcut ran
+skinned_alive.undo_stack().undo_labels    # ['Flood weights', …]</code></pre>
+<p>Tested without a window or viewport against the current source.</p>
+
+<div class="callout rule"><strong>Keep the work in the tool</strong><p>Helpers that only one tool needs live in that tool's plugin file, as the brush does in <code>weight_brush</code>. Plugins never import each other. What several tools need goes in a <a href="../concepts/plugin-system.html#libraries">library</a>, as the smoothing itself does.</p></div>
+
+<h2 id="builtin">Built-in tools</h2>
+<div class="grid c2">
+    <a class="card k-tool" href="../plugins/tools/select.html"><h3>select <span class="tag tool">q</span></h3><p>Click, lasso and box selection of vertices (left) and bones (middle), with replace / add / remove modifiers.</p></a>
+    <a class="card k-tool" href="../plugins/tools/resize-selection.html"><h3>resize_selection <span class="tag tool">+</span> <span class="tag tool">-</span></h3><p>Expands or contracts the selected vertices by one step along the edges.</p></a>
+    <a class="card k-tool" href="../plugins/tools/isolate.html"><h3>isolate</h3><p>Hides the polygons and bones which are not selected, until it is pressed again.</p></a>
+    <a class="card k-tool" href="../plugins/tools/smooth-selected.html"><h3>smooth_selected</h3><p>Smooths the weights of the selected vertices once.</p></a>
+    <a class="card k-tool" href="../plugins/tools/move-weights-to-bone.html"><h3>move_weights_to_bone</h3><p>Gives all of the weight of the selected bones to another bone.</p></a>
+    <a class="card k-tool" href="../plugins/tools/bone-limit.html"><h3>bone_limit</h3><p>Takes the smallest weights off vertices which have too many bones.</p></a>
+    <a class="card k-tool" href="../plugins/tools/optimise-skin.html"><h3>optimise_skin</h3><p>Takes off the weights of bones which hardly move a vertex.</p></a>
+    <a class="card k-tool" href="../plugins/tools/add-all-bones-to-all-skins.html"><h3>add_all_bones_to_all_skins</h3><p>Adds every bone to every skin, without changing any weights.</p></a>
+    <a class="card k-tool" href="../plugins/tools/vertex-locks.html"><h3>vertex_locks</h3><p>Lock the selected vertices against weight edits, unlock them, or select those which are locked.</p></a>
+<a class="card k-tool" href="../plugins/tools/copy-paste-weights.html"><h3>copy_paste_weights</h3><p>Copies the weights of one vertex, or the average of several, onto other vertices of any skinned mesh.</p></a>
+<a class="card k-tool" href="../plugins/tools/seam-copy.html"><h3>seam_copy</h3><p>Gives the weights along the edge of one mesh to the vertices of other meshes which are in the same place, so a seam stays closed.</p></a>
+<a class="card k-tool" href="../plugins/tools/match-sides.html"><h3>match_sides</h3><p>Gives both sides of something thick the same weights, so that they move together.</p></a>
+<a class="card k-tool" href="../plugins/tools/forward-flood.html"><h3>forward_flood</h3><p>Gives each selected vertex to one of the selected bones, which is the last one it is in front of.</p></a>
+<a class="card k-tool" href="../plugins/tools/tube-skin.html"><h3>tube_skin</h3><p>Gives the ring round a limb at each selected vertex the weights of that vertex.</p></a>
+<a class="card k-tool" href="../plugins/tools/skin-lerp.html"><h3>skin_lerp</h3><p>Blends the selected vertices between the weights of two others, with a slider.</p></a>
+<a class="card k-tool" href="../plugins/tools/weight-flood.html"><h3>weight_flood</h3><p>Paints every selected vertex at once, with the settings of the brush.</p></a>
+<a class="card k-tool" href="../plugins/tools/weight-brush.html"><h3>weight_brush</h3><p>Paints the weights of the selected bone, or the mask of the active layer, with strokes on the surface.</p></a>
+<a class="card k-tool" href="../plugins/tools/flood-line.html"><h3>flood_line</h3><p>Spreads the selected bones along a line of vertices, by how far along it each vertex is.</p></a>
+<a class="card k-tool" href="../plugins/tools/gradient-stroke.html"><h3>gradient_stroke</h3><p>Spreads the selected bones across the selected vertices, along a line drawn in the viewport.</p></a>
+<a class="card k-tool" href="../plugins/tools/move.html"><h3>move <span class="tag tool">w</span></h3><p>Moves what is selected, by dragging arrows, squares or a disc.</p></a>
+<a class="card k-tool" href="../plugins/tools/rotate.html"><h3>rotate <span class="tag tool">e</span></h3><p>Turns what is selected, by dragging rings or the ball inside them.</p></a>
+<a class="card k-tool" href="../plugins/tools/scale.html"><h3>scale <span class="tag tool">r</span></h3><p>Scales what is selected, along one axis, two, or all three.</p></a>
+<a class="card k-tool" href="../plugins/tools/match.html"><h3>match</h3><p>Moves the selected items to a target, which is another item or the middle of some vertices.</p></a>
+<a class="card k-tool" href="../plugins/tools/aim.html"><h3>aim</h3><p>Turns the selected items so that one of their axes points at a target.</p></a>
+<a class="card k-tool" href="../plugins/tools/mirror-transforms.html"><h3>mirror_transforms</h3><p>Mirrors a pose across to the other side, or an item to its own mirror image.</p></a>
+<a class="card k-tool" href="../plugins/tools/align-axis.html"><h3>align_axis</h3><p>Turns bones so that one axis points at the next bone, without moving any of them or the mesh.</p></a>
+<a class="card k-tool" href="../plugins/tools/transform-creation.html"><h3>transform_creation</h3><p>Adds a transform in the middle of what is selected, and deletes transforms without moving what is below them.</p></a>
+<a class="card k-tool" href="../plugins/tools/bone-creation.html"><h3>bone_creation</h3><p>Adds a bone below the active item, and deletes a bone without losing its weight.</p></a>
+<a class="card k-tool" href="../plugins/tools/duplicate-bones.html"><h3>duplicate_bones</h3><p>Copies a bone, or a whole chain, and mirrors the copy if asked.</p></a>
+<a class="card k-tool" href="../plugins/tools/duplicate-mesh.html"><h3>duplicate_mesh</h3><p>Copies a mesh as it is at rest, with no skin, and hides the one it was copied from.</p></a>
+<a class="card k-tool" href="../plugins/tools/mid-surface.html"><h3>mid_surface</h3><p>Makes a mesh with no thickness half way through one which has some, and gives its weights back to both sides.</p></a>
+<a class="card k-tool" href="../plugins/tools/copy-weights-to-target-vertices.html"><h3>copy_weights_to_target_vertices</h3><p>Gives the selected vertices the weights of the closest place on another mesh.</p></a>
+<a class="card k-tool" href="../plugins/tools/mirror-weights.html"><h3>mirror_weights</h3><p>Gives one side of a mesh the mirrored weights of the other.</p></a>
+<a class="card k-tool" href="../plugins/tools/weight-files.html"><h3>weight_files</h3><p>Saves weights to a file, and loads them onto a new layer of the meshes with the same names.</p></a>
+<a class="card k-tool" href="../plugins/tools/live-stream.html"><h3>live_stream</h3><p>Poses the bones as they are in Maya or Blender, while they move there.</p></a>
+<a class="card k-tool" href="../plugins/tools/build-chain.html"><h3>build_chain</h3><p>Lays out a chain of bones by clicking in the viewport, each below the one before.</p></a>
+<a class="card k-tool" href="../plugins/tools/create-skin.html"><h3>create_skin</h3><p>Gives a mesh its first weights, or binds a skinned one again.</p></a>
+    <a class="card k-tool" href="../plugins/tools/focus.html"><h3>view_focus <span class="tag tool">a</span> <span class="tag tool">f</span></h3><p>Move the camera to see everything, or what is selected.</p></a>
+</div>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

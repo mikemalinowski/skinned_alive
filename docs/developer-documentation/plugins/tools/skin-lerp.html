@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>skin_lerp · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>skin_lerp</code></h1>
+    <p class="lead">Blends the selected vertices between the weights of two others, with a slider.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>skin_lerp</code></dd></div><div><dt>Class</dt><dd><code>SkinLerpTool</code></dd></div><div><dt>Label</dt><dd>Skin Lerp</dd></div><div><dt>Reads</dt><dd>the <code>vertices</code> selection</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/skin_lerp.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/skin-lerp.html">Skin Lerp</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>Each drag of the slider is one undo step.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Slider</td><td>Drag towards 1 or 2 to blend towards the first or second vertex</td></tr>
+<tr><td>Right click</td><td>Set First Vertex, Set Second Vertex, and clear either</td></tr>
+</table>
+<p>Setting each vertex and clearing both can be given keys in the <a href="../panels/shortcuts.html">Shortcuts panel</a>.</p>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has a skinned mesh, body, and some bones
+tool = app.tool("skin_lerp")
+app.selection().select("vertices", {body: [0]})
+tool.set_vertex(which="First")
+app.selection().select("vertices", {body: [9]})
+tool.set_vertex(which="Second")
+
+app.selection().select("vertices", {body: [4, 5]})
+if tool.begin():
+    tool.update(first_share=0.25)
+    tool.finish(first_share=0.25)</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>SkinLerpTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/skin_lerp.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:skin_lerp -->
+<div class="member" id="SkinLerpTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Starts with nothing marked.</div></div>
+<div class="member" id="SkinLerpTool.set_vertex"><span class="flags"></span><div class="sig"><span class="n">set_vertex</span>(<span class="p">which</span>: <span class="t">str</span>) → <span class="r">None</span></div><div class="desc">Marks the selected vertex.</div></div>
+<div class="member" id="SkinLerpTool.clear_vertices"><span class="flags"></span><div class="sig"><span class="n">clear_vertices</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Forgets both marks.</div></div>
+<div class="member" id="SkinLerpTool.mark"><span class="flags"></span><div class="sig"><span class="n">mark</span>(<span class="p">which</span>: <span class="t">str</span>) → <span class="r">tuple | None</span></div><div class="desc">Gives a marked vertex. <span class="returns">Returns: The mesh item and the vertex id, or <code>None</code> if there is none or it is no longer in the scene.</span></div></div>
+<div class="member" id="SkinLerpTool.mark_text"><span class="flags"></span><div class="sig"><span class="n">mark_text</span>(<span class="p">which</span>: <span class="t">str</span>) → <span class="r">str</span></div><div class="desc">Says where a mark is. <span class="returns">Returns: Such as &quot;vertex 12 of body&quot;, or &quot;not set&quot;.</span></div></div>
+<div class="member" id="SkinLerpTool.begin"><span class="flags"></span><div class="sig"><span class="n">begin</span>() → <span class="r">bool</span></div><div class="desc">Reads the weights to blend, which then stay as they are until the end. <span class="returns">Returns: <code>True</code> if there is something to blend. Otherwise it says why not.</span></div></div>
+<div class="member" id="SkinLerpTool.update"><span class="flags"></span><div class="sig"><span class="n">update</span>(<span class="p">first_share</span>: <span class="t">float</span>) → <span class="r">None</span></div><div class="desc">Shows a mix, which is not recorded.</div></div>
+<div class="member" id="SkinLerpTool.finish"><span class="flags"></span><div class="sig"><span class="n">finish</span>(<span class="p">first_share</span>: <span class="t">float</span>) → <span class="r">None</span></div><div class="desc">Keeps a mix, as one undo step.</div></div>
+<div class="member" id="SkinLerpTool.cancel"><span class="flags"></span><div class="sig"><span class="n">cancel</span>() → <span class="r">None</span></div><div class="desc">Puts the weights back as they were when it began.</div></div>
+<div class="member" id="SkinLerpTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool, which is a slider with the marks in a right-click menu. <span class="returns">Returns: The widget.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="SkinLerpTool.marks_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">marks_changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/skin.html#editing">Editing and locks</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

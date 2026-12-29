@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>weight_brush · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>weight_brush</code></h1>
+    <p class="lead">Paints the weights of the selected bone, or the mask of the active layer, with strokes on the surface.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>weight_brush</code></dd></div><div><dt>Class</dt><dd><code>WeightBrushTool</code></dd></div><div><dt>Label</dt><dd>Weight Brush</dd></div><div><dt>Reads</dt><dd>the <code>vertices</code> and <code>bones</code> selections</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/weight_brush.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/weight-brush.html">Brush</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>A stroke is one undo step, and paints every visible skinned mesh in reach. The circle turns red when locks or the influence limit held back the last dab, and is crossed out when nothing can be painted.</p>
+<p>The strength, and the value or factor when the mode uses one, are written faintly to the lower right of the circle. The <code>tools.brush.show_settings</code> preference turns that off.</p>
+<p>Its buttons are in three containers.</p>
+<table>
+<tr><th>Brush</th><th>What it does</th></tr>
+<tr><td>Brush</td><td>Starts and stops it</td></tr>
+<tr><td>Radius, Strength</td><td>Drag to change them</td></tr>
+<tr><td>Value</td><td>What to replace with, add or remove. Only shown for those modes</td></tr>
+</table>
+<table>
+<tr><th>Modes</th><th>What it does</th></tr>
+<tr><td>Replace, Add, Remove, Scale, Smooth</td><td>Chooses what the paint does. The one in use is down</td></tr>
+</table>
+<table>
+<tr><th>Applying</th><th>What it does</th></tr>
+<tr><td>Paint</td><td>The weights, or the <a href="../traits/skin.html#masks">mask</a> of the active layer. This shows it in the viewport as well</td></tr>
+<tr><td>Factor</td><td>What Scale multiplies by. Only shown for that mode</td></tr>
+<tr><td>Falloff</td><td>How the strength fades towards the edge</td></tr>
+<tr><td>Selected Only</td><td>Only paint the selected vertices, when there are any</td></tr>
+<tr><td>Reach Hidden</td><td>Also paint what is behind another surface. Vertices which are hidden on their mesh are never painted</td></tr>
+<tr><td>Back Faces</td><td>Also paint what faces away. Only with Reach Hidden on</td></tr>
+</table>
+<h3 id="keys">Keys and buttons</h3>
+<p>These are the defaults, and all but shift, ctrl and escape can be changed in the <a href="../panels/shortcuts.html">Shortcuts panel</a>. Only the first works at any time. The tool handles the others itself while it runs, so starting the brush and changing the radius can share a key.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td><span class="tag tool">b</span></td><td>Tap to start or stop</td></tr>
+<tr><td>Hold <span class="tag tool">b</span> and drag</td><td>Radius</td></tr>
+<tr><td>Hold <span class="tag tool">shift+b</span> and drag</td><td>Strength</td></tr>
+<tr><td><span class="tag tool">t</span></td><td>Goes to the next mode, and <span class="tag tool">shift+t</span> to the one before. Its name shows by the cursor for a moment</td></tr>
+<tr><td>shift + drag</td><td>Smooths, whatever the mode</td></tr>
+<tr><td>ctrl + drag</td><td>Inverts: Add and Remove swap, and Replace paints one minus the value</td></tr>
+<tr><td>Middle click</td><td>Selects the bone to paint</td></tr>
+<tr><td><span class="tag tool">escape</span></td><td>Cancels the stroke, or stops the brush</td></tr>
+</table>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has a skinned mesh, body, and some bones
+app.selection().select("bones", fore_arm)
+tool = app.tool("weight_brush")
+tool.start()
+tool.is_running()            # True
+tool.stop()</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>WeightBrushTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/weight_brush.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:weight_brush -->
+<div class="member" id="WeightBrushTool.start"><span class="flags"></span><div class="sig"><span class="n">start</span>(<span class="p">viewport</span>: <span class="t">Any</span> = <span class="d">None</span>) → <span class="r">None</span></div><div class="desc">Starts the brush in a viewport. It runs until it is stopped or another interaction starts.</div></div>
+<div class="member" id="WeightBrushTool.stop"><span class="flags"></span><div class="sig"><span class="n">stop</span>() → <span class="r">None</span></div><div class="desc">Stops the brush, if it is running.</div></div>
+<div class="member" id="WeightBrushTool.toggle"><span class="flags"></span><div class="sig"><span class="n">toggle</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Starts the brush, or stops it if it is running.</div></div>
+<div class="member" id="WeightBrushTool.activate"><span class="flags"></span><div class="sig"><span class="n">activate</span>() → <span class="r">None</span></div><div class="desc">Starts the brush, unless it is running.</div></div>
+<div class="member" id="WeightBrushTool.is_running"><span class="flags"></span><div class="sig"><span class="n">is_running</span>() → <span class="r">bool</span></div><div class="desc">Says whether the brush is running. <span class="returns">Returns: <code>True</code> if it is.</span></div></div>
+<div class="member" id="WeightBrushTool.session_ended"><span class="flags"></span><div class="sig"><span class="n">session_ended</span>() → <span class="r">None</span></div><div class="desc">Forgets the session, which calls this once it is over.</div></div>
+<div class="member" id="WeightBrushTool.setting"><span class="flags"></span><div class="sig"><span class="n">setting</span>(<span class="p">preference_id</span>: <span class="t">str</span>) → <span class="r">Any</span></div><div class="desc">Gives a setting, as it is so far while a key is changing it. <span class="returns">Returns: The value.</span></div></div>
+<div class="member" id="WeightBrushTool.adjust"><span class="flags"></span><div class="sig"><span class="n">adjust</span>(<span class="p">preference_id</span>: <span class="t">str</span>, <span class="p">value</span>: <span class="t">float</span>) → <span class="r">None</span></div><div class="desc">Changes a setting for now, without storing it.</div></div>
+<div class="member" id="WeightBrushTool.keep_adjustments"><span class="flags"></span><div class="sig"><span class="n">keep_adjustments</span>() → <span class="r">None</span></div><div class="desc">Stores what adjust changed.</div></div>
+<div class="member" id="WeightBrushTool.show_target"><span class="flags"></span><div class="sig"><span class="n">show_target</span>(<span class="p">target</span>: <span class="t">str</span>) → <span class="r">None</span></div><div class="desc">Shows what is painted in every viewport. Where there are several surfaces for it, each viewport has the one it had last.</div></div>
+<div class="member" id="WeightBrushTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool: the brush and its numbers, then a button for each mode, then what it is applied to. <span class="returns">Returns: The widget.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="WeightBrushTool.running_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">running_changed</span></div></div>
+<div class="member" id="WeightBrushTool.adjusted"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">adjusted</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="weight-flood.html">weight_flood</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

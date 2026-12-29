@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skinned_alive"
+dynamic = ["version"]
+description = "A skinning toolkit: a trait based scene model with undo, linear blend skinning and a pygfx viewport."
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+
+# -- Lower bounds only. requirements.txt pins the exact versions the project venv uses.
+dependencies = [
+    "numpy>=2.5",
+    "scipy>=1.18",
+    "factories>=1.4.4",
+    "signalling>=1.0.1",
+    "scribble>=1.0.1",
+    "undostack>=0.1.1",
+    "pygfx>=0.18",
+    "wgpu>=0.33",
+    "rendercanvas>=3.1.2",
+    "PySide6>=6.12",
+    "qtility>=1.0.9",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=9.2",
+]
+
+# -- The version is written in skinned_alive/__init__.py, and read without importing it
+[tool.setuptools.dynamic]
+version = { attr = "skinned_alive.__version__" }
+
+# -- skinned_alive is found in the project root. Folders with no __init__.py, such as
+# -- those holding only icons, are found as namespace packages, which keeps their files
+# -- in a regular (non editable) install.
+# --
+# -- The vendored fbx .pyd modules are not installed, so the fbx translator only works
+# -- from the project folder or an editable install (pip install -e).
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["skinned_alive*"]
+namespaces = true
+
+# -- Files which are not python are only installed if they are listed here
+[tool.setuptools.package-data]
+"*" = ["*.svg", "*.png", "*.md", "*.mp4", "*.webp", "*.gif"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# -- stylecheck.py lives in the project root rather than in the package
+pythonpath = ["."]

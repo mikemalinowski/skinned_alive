@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duplicate Bones · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-creation">Creation tool</div>
+    <h1>Duplicate Bones</h1>
+    <p class="lead">Copies a bone, or a whole chain, and mirrors the copy if you want. That is how to make a right arm from a left one.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Creation domain (<kbd>5</kbd>), under Duplicate</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The bone at the top of the chain</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/duplicate_bones/clip.webp" alt="Duplicate Bones" loading="lazy"></figure>
+<ol class="steps">
+    <li><span>Select the bone.</span></li>
+    <li><span>Press <strong>Duplicate Bone</strong> for that one alone, or <strong>Duplicate Chain</strong> for it and everything below it.</span></li>
+    <li><span>Say what to replace in the names. The list shows what each copy will be called.</span></li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Mirror On Duplicate</td><td>Puts the copies on the other side. On to begin with</td></tr>
+<tr><td>Duplicate Mirror Plane</td><td>The plane to mirror across. YZ to begin with</td></tr>
+<tr><td>Duplicate Mirror Style</td><td><strong>Behaviour</strong> makes the same rotation bend both sides alike. <strong>Orientation</strong> keeps the axes pointing the same way in the world</td></tr>
+</tbody>
+</table></div>
+<div class="clips">
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/mirror_style/clip.webp" alt="Duplicate Mirror Style" loading="lazy"><figcaption><strong>Duplicate Mirror Style</strong>. Which way the axes of the copies point.</figcaption></figure>
+</div>
+<p>When mirroring, the names of the other side are offered for you. The bones are copied at rest, and the copies start with no weight. <a href="../tools/mirror-weights.html">Mirror Weights</a> can then give them some.</p>
+<div class="callout info"><strong>Searching in names</strong><p>The search is a regular expression, so a full stop stands for any character. Put a backslash before it for a real one.</p></div>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/mirror-weights.html">Mirror Weights</a> <a class="btn" href="../tools/mirror-transforms.html">Mirror Transforms</a> <a class="btn" href="../tools/build-chain.html">Build Chain</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

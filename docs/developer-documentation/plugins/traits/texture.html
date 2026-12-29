@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>texture · Trait plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-trait">Trait plugin</div>
+    <h1><code>texture</code></h1>
+    <p class="lead">Describes a texture by the path of its image file. Materials hold texture items; several materials can share one.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>texture</code></dd></div><div><dt>Class</dt><dd><code>TextureTrait</code></dd></div><div><dt>Requires</dt><dd>nothing</dd></div><div><dt>Priority</dt><dd><code>0</code></dd></div><div><dt>Data version</dt><dd><code>1</code></dd></div></div>
+
+<figure class="diagram">
+<svg viewBox="0 0 550 180" width="550">
+    <text x="20" y="92" fill="#d9dfe8" font-size="13" class="mono">add_item("texture")</text>
+    <path d="M200 87 H240" stroke="#5d6879" stroke-width="1.6" marker-end="url(#ta)"/>
+    <defs><marker id="ta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <rect x="236" y="30" width="294" height="134" rx="14" fill="rgba(203,213,225,0.03)" stroke="#cbd5e1"/>
+    <text x="250" y="54" fill="#5d6879" font-size="11" letter-spacing="1.2">TRAITS BOUND, IN ORDER</text>
+    <rect x="250" y="70" width="68" height="34" rx="8" fill="#161b23" stroke="#3b4757" stroke-width="1"/><text x="284" y="92" fill="#8b97a9" font-size="13" text-anchor="middle" class="mono">default</text><rect x="327.8" y="70" width="85" height="34" rx="8" fill="rgba(45,212,191,0.3)" stroke="#2dd4bf" stroke-width="1.8"/><text x="370" y="92" fill="#fff" font-size="13" text-anchor="middle" class="mono">texture</text>
+    <rect x="250" y="128" width="75" height="24" rx="12" fill="rgba(251,146,60,0.1)" stroke="#fb923c"/><text x="288" y="144" fill="#fdba74" font-size="11.5" text-anchor="middle" class="mono">changed</text>
+    
+</svg>
+<figcaption>Asking for <code>default</code>, <code>texture</code> binds <code>default</code>, <code>texture</code>. Orange: signals the trait emits. Click a trait on the right for its page.</figcaption>
+</figure>
+
+
+<h2 id="overview">Overview</h2>
+<p>A texture is the smallest trait: one path, set with an undoable <code>set_filepath</code> and saved with the scene. It requires nothing, so a texture item has a name, as every item does, but no transform. The trait only holds the path. The image is loaded by what uses it, such as the <a href="../drawables/mesh-shaded-textured.html"><code>mesh.shaded_textured</code></a> drawable.</p>
+<div class="callout tip"><strong>Paths in pipelines</strong><p>Store paths the way your pipeline resolves them (project-relative or with an environment root), since the <code>.sa</code> file saves the string exactly.</p></div>
+
+
+<h2 id="example">Example</h2>
+<pre><code>import skinned_alive
+
+scene = skinned_alive.Scene()
+albedo = scene.add_item(&quot;texture&quot;)
+albedo                                    # &lt;Item [DefaultTrait, TextureTrait]&gt;
+albedo.set_filepath(&quot;textures/hero_albedo.png&quot;)
+albedo.filepath()                         # &#x27;textures/hero_albedo.png&#x27;
+skinned_alive.undo()
+albedo.filepath()                         # &#x27;&#x27;</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-trait">
+    <header>
+        <h3>TextureTrait <span class="badge trait">ItemTrait</span></h3>
+        <div class="path">skinned_alive/extensions/traits/plugins/texture.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/traits.html#contract">ItemTrait</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:traits:texture -->
+<div class="member" id="TextureTrait.filepath"><span class="flags"></span><div class="sig"><span class="n">filepath</span>()</div><div class="desc">Returns the file path of the texture. <span class="returns">Returns: The file path, or an empty string if it has not been set.</span></div></div>
+<div class="member" id="TextureTrait.set_filepath"><span class="flags"><span class="badge undo" title="One undo step">undo · set texture path</span></span><div class="sig"><span class="n">set_filepath</span>(<span class="p">filepath</span>)</div><div class="desc">Sets the file path of the texture. <span class="returns">Returns: <code>True</code>, as the texture always ends up with the path, and the previous file path as the undo data.</span></div></div>
+<div class="member" id="TextureTrait.serialise"><span class="flags"></span><div class="sig"><span class="n">serialise</span>() → <span class="r">dict</span></div><div class="desc">This function is expected to serialise everything about this trait into a json serialisable dictionary. <span class="returns">Returns: A dictionary which can be saved as JSON.</span></div></div>
+<div class="member" id="TextureTrait.deserialise"><span class="flags"></span><div class="sig"><span class="n">deserialise</span>(<span class="p">data</span>: <span class="t">dict</span>) → <span class="r">list[str]</span></div><div class="desc">This is expected to update the state of this trait based on the data provided. <span class="returns">Returns: An empty list, as nothing here can be left out.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="TextureTrait.changed"><span class="flags"><span class="badge runtime">WeakSignal</span></span><div class="sig"><span class="n">changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="material.html">material</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

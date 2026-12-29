@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scenes, items &amp; traits · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">Concepts</div>
+    <h1>Scenes, items &amp; traits</h1>
+    <p class="lead">There are no node types. An item is a blank container, and the traits bound to it decide what it is and what it can do.</p>
+</div>
+
+<h2 id="three-pieces">Three pieces</h2>
+<div class="grid c3">
+    <div class="card k-core accent-top"><h3><span class="icon">▣</span>Scene</h3><p>Creates items and holds the only registry of them, keyed by guid. Owns the selection. Emits <code>item_added</code> / <code>item_removed</code>.</p></div>
+    <div class="card k-core accent-top"><h3><span class="icon">◇</span>Item</h3><p>Belongs to exactly one scene. Holds a guid and a list of traits, sorted by priority. Forwards unknown attributes to its traits.</p></div>
+    <div class="card k-trait accent-top"><h3><span class="icon">◆</span>Trait</h3><p>A plugin that adds data and behaviour, holds its item weakly, emits <code>changed</code>, and can serialise itself.</p></div>
+</div>
+
+<h2 id="composition">An item is made of traits</h2>
+<p>Asking for a <span class="tag trait">bone</span> binds four traits: <span class="tag trait">default</span>, which every item has, the two which <code>BoneTrait.required_traits</code> lists, and itself. Required traits are bound first, depth first, and a trait that is already bound is skipped, so shared requirements are only bound once.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 940 330" width="940">
+    <defs><marker id="m1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <!-- call -->
+    <rect x="20" y="120" width="210" height="60" rx="10" fill="#1c222c" stroke="#3b4757"/>
+    <text x="125" y="146" fill="#d9dfe8" font-size="13" text-anchor="middle" class="mono">scene.add_item("bone")</text>
+    <text x="125" y="166" fill="#8b97a9" font-size="11.5" text-anchor="middle">undoable · "Add item"</text>
+    <path d="M230 150 H286" stroke="#5d6879" stroke-width="1.6" marker-end="url(#m1)"/>
+
+    <!-- resolution tree -->
+    <text x="300" y="30" fill="#5d6879" font-size="11" letter-spacing="1.5">_bind() — REQUIREMENTS FIRST</text>
+    <g font-size="12.5" class="mono">
+        <rect x="300" y="128" width="96" height="44" rx="8" fill="rgba(45,212,191,0.22)" stroke="#2dd4bf" stroke-width="1.5"/><text x="348" y="155" fill="#fff" text-anchor="middle">bone</text>
+        <rect x="450" y="50" width="120" height="40" rx="8" fill="rgba(45,212,191,0.10)" stroke="#2dd4bf"/><text x="510" y="75" fill="#2dd4bf" text-anchor="middle">hierarchical</text>
+        <rect x="450" y="130" width="120" height="40" rx="8" fill="rgba(45,212,191,0.10)" stroke="#2dd4bf"/><text x="510" y="155" fill="#2dd4bf" text-anchor="middle">transform</text>
+        <rect x="300" y="210" width="96" height="40" rx="8" fill="rgba(45,212,191,0.10)" stroke="#2dd4bf"/><text x="348" y="235" fill="#2dd4bf" text-anchor="middle">default</text>
+        <rect x="620" y="110" width="120" height="30" rx="7" fill="#161b23" stroke="#2dd4bf" stroke-dasharray="3 3"/><text x="680" y="130" fill="#5eead4" text-anchor="middle" font-size="11.5">hierarchical ✓</text>
+    </g>
+    <g stroke="#2dd4bf" stroke-width="1.4" fill="none" marker-end="url(#m1)">
+        <path d="M396 140 C420 120, 420 70, 448 70"/>
+        <path d="M396 150 H448"/>
+        <path d="M570 145 C590 140, 600 125, 618 125"/>
+    </g>
+    <text x="348" y="268" fill="#8b97a9" font-size="11" text-anchor="middle">always bound first</text>
+    <text x="680" y="98" fill="#8b97a9" font-size="11" text-anchor="middle">already bound → skipped</text>
+
+    <!-- result -->
+    <rect x="780" y="60" width="140" height="210" rx="12" fill="rgba(203,213,225,0.05)" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="850" y="86" fill="#f3f6fa" font-weight="700" font-size="13.5" text-anchor="middle">Item</text>
+    <text x="850" y="103" fill="#8b97a9" font-size="10.5" text-anchor="middle" class="mono">SA_GUID[3f1e…]</text>
+    <g font-size="11.5" class="mono" text-anchor="middle">
+        <rect x="794" y="116" width="112" height="28" rx="6" fill="rgba(45,212,191,0.10)" stroke="#2dd4bf"/><text x="850" y="134" fill="#2dd4bf">default</text>
+        <rect x="794" y="150" width="112" height="28" rx="6" fill="rgba(45,212,191,0.10)" stroke="#2dd4bf"/><text x="850" y="168" fill="#2dd4bf">hierarchical</text>
+        <rect x="794" y="184" width="112" height="28" rx="6" fill="rgba(45,212,191,0.10)" stroke="#2dd4bf"/><text x="850" y="202" fill="#2dd4bf">transform</text>
+        <rect x="794" y="218" width="112" height="28" rx="6" fill="rgba(45,212,191,0.22)" stroke="#2dd4bf"/><text x="850" y="236" fill="#fff">bone</text>
+    </g>
+    <text x="850" y="292" fill="#8b97a9" font-size="11" text-anchor="middle">bind order, then sorted</text>
+    <text x="850" y="306" fill="#8b97a9" font-size="11" text-anchor="middle">by trait priority</text>
+    <path d="M740 150 C760 150, 760 150, 778 150" stroke="#5d6879" stroke-width="1.6" marker-end="url(#m1)" fill="none"/>
+</svg>
+<figcaption>Once every trait is bound, the scene emits <code>item_added(item)</code>. If any trait fails to bind, the item never joins the scene.</figcaption>
+</figure>
+
+<h2 id="attribute-lookup">Calling trait methods on the item</h2>
+<p><code>Item.__getattr__</code> looks up any attribute the item itself does not have on its traits, <strong>highest priority first</strong>. That is why <code>bone.set_position(...)</code> works without naming the transform trait.</p>
+
+<div class="split">
+<figure class="diagram" style="margin-top:0">
+<svg viewBox="0 0 440 300" width="440">
+    <defs><marker id="m2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <rect x="20" y="20" width="180" height="40" rx="8" fill="#1c222c" stroke="#3b4757"/>
+    <text x="110" y="45" fill="#d9dfe8" font-size="12.5" text-anchor="middle" class="mono">bone.set_position(…)</text>
+    <g font-size="12" class="mono">
+        <rect x="240" y="80" width="180" height="40" rx="8" fill="rgba(45,212,191,0.10)" stroke="#2dd4bf"/><text x="256" y="105" fill="#2dd4bf">bone</text><text x="404" y="105" fill="#f87171" text-anchor="end">✗</text>
+        <rect x="240" y="130" width="180" height="40" rx="8" fill="rgba(45,212,191,0.22)" stroke="#2dd4bf" stroke-width="2"/><text x="256" y="155" fill="#fff">transform</text><text x="404" y="155" fill="#34d399" text-anchor="end">✓ found</text>
+        <rect x="240" y="180" width="180" height="40" rx="8" fill="#161b23" stroke="#2a3240"/><text x="256" y="205" fill="#5d6879">hierarchical</text>
+        <rect x="240" y="230" width="180" height="40" rx="8" fill="#161b23" stroke="#2a3240"/><text x="256" y="255" fill="#5d6879">default</text>
+    </g>
+    <path d="M110 60 V100 H236" stroke="#5d6879" stroke-width="1.5" fill="none" marker-end="url(#m2)"/>
+    <path d="M330 120 V128" stroke="#5d6879" stroke-width="1.5" marker-end="url(#m2)"/>
+    <text x="40" y="150" fill="#8b97a9" font-size="11.5">searched from the</text>
+    <text x="40" y="166" fill="#8b97a9" font-size="11.5">end of the sorted list</text>
+    <text x="40" y="182" fill="#8b97a9" font-size="11.5">(highest priority) down</text>
+</svg>
+</figure>
+<div>
+<pre><code>bone = scene.add_item("bone")
+
+# -- These are the same call
+bone.set_position([0, 1, 0])
+bone.trait("transform").set_position([0, 1, 0])
+
+# -- Ask what is there
+bone.assigned_traits()
+# ['default', 'hierarchical', 'transform', 'bone']
+
+bone.has_traits(["transform", "bone"])    # True
+bone.print_methods()                      # every public trait method</code></pre>
+<div class="callout tip"><strong>Prefer <code>item.trait("x")</code> in plugins</strong>
+<p>Going through the item is convenient in scripts. Inside a plugin, naming the trait makes the dependency explicit and avoids surprises when two traits share a method name, such as <code>layers()</code> on both <span class="tag trait">transform</span> and <span class="tag trait">skin</span>.</p></div>
+</div>
+</div>
+
+<h2 id="guids">Guids</h2>
+<p>Every item has a guid of the form <code>SA_GUID[&lt;uuid4&gt;]</code>. The prefix lets an item guid be told apart from any other uuid a trait stores, and lets the native translator find and remap every reference in a file with one regular expression (<code>guids.GUID_PATTERN</code>).</p>
+<pre><code>from skinned_alive.core import guids
+
+guid = guids.make_guid()          # 'SA_GUID[1b4e28ba-2fa1-41d2-883f-0016d3cca427]'
+guids.is_guid(guid)               # True
+scene.find_item(guid)             # the item, or None
+scene.add_item("bone", guid=guid) # a ValueError if the guid is malformed or taken</code></pre>
+<div class="callout warn"><strong>Changing a guid</strong>
+<p><code>item.set_guid(guid)</code> goes through <code>scene.set_item_guid</code>, which checks the format and that no other item has it. Other items may refer to the old guid, so use it with care.</p></div>
+
+<h2 id="lifecycle">Item lifecycle</h2>
+<figure class="diagram">
+<svg viewBox="0 0 940 190" width="940">
+    <defs><marker id="m3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <g font-size="12.5" text-anchor="middle">
+        <rect x="20" y="60" width="150" height="60" rx="30" fill="#1c222c" stroke="#3b4757"/><text x="95" y="86" fill="#d9dfe8" font-weight="700">not yet made</text><text x="95" y="104" fill="#8b97a9" font-size="11">—</text>
+        <rect x="390" y="60" width="160" height="60" rx="30" fill="rgba(52,211,153,0.10)" stroke="#34d399"/><text x="470" y="86" fill="#34d399" font-weight="700">in the scene</text><text x="470" y="104" fill="#8b97a9" font-size="11">find_item → item</text>
+        <rect x="770" y="60" width="150" height="60" rx="30" fill="rgba(248,113,113,0.08)" stroke="#f87171"/><text x="845" y="86" fill="#f87171" font-weight="700">removed</text><text x="845" y="104" fill="#8b97a9" font-size="11">kept alive by undo</text>
+    </g>
+    <g stroke-width="1.6" fill="none" font-size="11.5" class="mono">
+        <path d="M170 80 H386" stroke="#34d399" marker-end="url(#m3)"/>
+        <text x="278" y="72" fill="#6ee7b7" text-anchor="middle">add_item() → item_added</text>
+        <path d="M550 80 H766" stroke="#f87171" marker-end="url(#m3)"/>
+        <text x="658" y="72" fill="#fca5a5" text-anchor="middle">remove_item() · delete()</text>
+        <path d="M766 104 H554" stroke="#fbbf24" stroke-dasharray="5 4" marker-end="url(#m3)"/>
+        <text x="658" y="124" fill="#fcd34d" text-anchor="middle">undo → the same item comes back</text>
+        <path d="M386 104 H174" stroke="#fbbf24" stroke-dasharray="5 4" marker-end="url(#m3)"/>
+        <text x="278" y="124" fill="#fcd34d" text-anchor="middle">undo add_item → item_removed</text>
+    </g>
+    <text x="470" y="166" fill="#8b97a9" font-size="12" text-anchor="middle">Redo puts back the <tspan font-weight="700" fill="#d9dfe8">same</tspan> item object, so references held elsewhere stay valid.</text>
+</svg>
+</figure>
+<p><code>item.delete()</code> removes the item and everything below it from the scene. Each one emits <code>deleted</code>, all inside one <code>undo_chunk("Delete")</code>. Anything that listens to <code>deleted</code> records its own undo inside the same step. The skin uses this: deleting a bone removes it from every skin, and one undo restores both the bone and its weights.</p>
+
+<h2 id="querying">Querying a scene</h2>
+<div class="table-wrap"><table>
+    <thead><tr><th>Call</th><th>Gives</th></tr></thead>
+    <tbody>
+        <tr><td><code>scene.all_items()</code></td><td>Every item, in the order they were added.</td></tr>
+        <tr><td><code>scene.items_with_traits("mesh")</code></td><td>Items that have all of the given traits (one identifier or a list).</td></tr>
+        <tr><td><code>scene.root_items()</code></td><td>Items with no parent. Items without <span class="tag trait">hierarchical</span> count as roots.</td></tr>
+        <tr><td><code>scene.find_item(guid)</code></td><td>The item with that guid, or <code>None</code>.</td></tr>
+        <tr><td><code>scene.describe()</code></td><td>Prints an ascii tree of every hierarchy.</td></tr>
+        <tr><td><code>item.children(recursive=True)</code></td><td>Everything below an item (from <span class="tag trait">hierarchical</span>).</td></tr>
+    </tbody>
+</table></div>
+
+<h2 id="hierarchy">Hierarchy is a trait too</h2>
+<p>Parenting is not built into items. The <a href="../plugins/traits/hierarchical.html"><span class="tag trait">hierarchical</span></a> trait gives an item a parent and ordered children. Structures that matter for skinning are expressed through it: a <span class="tag trait">deformer_stack</span> deforms the mesh it is <em>parented under</em>, with the deformers which are its children.</p>
+<figure class="diagram">
+<svg viewBox="0 0 700 220" width="700">
+    <g font-size="12.5" class="mono">
+        <rect x="30" y="20" width="160" height="34" rx="7" fill="rgba(45,212,191,0.10)" stroke="#2dd4bf"/><text x="44" y="42" fill="#e2e8f0">root</text><text x="176" y="42" fill="#2dd4bf" text-anchor="end" font-size="10.5">bone</text>
+        <rect x="70" y="66" width="160" height="34" rx="7" fill="rgba(45,212,191,0.10)" stroke="#2dd4bf"/><text x="84" y="88" fill="#e2e8f0">spine</text><text x="216" y="88" fill="#2dd4bf" text-anchor="end" font-size="10.5">bone</text>
+        <rect x="110" y="112" width="160" height="34" rx="7" fill="rgba(45,212,191,0.10)" stroke="#2dd4bf"/><text x="124" y="134" fill="#e2e8f0">head</text><text x="256" y="134" fill="#2dd4bf" text-anchor="end" font-size="10.5">bone</text>
+        <rect x="380" y="20" width="160" height="34" rx="7" fill="rgba(203,213,225,0.08)" stroke="#cbd5e1"/><text x="394" y="42" fill="#e2e8f0">body</text><text x="526" y="42" fill="#cbd5e1" text-anchor="end" font-size="10.5">mesh</text>
+        <rect x="420" y="66" width="200" height="34" rx="7" fill="rgba(203,213,225,0.08)" stroke="#cbd5e1"/><text x="434" y="88" fill="#e2e8f0">body_deformers</text><text x="606" y="88" fill="#cbd5e1" text-anchor="end" font-size="10.5">deformer_stack</text>
+        <rect x="420" y="150" width="200" height="34" rx="7" fill="rgba(163,230,53,0.08)" stroke="#a3e635" stroke-dasharray="4 3"/><text x="434" y="172" fill="#e2e8f0">body_skin</text><text x="606" y="172" fill="#a3e635" text-anchor="end" font-size="10.5">skin</text>
+    </g>
+    <g stroke="#3b4757" stroke-width="1.5" fill="none">
+        <path d="M50 54 V83 H70"/><path d="M90 100 V129 H110"/>
+        <path d="M400 54 V83 H420"/>
+    </g>
+    <path d="M520 100 V148" stroke="#a3e635" stroke-width="1.4" stroke-dasharray="4 3" fill="none"/>
+    <text x="530" y="128" fill="#a3e635" font-size="11">in the stack's list,</text>
+    <text x="530" y="142" fill="#a3e635" font-size="11">not a child</text>
+    <text x="30" y="200" fill="#8b97a9" font-size="11.5">Solid lines are parent → child. The skin needs no parent: the stack holds it in an ordered list.</text>
+</svg>
+</figure>
+
+<h2 id="names">Names are unique</h2>
+<p>Every item has the <a href="../plugins/traits/default.html"><span class="tag trait">default</span></a> trait, which holds its name and whether it is shown. A new name is checked against the other items of the scene. <code>set_name</code> returns <code>False</code> and records nothing when the name is taken, so always check the result when a name matters.</p>
+<pre><code>a = scene.add_item("bone")
+b = scene.add_item("bone")
+a.set_name("arm")      # True
+b.set_name("arm")      # False, b keeps its old name</code></pre>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

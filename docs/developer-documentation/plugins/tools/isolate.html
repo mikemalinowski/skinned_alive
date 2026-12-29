@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>isolate · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>isolate</code></h1>
+    <p class="lead">Hides the polygons and bones which are not selected, so that part of a scene can be worked on with nothing in the way.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>isolate</code></dd></div><div><dt>Class</dt><dd><code>IsolateTool</code></dd></div><div><dt>Label</dt><dd>Isolate</dd></div><div><dt>Reads</dt><dd>the <code>vertices</code> and <code>bones</code> selections</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/isolate.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/isolate.html">Isolate</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>What is selected when it is pressed stays visible, whatever is selected afterwards, until it is pressed again. Only the types which are ticked are hidden. With nothing selected of any of them it refuses, and hides nothing.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Isolate Selection</td><td>Hides what is not selected, or shows everything if something is isolated. It has a shortcut which starts with no keys</td></tr>
+<tr><td>Isolate Types</td><td>Lists what can be hidden, with a tick by each which is. A tick counts from the next time something is isolated</td></tr>
+</table>
+<table>
+<tr><th>Type</th><th>What is hidden</th><th>At first</th></tr>
+<tr><td>Vertices</td><td>Each polygon which does not have all of its vertices selected, on every mesh. A mesh with none selected is hidden whole</td><td>Ticked</td></tr>
+<tr><td>Bones</td><td>Each bone which is not selected</td><td>Not ticked</td></tr>
+</table>
+<p>The tool only calls <code>set_visible_vertices</code> of the <a href="../traits/mesh.html">mesh</a> trait and <code>set_temporarily_hidden</code> of the <a href="../traits/default.html">default</a> trait. Drawables and other tools ask those traits, and know nothing about this one. It affects every viewport, is not saved, and is not an undo step. A mesh whose vertices or faces change shows all of itself again. Framing a mesh still frames all of it.</p>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has a mesh, body
+app.selection().select("vertices", {body: [0, 1, 5, 6]})
+app.tool("isolate").isolate()
+app.tool("isolate").show_everything()</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>IsolateTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/isolate.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:isolate -->
+<div class="member" id="IsolateTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Starts with nothing hidden.</div></div>
+<div class="member" id="IsolateTool.is_isolated"><span class="flags"></span><div class="sig"><span class="n">is_isolated</span>() → <span class="r">bool</span></div><div class="desc">Says whether anything is hidden by this. <span class="returns">Returns: <code>True</code> if there is something to show again.</span></div></div>
+<div class="member" id="IsolateTool.toggle"><span class="flags"></span><div class="sig"><span class="n">toggle</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Isolates the selection, or shows everything if something is isolated.</div></div>
+<div class="member" id="IsolateTool.isolate"><span class="flags"></span><div class="sig"><span class="n">isolate</span>() → <span class="r">None</span></div><div class="desc">Hides whatever is not selected, of each type which is ticked. A type which is ticked and has nothing selected is hidden whole.</div></div>
+<div class="member" id="IsolateTool.show_everything"><span class="flags"></span><div class="sig"><span class="n">show_everything</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Shows whatever this has hidden. What the user has hidden stays hidden.</div></div>
+<div class="member" id="IsolateTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool: a button which isolates the selection or shows everything, and one which lists what it hides. <span class="returns">Returns: The widget.</span></div></div>
+<div class="member" id="IsolateTool.types_ui"><span class="flags"></span><div class="sig"><span class="n">types_ui</span>() → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the list of what can be hidden, with a tick by each which is. <span class="returns">Returns: The widget.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="IsolateTool.isolated_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">isolated_changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="select.html">select</a> <a class="btn" href="../traits/mesh.html">mesh trait</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

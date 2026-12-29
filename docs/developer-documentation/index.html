@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developer Documentation · Skinned Alive</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../">
+<main class="content">
+
+<section class="hero">
+    <div class="eyebrow c-muted">Skinned Alive · Python 3.11+</div>
+    <h1><span>Developer Documentation</span></h1>
+    <p class="lead">
+        A skinning toolkit built from plugins: a trait-based scene model where every change can be undone,
+        linear blend skinning with weight layers, and a pygfx viewport that knows nothing about what it draws.
+    </p>
+    <p class="c-muted" style="max-width:780px">
+        Written for riggers, technical artists, technical animators, pipeline TDs and Python developers
+        working in games and VFX. Everything you would want to change, from how a bone is drawn to which
+        file formats load, is a plugin you can replace without touching the core. To learn how to use the
+        application, read the <a href="../user-documentation/index.html">User Documentation</a>.
+    </p>
+    <div class="actions">
+        <a class="btn primary" href="getting-started.html">Get started →</a>
+        <a class="btn" href="factories/index.html">Implement a plugin</a>
+        <a class="btn" href="architecture.html">Architecture map</a>
+        <a class="btn" href="api/index.html">API reference</a>
+    </div>
+</section>
+
+<h2 id="at-a-glance">The system at a glance</h2>
+<p>
+    A <strong>Scene</strong> holds <strong>Items</strong>. An item is empty until <strong class="c-trait">traits</strong>
+    are bound to it, and the traits decide what it is: a bone, a mesh, a skin. Around that model sit the
+    <strong>factories</strong>, each finding one kind of plugin. Colour is used the same way on every page of these docs.
+</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 1000 560" width="1000" role="img" aria-label="Architecture of Skinned Alive">
+    <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+    </defs>
+
+    <!-- Undo history -->
+    <rect x="40" y="30" width="296" height="100" rx="12" fill="rgba(248,113,113,0.08)" stroke="#f87171" stroke-width="1.5"/>
+    <text x="60" y="58" fill="#f87171" font-size="15" font-weight="700">Undo history</text>
+    <text x="60" y="80" fill="#8b97a9" font-size="12">one shared stack · max depth 150</text>
+    <g font-size="11" class="mono">
+        <rect x="60" y="94" width="70" height="22" rx="5" fill="#1c222c" stroke="#3a2a2e"/><text x="95" y="109" fill="#fca5a5" text-anchor="middle">Add item</text>
+        <rect x="136" y="94" width="62" height="22" rx="5" fill="#1c222c" stroke="#3a2a2e"/><text x="167" y="109" fill="#fca5a5" text-anchor="middle">Rename</text>
+        <rect x="204" y="94" width="58" height="22" rx="5" fill="#1c222c" stroke="#3a2a2e"/><text x="233" y="109" fill="#fca5a5" text-anchor="middle">Add bone</text>
+        <rect x="268" y="94" width="50" height="22" rx="5" fill="#2a1d21" stroke="#f87171"/><text x="293" y="109" fill="#fff" text-anchor="middle">◂ now</text>
+    </g>
+
+    <!-- App -->
+    <rect x="352" y="30" width="608" height="100" rx="12" fill="rgba(251,146,60,0.07)" stroke="#fb923c" stroke-width="1.5"/>
+    <text x="372" y="58" fill="#fb923c" font-size="15" font-weight="700">App</text>
+    <text x="410" y="58" fill="#8b97a9" font-size="12">skinned_alive.application · no GUI of its own, a Qt window drives it</text>
+    <g font-size="11.5" class="mono">
+        <rect x="372" y="78" width="100" height="34" rx="7" fill="#1c222c" stroke="#3b4757"/><text x="422" y="99" fill="#d9dfe8" text-anchor="middle">scene()</text>
+        <rect x="482" y="78" width="100" height="34" rx="7" fill="#1c222c" stroke="#f472b6"/><text x="532" y="99" fill="#f472b6" text-anchor="middle">tools()</text>
+        <rect x="592" y="78" width="110" height="34" rx="7" fill="#1c222c" stroke="#fb923c"/><text x="647" y="99" fill="#fb923c" text-anchor="middle">viewports()</text>
+        <rect x="712" y="78" width="104" height="34" rx="7" fill="#1c222c" stroke="#3b4757"/><text x="764" y="99" fill="#d9dfe8" text-anchor="middle">shortcuts</text>
+        <rect x="826" y="78" width="118" height="34" rx="7" fill="#1c222c" stroke="#3b4757"/><text x="885" y="99" fill="#d9dfe8" text-anchor="middle">handle_key()</text>
+    </g>
+
+    <!-- Scene -->
+    <rect x="40" y="180" width="296" height="200" rx="12" fill="rgba(203,213,225,0.05)" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="60" y="206" fill="#f3f6fa" font-size="15" font-weight="700">Scene</text>
+    <text x="114" y="206" fill="#8b97a9" font-size="12">items keyed by SA_GUID[…]</text>
+    <g font-size="10.5" class="mono">
+        <!-- item 1 -->
+        <rect x="56" y="218" width="264" height="48" rx="8" fill="#161b23" stroke="#2a3240"/>
+        <text x="66" y="234" fill="#d9dfe8" font-size="11.5" font-weight="700">spine_01</text>
+        <rect x="66" y="242" width="74" height="17" rx="4" fill="rgba(45,212,191,0.12)" stroke="#2dd4bf"/><text x="103" y="254" fill="#2dd4bf" text-anchor="middle">hierarchical</text>
+        <rect x="144" y="242" width="44" height="17" rx="4" fill="rgba(45,212,191,0.12)" stroke="#2dd4bf"/><text x="166" y="254" fill="#2dd4bf" text-anchor="middle">default</text>
+        <rect x="192" y="242" width="62" height="17" rx="4" fill="rgba(45,212,191,0.12)" stroke="#2dd4bf"/><text x="223" y="254" fill="#2dd4bf" text-anchor="middle">transform</text>
+        <rect x="258" y="242" width="38" height="17" rx="4" fill="rgba(45,212,191,0.25)" stroke="#2dd4bf"/><text x="277" y="254" fill="#fff" text-anchor="middle">bone</text>
+        <!-- item 2 -->
+        <rect x="56" y="272" width="264" height="48" rx="8" fill="#161b23" stroke="#2a3240"/>
+        <text x="66" y="288" fill="#d9dfe8" font-size="11.5" font-weight="700">body</text>
+        <rect x="66" y="296" width="74" height="17" rx="4" fill="rgba(45,212,191,0.12)" stroke="#2dd4bf"/><text x="103" y="308" fill="#2dd4bf" text-anchor="middle">hierarchical</text>
+        <rect x="144" y="296" width="44" height="17" rx="4" fill="rgba(45,212,191,0.12)" stroke="#2dd4bf"/><text x="166" y="308" fill="#2dd4bf" text-anchor="middle">default</text>
+        <rect x="192" y="296" width="62" height="17" rx="4" fill="rgba(45,212,191,0.12)" stroke="#2dd4bf"/><text x="223" y="308" fill="#2dd4bf" text-anchor="middle">transform</text>
+        <rect x="258" y="296" width="38" height="17" rx="4" fill="rgba(45,212,191,0.25)" stroke="#2dd4bf"/><text x="277" y="308" fill="#fff" text-anchor="middle">mesh</text>
+        <!-- item 3 -->
+        <rect x="56" y="326" width="264" height="48" rx="8" fill="#161b23" stroke="#2a3240"/>
+        <text x="66" y="342" fill="#d9dfe8" font-size="11.5" font-weight="700">body_skin</text>
+        <rect x="66" y="350" width="44" height="17" rx="4" fill="rgba(45,212,191,0.12)" stroke="#2dd4bf"/><text x="88" y="362" fill="#2dd4bf" text-anchor="middle">default</text>
+        <rect x="114" y="350" width="60" height="17" rx="4" fill="rgba(45,212,191,0.12)" stroke="#2dd4bf"/><text x="144" y="362" fill="#2dd4bf" text-anchor="middle">deformer</text>
+        <rect x="178" y="350" width="34" height="17" rx="4" fill="rgba(45,212,191,0.25)" stroke="#2dd4bf"/><text x="195" y="362" fill="#fff" text-anchor="middle">skin</text>
+        <rect x="216" y="350" width="96" height="17" rx="4" fill="rgba(163,230,53,0.12)" stroke="#a3e635" stroke-dasharray="3 2"/><text x="264" y="362" fill="#a3e635" text-anchor="middle">layers: base…</text>
+    </g>
+
+    <!-- load / save -->
+    <rect x="352" y="180" width="140" height="200" rx="12" fill="rgba(96,165,250,0.07)" stroke="#60a5fa" stroke-width="1.5"/>
+    <text x="422" y="210" fill="#60a5fa" font-size="15" font-weight="700" text-anchor="middle">load · save</text>
+    <text x="422" y="232" fill="#8b97a9" font-size="11.5" text-anchor="middle">picked by file</text>
+    <text x="422" y="248" fill="#8b97a9" font-size="11.5" text-anchor="middle">extension</text>
+    <rect x="372" y="266" width="100" height="26" rx="6" fill="#1c222c" stroke="#3b4757"/><text x="422" y="283" fill="#d9dfe8" font-size="11.5" text-anchor="middle" class="mono">.sa (json)</text>
+    <text x="422" y="320" fill="#8b97a9" font-size="11" text-anchor="middle">one undo step,</text>
+    <text x="422" y="336" fill="#8b97a9" font-size="11" text-anchor="middle">rolled back</text>
+    <text x="422" y="352" fill="#8b97a9" font-size="11" text-anchor="middle">on failure</text>
+
+    <!-- Selection -->
+    <rect x="508" y="180" width="140" height="200" rx="12" fill="rgba(251,191,36,0.06)" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="578" y="210" fill="#fbbf24" font-size="15" font-weight="700" text-anchor="middle">Selection</text>
+    <text x="578" y="230" fill="#8b97a9" font-size="11.5" text-anchor="middle">one per type</text>
+    <g font-size="11.5" class="mono">
+        <rect x="524" y="246" width="108" height="24" rx="6" fill="#1c222c" stroke="#3b4757"/><text x="578" y="262" fill="#fbbf24" text-anchor="middle">"vertices"</text>
+        <rect x="524" y="276" width="108" height="24" rx="6" fill="#1c222c" stroke="#3b4757"/><text x="578" y="292" fill="#fbbf24" text-anchor="middle">"bones"</text>
+        <rect x="524" y="306" width="108" height="24" rx="6" fill="#1c222c" stroke="#3b4757"/><text x="578" y="322" fill="#fbbf24" text-anchor="middle">"transforms"</text>
+    </g>
+    <text x="578" y="360" fill="#8b97a9" font-size="11" text-anchor="middle">scene.selection()</text>
+
+    <!-- Viewport -->
+    <rect x="664" y="180" width="140" height="200" rx="12" fill="rgba(251,146,60,0.06)" stroke="#fb923c" stroke-width="1.5"/>
+    <text x="734" y="210" fill="#fb923c" font-size="15" font-weight="700" text-anchor="middle">Viewport</text>
+    <text x="734" y="230" fill="#8b97a9" font-size="11.5" text-anchor="middle">pygfx · wgpu</text>
+    <g font-size="10.5" class="mono">
+        <rect x="680" y="246" width="108" height="20" rx="5" fill="rgba(167,139,250,0.12)" stroke="#a78bfa"/><text x="734" y="260" fill="#a78bfa" text-anchor="middle">slot: body</text>
+        <rect x="680" y="270" width="108" height="20" rx="5" fill="rgba(167,139,250,0.12)" stroke="#a78bfa"/><text x="734" y="284" fill="#a78bfa" text-anchor="middle">slot: mesh.surface</text>
+        <rect x="680" y="294" width="108" height="20" rx="5" fill="rgba(167,139,250,0.12)" stroke="#a78bfa" stroke-dasharray="3 2"/><text x="734" y="308" fill="#a78bfa" text-anchor="middle">overlays</text>
+    </g>
+    <text x="734" y="340" fill="#8b97a9" font-size="11" text-anchor="middle">display settings pick</text>
+    <text x="734" y="356" fill="#8b97a9" font-size="11" text-anchor="middle">which drawables</text>
+
+    <!-- relationships -->
+    <g stroke="#5d6879" stroke-width="1.4" stroke-dasharray="4 4" fill="none">
+        <path d="M188 180 V130" marker-end="url(#ah)" marker-start="url(#ah)"/>
+        <path d="M422 130 V180" marker-end="url(#ah)"/>
+        <path d="M734 130 V180" marker-end="url(#ah)"/>
+    </g>
+    <text x="196" y="160" fill="#8b97a9" font-size="11">every change recorded</text>
+    <text x="430" y="160" fill="#8b97a9" font-size="11">open · save</text>
+    <text x="742" y="160" fill="#8b97a9" font-size="11">add_viewport</text>
+
+    <!-- factories -->
+    <text x="500" y="546" fill="#5d6879" font-size="11.5" letter-spacing="1.5" text-anchor="middle">FACTORIES · FIND PLUGINS IN THEIR plugins FOLDERS AND IN SKINNED_ALIVE_PLUGIN_PATHS</text>
+    <g font-weight="700" font-size="14" text-anchor="middle">
+        <rect x="40" y="440" width="140" height="78" rx="10" fill="rgba(45,212,191,0.10)" stroke="#2dd4bf" stroke-width="1.5"/>
+        <text x="110" y="470" fill="#2dd4bf">Traits</text><text x="110" y="490" fill="#8b97a9" font-size="11" font-weight="400">what an item is</text><text x="110" y="506" fill="#5d6879" font-size="11" font-weight="400">13 built in</text>
+        <rect x="196" y="440" width="140" height="78" rx="10" fill="rgba(163,230,53,0.10)" stroke="#a3e635" stroke-width="1.5"/>
+        <text x="266" y="470" fill="#a3e635">Skin layers</text><text x="266" y="490" fill="#8b97a9" font-size="11" font-weight="400">how weights blend</text><text x="266" y="506" fill="#5d6879" font-size="11" font-weight="400">2 built in</text>
+        <rect x="352" y="440" width="140" height="78" rx="10" fill="rgba(96,165,250,0.10)" stroke="#60a5fa" stroke-width="1.5"/>
+        <text x="422" y="470" fill="#60a5fa">Translators</text><text x="422" y="490" fill="#8b97a9" font-size="11" font-weight="400">file formats</text><text x="422" y="506" fill="#5d6879" font-size="11" font-weight="400">2 built in</text>
+        <rect x="508" y="440" width="140" height="78" rx="10" fill="rgba(251,191,36,0.10)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="578" y="470" fill="#fbbf24">Selection types</text><text x="578" y="490" fill="#8b97a9" font-size="11" font-weight="400">what can be picked</text><text x="578" y="506" fill="#5d6879" font-size="11" font-weight="400">4 built in</text>
+        <rect x="664" y="440" width="140" height="78" rx="10" fill="rgba(167,139,250,0.10)" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="734" y="470" fill="#a78bfa">Drawables</text><text x="734" y="490" fill="#8b97a9" font-size="11" font-weight="400">how things look</text><text x="734" y="506" fill="#5d6879" font-size="11" font-weight="400">22 built in</text>
+        <rect x="820" y="440" width="140" height="78" rx="10" fill="rgba(244,114,182,0.10)" stroke="#f472b6" stroke-width="1.5"/>
+        <text x="890" y="470" fill="#f472b6">Tools</text><text x="890" y="490" fill="#8b97a9" font-size="11" font-weight="400">what the user does</text><text x="890" y="506" fill="#5d6879" font-size="11" font-weight="400">38 built in</text>
+    </g>
+    <g stroke-width="2" fill="none">
+        <path d="M110 440 V384" stroke="#2dd4bf" marker-end="url(#ah)"/>
+        <path d="M266 440 V384" stroke="#a3e635" marker-end="url(#ah)"/>
+        <path d="M422 440 V384" stroke="#60a5fa" marker-end="url(#ah)"/>
+        <path d="M578 440 V384" stroke="#fbbf24" marker-end="url(#ah)"/>
+        <path d="M734 440 V384" stroke="#a78bfa" marker-end="url(#ah)"/>
+        <path d="M890 440 V134" stroke="#f472b6" marker-end="url(#ah)"/>
+    </g>
+</svg>
+<figcaption>The core (white) never names a plugin. Every coloured arrow is a factory filling a gap the core leaves open.</figcaption>
+</figure>
+
+<h2 id="principles">Four ideas that explain everything else</h2>
+<div class="grid c2">
+    <a class="card k-trait" href="concepts/scene-model.html">
+        <h3><span class="icon">◆</span>An item is only its traits</h3>
+        <p>Items are blank. Binding <code>bone</code> pulls in <code>hierarchical</code> and <code>transform</code>, every item has <code>default</code>, and the item answers to every method on them: <code>bone.set_position(...)</code>.</p>
+        <span class="arrow">→</span>
+    </a>
+    <a class="card k-undo" href="concepts/undo.html">
+        <h3><span class="icon">↶</span>Every change can be undone</h3>
+        <p>Trait methods return <code>(result, undo_data)</code> and come with an undoer. Plugins share one history, so a tool built from many trait calls is still one undo step.</p>
+        <span class="arrow">→</span>
+    </a>
+    <a class="card k-drawable" href="concepts/viewport.html">
+        <h3><span class="icon">◐</span>The viewport draws nothing itself</h3>
+        <p>For each item it asks every drawable plugin whether it can bind. Drawables compete for <em>slots</em>; overlays are drawn alongside. Each viewport's display settings pick between them.</p>
+        <span class="arrow">→</span>
+    </a>
+    <a class="card k-core" href="concepts/plugin-system.html">
+        <h3><span class="icon">⧉</span>Everything is a replaceable plugin</h3>
+        <p>Drop a file in a folder listed in <code>SKINNED_ALIVE_PLUGIN_PATHS</code>. Use the same identifier and a higher priority to replace a built in tool, selection type or translator for your studio.</p>
+        <span class="arrow">→</span>
+    </a>
+</div>
+
+<h2 id="paths">Pick your path</h2>
+<div class="paths">
+    <div class="path" style="border-top:3px solid var(--trait)">
+        <h4 class="c-trait">Riggers &amp; Technical Animators</h4>
+        <p>Skeletons, skins, weights and bind poses.</p>
+        <ol>
+            <li><a href="concepts/transforms.html">Transforms &amp; layers</a></li>
+            <li><a href="concepts/deformation.html">Meshes &amp; deformation</a></li>
+            <li><a href="plugins/traits/skin.html">The skin trait</a></li>
+            <li><a href="factories/skin-layers.html">Weight layers</a></li>
+        </ol>
+    </div>
+    <div class="path" style="border-top:3px solid var(--drawable)">
+        <h4 class="c-drawable">Technical Artists</h4>
+        <p>How things look and how the user works.</p>
+        <ol>
+            <li><a href="concepts/viewport.html">The viewport</a></li>
+            <li><a href="factories/drawables.html">Writing drawables</a></li>
+            <li><a href="factories/tools.html">Writing tools</a></li>
+            <li><a href="concepts/preferences.html">Preferences</a></li>
+        </ol>
+    </div>
+    <div class="path" style="border-top:3px solid var(--translator)">
+        <h4 class="c-translator">Pipeline TDs</h4>
+        <p>Files, studio overrides, deployment.</p>
+        <ol>
+            <li><a href="concepts/plugin-system.html">The plugin system</a></li>
+            <li><a href="concepts/file-io.html">Saving &amp; loading</a></li>
+            <li><a href="factories/translators.html">Writing translators</a></li>
+            <li><a href="getting-started.html#install">Installing</a></li>
+        </ol>
+    </div>
+    <div class="path" style="border-top:3px solid var(--tool)">
+        <h4 class="c-tool">Python developers</h4>
+        <p>The model, the rules and the API.</p>
+        <ol>
+            <li><a href="concepts/scene-model.html">Scenes, items &amp; traits</a></li>
+            <li><a href="concepts/undo.html">Undo rules</a></li>
+            <li><a href="factories/traits.html">Writing traits</a></li>
+            <li><a href="api/index.html">API reference</a></li>
+        </ol>
+    </div>
+</div>
+
+<h2 id="example">Thirty seconds of code</h2>
+<div class="split">
+<pre data-title="build_and_skin.py"><code>import skinned_alive
+
+app = skinned_alive.App()
+scene = app.scene()
+
+# -- Two bones, one the child of the other
+root = scene.add_item("bone")
+root.set_name("root")
+
+tip = scene.add_item("bone")
+tip.set_name("tip")
+tip.set_position([0.0, 1.0, 0.0])
+root.add_child(tip)
+
+# -- A quad to deform
+mesh = scene.add_item("mesh")
+mesh.set_name("card")
+mesh.set_faces(
+    vertex_positions=[[-.5, 0, 0], [.5, 0, 0], [.5, 1, 0], [-.5, 1, 0]],
+    faces=[[0, 1, 2, 3]],
+)
+
+# -- Stack + skin tie the mesh to the bones
+stack = scene.add_item("deformer_stack")
+mesh.add_child(stack)
+skin = scene.add_item("skin")
+stack.add_deformer(skin)
+skin.add_bone(root)
+skin.add_bone(tip)
+skin.set_weights([[1, 0], [1, 0], [0, 1], [0, 1]])
+
+tip.set_euler_rotation([0, 0, 30])
+print(mesh.get_deformed_positions())
+
+skinned_alive.undo()          # tip goes back
+app.save("card.sa")
+
+viewport = app.add_viewport()
+viewport.frame_all()
+viewport.run()</code></pre>
+<div>
+    <p>What happened, in the order the system sees it:</p>
+    <ol class="steps k-trait">
+        <li><strong><code>add_item("bone")</code></strong> made a blank item and bound <span class="tag trait">default</span>, which every item has, then <span class="tag trait">bone</span> and the traits it requires: <span class="tag trait">hierarchical</span> <span class="tag trait">transform</span>.</li>
+        <li><strong>Methods resolve through traits.</strong> <code>tip.set_position</code> is <code>TransformTrait.set_position</code>, found by the item's <code>__getattr__</code>.</li>
+        <li><strong>The deformer stack is a child of the mesh.</strong> It runs its deformers on a copy of the rest shape whenever the deformed data is read and something changed.</li>
+        <li><strong>Every call was recorded.</strong> <code>skinned_alive.undo()</code> reverts the rotation and the skin re-evaluates on next read.</li>
+        <li><strong>The viewport chose drawables.</strong> <span class="tag drawable">bone</span> for the bones, <span class="tag drawable">mesh</span> + <span class="tag drawable">mesh.shaded</span> for the card, plus overlays.</li>
+    </ol>
+</div>
+</div>
+
+<h2 id="factories">The factories</h2>
+<p>Each factory has an overview page with diagrams and a guide to writing a plugin, and every built in plugin has a page of its own.</p>
+<div class="grid c3">
+    <a class="card accent-top k-trait" href="factories/traits.html"><h3><span class="icon">◆</span>Traits</h3><p>Data and behaviour bound to items: names, hierarchy, transforms, meshes, skins.</p><div class="meta"><span class="tag trait">ItemTrait</span><span class="badge muted">13 plugins</span></div><span class="arrow">→</span></a>
+    <a class="card accent-top k-layer" href="factories/skin-layers.html"><h3><span class="icon">≋</span>Skin layers</h3><p>How a layer of weights combines with the layers beneath it.</p><div class="meta"><span class="tag layer">SkinLayer</span><span class="badge muted">2 plugins</span></div><span class="arrow">→</span></a>
+    <a class="card accent-top k-drawable" href="factories/drawables.html"><h3><span class="icon">◐</span>Drawables</h3><p>pygfx objects that draw items, competing for slots or layered as overlays.</p><div class="meta"><span class="tag drawable">Drawable</span><span class="badge muted">22 plugins</span></div><span class="arrow">→</span></a>
+    <a class="card accent-top k-selector" href="factories/selectors.html"><h3><span class="icon">◎</span>Selection types</h3><p>What can be selected, whole items or components, and how a pick becomes a selection.</p><div class="meta"><span class="tag selector">SelectionType</span><span class="badge muted">4 plugins</span></div><span class="arrow">→</span></a>
+    <a class="card accent-top k-tool" href="factories/tools.html"><h3><span class="icon">✦</span>Tools</h3><p>Operations and their widgets: one-shot actions, brushes, interactive selection.</p><div class="meta"><span class="tag tool">Tool</span><span class="badge muted">38 plugins</span></div><span class="arrow">→</span></a>
+    <a class="card accent-top k-translator" href="factories/translators.html"><h3><span class="icon">⇄</span>Translators</h3><p>Read and write file formats, chosen by extension and priority.</p><div class="meta"><span class="tag translator">Translator</span><span class="badge muted">2 plugins</span></div><span class="arrow">→</span></a>
+    <a class="card accent-top" href="factories/panels.html"><h3>Panels</h3><p>Windows which dock beside the viewport, listed in Window &gt; Panels.</p><div class="meta"><span class="badge muted">Panel</span><span class="badge muted">9 plugins</span></div><span class="arrow">→</span></a>
+    <a class="card accent-top" href="factories/domains.html"><h3>Domains</h3><p>Areas of work, such as skinning, which give tools and panels their colour.</p><div class="meta"><span class="badge muted">Domain</span><span class="badge muted">6 plugins</span></div><span class="arrow">→</span></a>
+    <a class="card accent-top" href="factories/hud.html"><h3>Hud elements</h3><p>Controls drawn over the viewport, such as the one which turns the camera.</p><div class="meta"><span class="badge muted">HudElement</span><span class="badge muted">2 plugins</span></div><span class="arrow">→</span></a>
+    <a class="card accent-top" href="concepts/plugin-system.html#libraries"><h3>Libraries</h3><p>Functions shared by the plugins of a feature, such as finding the skins of a mesh.</p><div class="meta"><span class="badge muted">Library</span><span class="badge muted">9 plugins</span></div><span class="arrow">→</span></a>
+    <a class="card accent-top" href="concepts/plugin-system.html#parameters"><h3>Parameters</h3><p>The types of value which a trait can hold, such as a number or a matrix.</p><div class="meta"><span class="badge muted">Parameter</span><span class="badge muted">9 plugins</span></div><span class="arrow">→</span></a>
+    <a class="card accent-top" href="concepts/plugin-system.html#preference-widgets"><h3>Preference widgets</h3><p>How each type of preference is edited in the Preferences panel.</p><div class="meta"><span class="badge muted">PreferenceWidget</span><span class="badge muted">8 plugins</span></div><span class="arrow">→</span></a>
+</div>
+
+<h2 id="layout">Where things live</h2>
+<div class="table-wrap"><table>
+    <thead><tr><th>Package</th><th>Holds</th><th>Imports pygfx?</th></tr></thead>
+    <tbody>
+        <tr><td><code>skinned_alive.core</code></td><td>Scene, Item, Selection, undo history, guids</td><td>No</td></tr>
+        <tr><td><code>skinned_alive.extensions</code></td><td>The plugin base classes, their factories and the built in plugins</td><td>Only drawable, tool, hud and library plugins</td></tr>
+        <tr><td><code>skinned_alive.lib</code></td><td>Vector3, Quaternion, Matrix3, Matrix4, MeshData and batch numpy maths</td><td>No</td></tr>
+        <tr><td><code>skinned_alive.viewport</code></td><td>Viewport, display settings, drawable resolution, render layers, pygfx helpers</td><td>Yes</td></tr>
+        <tr><td><code>skinned_alive.application</code></td><td>App: scene + tools + shortcuts + viewports + undo history, opening and saving files, the form of a key. No window of its own</td><td>Through the viewport</td></tr>
+        <tr><td><code>skinned_alive.ui</code></td><td>The window, the widgets which panels and tools are built with, and the key filter</td><td>No, but imports PySide6</td></tr>
+        <tr><td><code>skinned_alive.preferences</code></td><td>Declared defaults and the user's stored values</td><td>No</td></tr>
+    </tbody>
+</table></div>
+<p>See the <a href="architecture.html">architecture map</a> for how the packages depend on each other and what happens during a frame.</p>
+
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>

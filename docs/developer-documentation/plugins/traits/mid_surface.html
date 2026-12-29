@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mid_surface · Trait plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-trait">Trait plugin</div>
+    <h1><code>mid_surface</code></h1>
+    <p class="lead">Marks a mesh as lying half way through another, and remembers which of its vertices each vertex of that one goes with.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>mid_surface</code></dd></div><div><dt>Class</dt><dd><code>MidSurfaceTrait</code></dd></div><div><dt>Requires</dt><dd><code>mesh</code></dd></div><div><dt>Priority</dt><dd><code>0</code></dd></div><div><dt>Data version</dt><dd><code>1</code></dd></div></div>
+
+<h2 id="overview">Overview</h2>
+<p>The <a href="../tools/mid-surface.html">mid_surface tool</a> sets this. Each link gives a vertex of the source, some vertices of this mesh and how much of each one there is, so weights here can be blended back exactly without looking for the closest place again. The source is kept by its guid and saved with the scene.</p>
+<div class="callout tip"><strong>Vertex ids</strong><p>The links mean nothing once vertices have been added or removed, so check <code>is_up_to_date()</code> before using them.</p></div>
+
+<h2 id="example">Example</h2>
+<pre><code># surface: an item with the mid_surface trait
+source_vertices, vertices, factors = surface.links()
+rows = (weights[vertices] * factors[..., None]).sum(axis=1)   # one row per source vertex</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-trait">
+    <header>
+        <h3>MidSurfaceTrait <span class="badge trait">ItemTrait</span></h3>
+        <div class="path">skinned_alive/extensions/traits/plugins/mid_surface.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/traits.html#contract">ItemTrait</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:traits:mid_surface -->
+<div class="member" id="MidSurfaceTrait.source"><span class="flags"></span><div class="sig"><span class="n">source</span>() → <span class="r">Item | None</span></div><div class="desc">Returns the mesh this lies within. <span class="returns">Returns: The mesh item, or <code>None</code> if it is not linked or that mesh is not in the scene.</span></div></div>
+<div class="member" id="MidSurfaceTrait.is_up_to_date"><span class="flags"></span><div class="sig"><span class="n">is_up_to_date</span>() → <span class="r">bool</span></div><div class="desc">Returns whether the vertices it remembers are still the same ones. <span class="returns">Returns: <code>False</code> if there is no source, or either mesh has another number of vertices than it had.</span></div></div>
+<div class="member" id="MidSurfaceTrait.links"><span class="flags"></span><div class="sig"><span class="n">links</span>() → <span class="r">tuple[NDArray[int64], NDArray[int64], NDArray[float64]]</span></div><div class="desc">Returns what each vertex of the source goes with. <span class="returns">Returns: The vertex ids of the source, shape (L,), the vertex ids here for each, shape (L, K), and how much of each there is, which adds up to one.</span></div></div>
+<div class="member" id="MidSurfaceTrait.set_links"><span class="flags"><span class="badge undo" title="One undo step">undo · Link mid surface</span></span><div class="sig"><span class="n">set_links</span>(<span class="p">source</span>: <span class="t">Item</span>, <span class="p">source_vertices</span>: <span class="t">NDArray[int64]</span>, <span class="p">vertices</span>: <span class="t">NDArray[int64]</span>, <span class="p">factors</span>: <span class="t">NDArray[float64]</span>) → <span class="r">tuple[None, tuple]</span></div><div class="desc">Remembers the mesh this lies within, and what each of its vertices goes with. <span class="returns">Returns: Nothing, and the previous links as the undo data.</span></div></div>
+<div class="member" id="MidSurfaceTrait.serialise"><span class="flags"></span><div class="sig"><span class="n">serialise</span>() → <span class="r">dict</span></div><div class="desc">Returns the links, with the mesh by its guid. <span class="returns">Returns: A dictionary which can be saved as JSON.</span></div></div>
+<div class="member" id="MidSurfaceTrait.deserialise"><span class="flags"></span><div class="sig"><span class="n">deserialise</span>(<span class="p">data</span>: <span class="t">dict</span>) → <span class="r">list[str]</span></div><div class="desc">Restores the links. <span class="returns">Returns: A warning if the mesh it lies within is not there, and otherwise nothing.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="MidSurfaceTrait.changed"><span class="flags"><span class="badge runtime">WeakSignal</span></span><div class="sig"><span class="n">changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="mesh.html">mesh</a> <a class="btn" href="../tools/mid-surface.html">mid_surface tool</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

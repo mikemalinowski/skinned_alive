@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>material · Trait plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-trait">Trait plugin</div>
+    <h1><code>material</code></h1>
+    <p class="lead">Describes a material by its diffuse, normal and specular textures. Each starts as its own texture item, so a path can be set straight away; mesh material slots hold material items. The diffuse one is shown by <a href="../drawables/mesh-shaded-textured.html">mesh.shaded_textured</a>.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>material</code></dd></div><div><dt>Class</dt><dd><code>MaterialTrait</code></dd></div><div><dt>Requires</dt><dd>nothing</dd></div><div><dt>Priority</dt><dd><code>0</code></dd></div><div><dt>Data version</dt><dd><code>1</code></dd></div></div>
+
+<figure class="diagram">
+<svg viewBox="0 0 550 180" width="550">
+    <text x="20" y="92" fill="#d9dfe8" font-size="13" class="mono">add_item("material")</text>
+    <path d="M200 87 H240" stroke="#5d6879" stroke-width="1.6" marker-end="url(#ta)"/>
+    <defs><marker id="ta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <rect x="236" y="30" width="294" height="134" rx="14" fill="rgba(203,213,225,0.03)" stroke="#cbd5e1"/>
+    <text x="250" y="54" fill="#5d6879" font-size="11" letter-spacing="1.2">TRAITS BOUND, IN ORDER</text>
+    <rect x="250" y="70" width="68" height="34" rx="8" fill="#161b23" stroke="#3b4757" stroke-width="1"/><text x="284" y="92" fill="#8b97a9" font-size="13" text-anchor="middle" class="mono">default</text><rect x="328.0" y="70" width="93" height="34" rx="8" fill="rgba(45,212,191,0.3)" stroke="#2dd4bf" stroke-width="1.8"/><text x="375" y="92" fill="#fff" font-size="13" text-anchor="middle" class="mono">material</text>
+    <rect x="250" y="128" width="75" height="24" rx="12" fill="rgba(251,146,60,0.1)" stroke="#fb923c"/><text x="288" y="144" fill="#fdba74" font-size="11.5" text-anchor="middle" class="mono">changed</text>
+    
+</svg>
+<figcaption>Asking for <code>material</code> binds <code>default</code>, <code>material</code>. Orange: signals the trait emits. Click a trait on the right for its page.</figcaption>
+</figure>
+
+
+<h2 id="overview">Overview</h2>
+<figure class="diagram">
+<svg viewBox="0 0 960 190" width="960">
+    <defs><marker id="mt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <g font-size="12.5" class="mono">
+        <rect x="20" y="70" width="170" height="50" rx="10" fill="#161b23" stroke="#2dd4bf"/><text x="105" y="92" fill="#5eead4" text-anchor="middle">body (mesh)</text><text x="105" y="110" fill="#8b97a9" text-anchor="middle" font-size="11">slot 0</text>
+        <rect x="270" y="70" width="170" height="50" rx="10" fill="rgba(45,212,191,0.2)" stroke="#2dd4bf"/><text x="355" y="100" fill="#fff" text-anchor="middle">skin_mat</text>
+        <rect x="540" y="14" width="390" height="40" rx="9" fill="#161b23" stroke="#2dd4bf"/><text x="556" y="39" fill="#5eead4">diffuse  → texture</text><text x="914" y="39" fill="#8b97a9" text-anchor="end" font-size="11">skin_d.png</text>
+        <rect x="540" y="74" width="390" height="40" rx="9" fill="#161b23" stroke="#2dd4bf"/><text x="556" y="99" fill="#5eead4">normal   → texture</text><text x="914" y="99" fill="#8b97a9" text-anchor="end" font-size="11">skin_n.png</text>
+        <rect x="540" y="134" width="390" height="40" rx="9" fill="#161b23" stroke="#2dd4bf"/><text x="556" y="159" fill="#5eead4">specular → texture</text><text x="914" y="159" fill="#8b97a9" text-anchor="end" font-size="11">""</text>
+    </g>
+    <g stroke="#2dd4bf" stroke-width="1.5" fill="none" marker-end="url(#mt)"><path d="M190 95 H268"/><path d="M440 90 C490 90, 490 34, 538 34"/><path d="M440 95 H538"/><path d="M440 100 C490 100, 490 154, 538 154"/></g>
+</svg>
+</figure>
+<p>Each <code>set_*_texture</code> takes either a file path or a texture item:</p>
+<div class="grid c2">
+    <div class="card k-trait"><h3>A path</h3><p>Changes the path of the current texture item (recorded by the <a href="texture.html">texture</a> trait). Other materials sharing that texture see the change.</p></div>
+    <div class="card k-trait"><h3>A texture item</h3><p>Replaces the texture, so materials can share one texture item. Undoable.</p></div>
+</div>
+
+
+<h2 id="example">Example</h2>
+<pre><code>import skinned_alive
+
+scene = skinned_alive.Scene()
+mat = scene.add_item(&quot;material&quot;); mat.set_name(&quot;skin_mat&quot;)
+mat.set_diffuse_texture(&quot;textures/skin_d.png&quot;)
+mat.diffuse_texture().filepath()               # &#x27;textures/skin_d.png&#x27;
+
+shared = scene.add_item(&quot;texture&quot;)
+shared.set_filepath(&quot;textures/shared_n.png&quot;)
+mat.set_normal_texture(shared)
+mat.normal_texture() is shared                 # True
+
+body = scene.add_item(&quot;mesh&quot;)
+body.add_material(mat)                         # 0: the slot index</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-trait">
+    <header>
+        <h3>MaterialTrait <span class="badge trait">ItemTrait</span></h3>
+        <div class="path">skinned_alive/extensions/traits/plugins/material.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/traits.html#contract">ItemTrait</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:traits:material -->
+<div class="member" id="MaterialTrait.diffuse_texture"><span class="flags"></span><div class="sig"><span class="n">diffuse_texture</span>()</div><div class="desc">Returns the diffuse texture. <span class="returns">Returns: The texture item.</span></div></div>
+<div class="member" id="MaterialTrait.set_diffuse_texture"><span class="flags"><span class="badge undo" title="One undo step">undo · Set diffuse texture</span></span><div class="sig"><span class="n">set_diffuse_texture</span>(<span class="p">texture</span>)</div><div class="desc">Sets the diffuse texture. A file path changes the path of the current texture, while a texture item replaces it. <span class="returns">Returns: <code>None</code> for the caller, and the previous texture item as the undo data. Nothing is recorded here when given a path or the current texture.</span></div></div>
+<div class="member" id="MaterialTrait.normal_texture"><span class="flags"></span><div class="sig"><span class="n">normal_texture</span>()</div><div class="desc">Returns the normal texture. <span class="returns">Returns: The texture item.</span></div></div>
+<div class="member" id="MaterialTrait.set_normal_texture"><span class="flags"><span class="badge undo" title="One undo step">undo · Set normal texture</span></span><div class="sig"><span class="n">set_normal_texture</span>(<span class="p">texture</span>)</div><div class="desc">Sets the normal texture. A file path changes the path of the current texture, while a texture item replaces it. <span class="returns">Returns: <code>None</code> for the caller, and the previous texture item as the undo data. Nothing is recorded here when given a path or the current texture.</span></div></div>
+<div class="member" id="MaterialTrait.specular_texture"><span class="flags"></span><div class="sig"><span class="n">specular_texture</span>()</div><div class="desc">Returns the specular texture. <span class="returns">Returns: The texture item.</span></div></div>
+<div class="member" id="MaterialTrait.set_specular_texture"><span class="flags"><span class="badge undo" title="One undo step">undo · Set specular texture</span></span><div class="sig"><span class="n">set_specular_texture</span>(<span class="p">texture</span>)</div><div class="desc">Sets the specular texture. A file path changes the path of the current texture, while a texture item replaces it. <span class="returns">Returns: <code>None</code> for the caller, and the previous texture item as the undo data. Nothing is recorded here when given a path or the current texture.</span></div></div>
+<div class="member" id="MaterialTrait.serialise"><span class="flags"></span><div class="sig"><span class="n">serialise</span>() → <span class="r">dict</span></div><div class="desc">This function is expected to serialise everything about this trait into a json serialisable dictionary. <span class="returns">Returns: A dictionary which can be saved as JSON.</span></div></div>
+<div class="member" id="MaterialTrait.deserialise"><span class="flags"></span><div class="sig"><span class="n">deserialise</span>(<span class="p">data</span>: <span class="t">dict</span>) → <span class="r">list[str]</span></div><div class="desc">Goes back to using the texture items which were saved along with the material, in place of the empty ones it was made with. Where one is not in the scene, such as when only the material was saved, the empty one is given the file path instead. So it is for a file which does not say which texture items it used. <span class="returns">Returns: An empty list, as nothing here can be left out.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="MaterialTrait.changed"><span class="flags"><span class="badge runtime">WeakSignal</span></span><div class="sig"><span class="n">changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="texture.html">texture</a> <a class="btn" href="mesh.html">mesh</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

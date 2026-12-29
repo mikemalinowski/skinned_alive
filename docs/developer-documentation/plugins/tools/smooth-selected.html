@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>smooth_selected · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>smooth_selected</code></h1>
+    <p class="lead">Smooths the weights of the selected vertices in one step. Each pass moves them towards the average of their edge neighbours, then normalises.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>smooth_selected</code></dd></div><div><dt>Class</dt><dd><code>SmoothSelectedTool</code></dd></div><div><dt>Label</dt><dd>Smooth Selected</dd></div><div><dt>Reads</dt><dd>the <code>vertices</code> selection</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/smooth_selected.py</code></dd></div></div>
+
+
+
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/smooth-selected.html">Smooth Selected</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<div class="widget k-tool" id="sm">
+    <div class="hint">One row of vertices weighted to bone A (gold) or bone B (blue). Each pass moves every vertex <code>strength</code> of the way to the mean of its neighbours, then renormalises.</div>
+    <div class="controls"><label>strength <input type="range" id="sm-s" min="0" max="1" step="0.05" value="0.5"> <span id="sm-sv" class="mono">0.50</span></label><button id="sm-go">Smooth once</button><button id="sm-reset">Reset</button></div>
+    <svg id="sm-svg" viewBox="0 0 900 150" width="100%"></svg>
+</div>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Smooth Selected</td><td>Smooths every skin of the selected vertices once, as one <span class="badge undo">Smooth weights</span> step</td></tr>
+<tr><td>Smooth Strength</td><td>How far to move towards the neighbours. Drag to change it</td></tr>
+</table>
+<p>It works on the active layer of each skin and leaves locked bones and vertices alone. The smoothing itself is <code>smooth()</code> of the <a href="../../api/extensions.html#SkinningLibrary">skinning library</a>, which any tool can use. To smooth with strokes, use the Smooth mode of the <a href="weight-brush.html">weight_brush</a>.</p>
+<script>
+window.pageInit = function () {
+    const start = [1, 1, 1, 1, 1, 0, 0, 0, 0, 0];
+    let w = start.slice();
+    const svg = document.getElementById("sm-svg"), s = document.getElementById("sm-s"), sv = document.getElementById("sm-sv");
+    const draw = () => {
+        let h = "";
+        w.forEach((a, i) => {
+            const x = 40 + i * 84;
+            h += `<rect x="${x}" y="${20}" width="60" height="${90 * a}" fill="#e8b84a" opacity="0.8"/>`;
+            h += `<rect x="${x}" y="${20 + 90 * a}" width="60" height="${90 * (1 - a)}" fill="#60a5fa" opacity="0.8"/>`;
+            h += `<text x="${x + 30}" y="134" fill="#8b97a9" font-size="11" text-anchor="middle">${a.toFixed(2)}</text>`;
+        });
+        svg.innerHTML = h;
+    };
+    document.getElementById("sm-go").onclick = () => {
+        const k = parseFloat(s.value);
+        w = w.map((a, i) => { const n = []; if (i > 0) n.push(w[i - 1]); if (i < w.length - 1) n.push(w[i + 1]); const avg = n.reduce((p, c) => p + c, 0) / n.length; return a + (avg - a) * k; });
+        draw();
+    };
+    document.getElementById("sm-reset").onclick = () => { w = start.slice(); draw(); };
+    s.oninput = () => sv.textContent = parseFloat(s.value).toFixed(2);
+    draw();
+};
+</script>
+
+
+<h2 id="example">Example</h2>
+<pre><code>import skinned_alive
+from skinned_alive.application import App
+
+scene = skinned_alive.Scene()
+body = scene.add_item(&quot;mesh&quot;)
+body.set_faces(vertex_positions=[[0, 0, 0], [1, 0, 0], [2, 0, 0], [2, 1, 0], [1, 1, 0], [0, 1, 0]],
+               faces=[[0, 1, 4, 5], [1, 2, 3, 4]])
+stack = scene.add_item(&quot;deformer_stack&quot;); body.add_child(stack)
+a = scene.add_item(&quot;bone&quot;); b = scene.add_item(&quot;bone&quot;)
+skin = scene.add_item(&quot;skin&quot;); stack.add_deformer(skin)
+skin.add_bone(a); skin.add_bone(b)
+skin.set_weights([[1, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 0]])
+
+app = App(scene=scene)
+app.selection().select(&quot;vertices&quot;, {body: [1, 4]})
+app.tool(&quot;smooth_selected&quot;).smooth()
+skin.weights_array()[1]                          # moved towards bone b
+skinned_alive.undo_stack().undo_labels[0]        # &#x27;Smooth weights&#x27;</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>SmoothSelectedTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/smooth_selected.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:smooth_selected -->
+<div class="member" id="SmoothSelectedTool.smooth"><span class="flags"></span><div class="sig"><span class="n">smooth</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Smooths the selected vertices once on every skin, as one undo step. Locked bones and vertices are left alone.</div></div>
+<div class="member" id="SmoothSelectedTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../factories/tools.html">Tools factory</a> <a class="btn" href="../../concepts/selection.html">Selection</a> <a class="btn" href="../../api/application.html#App">App</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

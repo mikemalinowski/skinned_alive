@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weight Editor · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">Panel</div>
+    <h1>Weight Editor</h1>
+    <p class="lead">The weights of the selected vertices as numbers, with a row for each vertex and a column for each bone.</p>
+</div>
+
+<p>Open it from <strong>Window &gt; Panels</strong>.</p>
+<figure class="shot"><img src="../../assets/images/weight-editor.webp" alt="The Weight Editor" loading="lazy"><figcaption>The Weight Editor</figcaption></figure>
+<p>It shows the active <a href="../panels/skin-layers.html">layer</a> of each skin. With no vertices selected it shows all of them. A cell is blank when the skin does not use that bone.</p>
+
+<h2 id="changing-weights">Changing weights</h2>
+<ol class="steps">
+    <li><span>Drag over the cells to change.</span></li>
+    <li><span>Choose <strong>Add</strong>, <strong>Percentage</strong> or <strong>Set</strong>.</span></li>
+    <li><span>Drag the slider, or press one of the amounts.</span></li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Operation</th><th>What it does with 0.1</th></tr></thead>
+<tbody>
+<tr><td>Add</td><td>Adds 0.1 to each cell</td></tr>
+<tr><td>Percentage</td><td>Adds a tenth of what each cell has</td></tr>
+<tr><td>Set</td><td>Makes each cell 0.1</td></tr>
+</tbody>
+</table></div>
+<ul>
+    <li>Double-click a cell, or press <kbd>Enter</kbd>, to type a value for every selected cell.</li>
+    <li>Drag sideways with the middle button to add. Hold <kbd>Ctrl</kbd> for finer steps. <kbd>Esc</kbd> puts the weights back.</li>
+    <li>The other bones make room, so that each vertex still adds up to one. Vertices which could not be given what you asked for are marked in red.</li>
+</ul>
+
+<h2 id="locks">Locks</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>To lock</th><th>Do this</th></tr></thead>
+<tbody>
+<tr><td>A vertex</td><td>Click the padlock of its row</td></tr>
+<tr><td>A bone, on every skin</td><td>Click the padlock of its column</td></tr>
+<tr><td>One bone on some vertices</td><td>Select the cells, right-click, and choose <strong>Lock selected cells</strong></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="below-the-table">Below the table</h2>
+<p>The buttons hide the columns which are all zero, colour the cells by weight, change how strong that colour is, and choose the order of the columns.</p>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../panels/bone-list.html">Bone List</a> <a class="btn" href="../tools/vertex-locks.html">Vertex Locks</a> <a class="btn" href="../tools/bone-limit.html">Bone Per Vertex Limit</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

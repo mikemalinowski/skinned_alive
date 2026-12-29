@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fbx · Translator plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-translator">Translator plugin</div>
+    <h1><code>fbx</code></h1>
+    <p class="lead">Opens, imports and exports <code>.fbx</code> files, with the Autodesk SDK. It carries skeletons, meshes, skins, blendshapes and basic materials.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>fbx</code></dd></div><div><dt>Class</dt><dd><code>FbxTranslator</code></dd></div><div><dt>Reads</dt><dd><code>.fbx</code></dd></div><div><dt>Writes</dt><dd><code>.fbx</code></dd></div><div><dt>Counts as saving</dt><dd>no, <code>remove_scene_dirty_flag = False</code></dd></div></div>
+
+<h2 id="carried">What is carried across</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Scene</th><th>FBX</th><th>Import</th><th>Export</th></tr></thead>
+<tbody>
+<tr><td><code>bone</code></td><td>skeleton node</td><td>yes, and any other node a skin uses as a bone</td><td>yes</td></tr>
+<tr><td><code>transform</code></td><td>null or group</td><td>yes</td><td>yes, at the base layer</td></tr>
+<tr><td><code>mesh</code></td><td>mesh</td><td>positions, polygons, normals, every uv set, face materials</td><td>the same, from the rest shape</td></tr>
+<tr><td><code>skin</code></td><td>skin and clusters</td><td>into the base layer</td><td>every layer combined into one</td></tr>
+<tr><td><code>blendshape</code></td><td>blend shape, with a channel for each target</td><td>targets, in-betweens and amounts, before the skin</td><td>the same</td></tr>
+<tr><td><code>material</code></td><td>Phong with file textures</td><td>name, and the diffuse, normal and specular paths</td><td>the same</td></tr>
+</tbody></table></div>
+<div class="callout rule"><strong>Do not export over the original</strong><p>Animation, constraints, cameras, lights, vertex colours and smoothing groups are not carried, so replacing a file which has them loses them. Importing gives a message naming what was left out.</p></div>
+
+<h2 id="import">Opening and importing</h2>
+<ul>
+    <li><strong>A file opens at its bind pose</strong>, with a message if it was saved in another. The base layer is the bind pose, so a bone added to the skin later is bound along with the rest.</li>
+    <li><strong>Y up, in centimetres.</strong> Files are converted to that. Only the nodes at the top are turned, so the local axes of bones stay the same, and no scale is added.</li>
+    <li>Joint orients and pivots are folded into the rotation and position.</li>
+    <li>A name which is already used gets a number.</li>
+    <li>A face with fewer than three corners, or which uses a vertex twice, is left out with a message.</li>
+    <li>Dual quaternion and additive skins are read as linear, with a message.</li>
+    <li>A texture which is not at its full path is looked for beside the file.</li>
+</ul>
+
+<h2 id="export">Exporting</h2>
+<ul>
+    <li>With <code>save_only</code>, the items above those given, and the bones of any skin, are written too.</li>
+    <li>A mesh can have one skin. With more, the export stops with a message.</li>
+    <li>An FBX applies blend shapes before the skin. There is a message when a blendshape comes after its skin in the stack, as the mesh may then deform differently.</li>
+    <li>Every target is written with every vertex, as the SDK for Python has no other way, so a large mesh with many targets takes a while.</li>
+    <li>An FBX cannot hold a skewed bind pose, which is what an uneven scale above a rotated bone gives. There is a message if that happens, as the mesh may then deform differently.</li>
+    <li>The file is written beside the target and then swapped in, so a failed export leaves the old one alone.</li>
+</ul>
+
+<h2 id="example">Example</h2>
+<pre><code>app.open("C:/rigs/hero.fbx")                       # in place of the scene
+app.open("C:/rigs/sword.fbx", merge=True)          # added to it, one undo step
+
+app.save("C:/rigs/hero_v2.fbx")                    # everything
+app.save("C:/rigs/body.fbx", save_only=[body])     # with its bones
+app.is_dirty()                                     # still True</code></pre>
+
+<h2 id="sdk">The SDK</h2>
+<p>The modules are in <code>vendor/</code>, for Python 3.11 to 3.15 on Windows, and are used with a plain <code>import fbx</code>. The plugin adds that folder to the end of the path, so an <code>fbx</code> which is already installed is used instead. When there is none for the running Python, this translator is left out and everything else works. A normal install does not copy the modules, so use the project folder or <code>pip install -e</code>.</p>
+<p>They are built from Autodesk's FBX SDK, and are covered by Autodesk's own license rather than the MIT License:</p>
+<blockquote>This software contains Autodesk® FBX® code developed by Autodesk, Inc. Copyright 2019 Autodesk, Inc. All rights, reserved. Such code is provided “as is” and Autodesk, Inc. disclaims any and all warranties, whether express or implied, including without limitation the implied warranties of merchantability, fitness for a particular purpose or non-infringement of third party rights. In no event shall Autodesk, Inc. be liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) however caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of such code.</blockquote>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-translator">
+    <header>
+        <h3>FbxTranslator <span class="badge translator">Translator</span></h3>
+        <div class="path">skinned_alive/extensions/translators/plugins/fbx/translator.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/translators.html#contract">Translator</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:translators:fbx -->
+<div class="member" id="FbxTranslator.load"><span class="flags"></span><div class="sig"><span class="n">load</span>(<span class="p">filepath</span>: <span class="t">str</span>, <span class="p">scene</span>: <span class="t">Scene</span>, <span class="p">**kwargs</span>) → <span class="r">bool</span></div><div class="desc">Adds the contents of the file to the scene. <span class="returns">Returns: <code>True</code> if the file was loaded, <code>False</code> if it could not be read.</span></div></div>
+<div class="member" id="FbxTranslator.save"><span class="flags"></span><div class="sig"><span class="n">save</span>(<span class="p">filepath</span>: <span class="t">str</span>, <span class="p">scene</span>: <span class="t">Scene</span>, <span class="p">save_only</span>: <span class="t">list[Item] | None</span> = <span class="d">None</span>, <span class="p">**kwargs</span>) → <span class="r">bool</span></div><div class="desc">Writes the scene to the file. An existing file is only replaced once the new one has been written in full. <span class="returns">Returns: <code>True</code> if the file was written, <code>False</code> if it could not be.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../concepts/file-io.html">Saving &amp; loading</a> <a class="btn" href="../../factories/translators.html">Translators factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

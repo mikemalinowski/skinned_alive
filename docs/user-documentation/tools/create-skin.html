@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create Skin · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-creation">Creation tool</div>
+    <h1>Create Skin</h1>
+    <p class="lead">Gives a mesh its first weights, or binds a skinned one again.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Creation domain (<kbd>5</kbd>), under Skin</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None</span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The bones to use. With none, every bone is used</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/create_skin/clip.webp" alt="Create Skin" loading="lazy"></figure>
+<ol class="steps">
+    <li><span>Select the bones to bind to, or none for all of them.</span></li>
+    <li><span>Press <strong>Create Skin</strong>, and choose the mesh and the method in the window.</span></li>
+    <li><span>Press <strong>Create Skin</strong> in the window. It works in the background, and the mesh changes once it is done.</span></li>
+</ol>
+<p>The mesh is bound in the bind pose, whatever pose it is in now.</p>
+
+<h2 id="methods">Methods</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>How it works</th><th>Settings</th></tr></thead>
+<tbody>
+<tr><td>Geodesic Voxel</td><td>Measures from each bone through the inside of the mesh, so legs which nearly touch stay apart. The best to try first</td><td><strong>Resolution</strong>, from 32 to 512: raise it when two limbs are joined. <strong>Alpha</strong>, from 0 to 1: higher takes less from distant bones</td></tr>
+<tr><td>Linear Distance</td><td>Measures from each bone straight through the air</td><td><strong>Falloff</strong>: higher is stiffer</td></tr>
+<tr><td>Copy from Mesh</td><td>Takes the weights and bones of the closest place on another mesh</td><td><strong>Copy from</strong>: the mesh. <strong>Max distance</strong>: past this, the nearest vertex is used. <strong>Skip back faces</strong>: leaves out surfaces which face the other way</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Solve Again</td><td>Replaces the last result, with the bones which are selected now</td></tr>
+<tr><td>Show Voxels</td><td>Shows the small cubes which Geodesic Voxel measures through, blue on the surface and red inside</td></tr>
+</tbody>
+</table></div>
+<div class="clips">
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/create_skin_voxels/clip.webp" alt="Show Voxels" loading="lazy"><figcaption><strong>Show Voxels</strong>. Look where two parts nearly touch. If the cubes join them, raise the Resolution.</figcaption></figure>
+</div>
+<div class="callout warn"><strong>Binding a skinned mesh again</strong><p>This replaces its base weights and empties the layers above. It is refused when anything is locked.</p></div>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/copy-weights-to-target-vertices.html">Copy From Mesh</a> <a class="btn" href="../tools/smooth-selected.html">Smooth Selected</a> <a class="btn" href="../tools/build-chain.html">Build Chain</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>duplicate_bones · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>duplicate_bones</code></h1>
+    <p class="lead">Copies a bone, or a whole chain, and mirrors the copy if asked.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>duplicate_bones</code></dd></div><div><dt>Class</dt><dd><code>DuplicateBonesTool</code></dd></div><div><dt>Label</dt><dd>Duplicate Bones</dd></div><div><dt>Reads</dt><dd>the active bone</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/duplicate_bones/tool.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/duplicate-bones.html">Duplicate Bones</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>It asks what to replace in the names, and offers the other side when mirroring. The bones are copied at rest, and the copies have no weight. It is one undo step.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Duplicate Bone</td><td>Copies the active bone alone</td></tr>
+<tr><td>Duplicate Chain</td><td>Copies it and every bone below it</td></tr>
+<tr><td>Mirror On Duplicate</td><td>Whether to mirror the copies</td></tr>
+<tr><td>Duplicate Mirror Plane</td><td>The plane to mirror across</td></tr>
+<tr><td>Duplicate Mirror Style</td><td>As for <a href="mirror-transforms.html">mirror_transforms</a></td></tr>
+</table>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has a chain of bones, arm_l and hand_l
+app.selection().select_items([arm_l])
+tool = app.tool("duplicate_bones")
+tool.duplicate(
+    sources=tool.sources(whole_chain=True),
+    search="_l",
+    replacement="_r",
+)</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>DuplicateBonesTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/duplicate_bones/tool.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:duplicate_bones -->
+<div class="member" id="DuplicateBonesTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Registers what the user can choose keys for.</div></div>
+<div class="member" id="DuplicateBonesTool.duplicate_with_prompt"><span class="flags"></span><div class="sig"><span class="n">duplicate_with_prompt</span>(<span class="p">whole_chain</span>: <span class="t">bool</span>) → <span class="r">None</span></div><div class="desc">Asks how to rename the copies, and then copies.</div></div>
+<div class="member" id="DuplicateBonesTool.sources"><span class="flags"></span><div class="sig"><span class="n">sources</span>(<span class="p">whole_chain</span>: <span class="t">bool</span>) → <span class="r">list</span></div><div class="desc">Gives the bones to copy. <span class="returns">Returns: The bones, with parents first. Empty when the active item is not a bone.</span></div></div>
+<div class="member" id="DuplicateBonesTool.offered_names"><span class="flags"><span class="badge muted">staticmethod</span></span><div class="sig"><span class="n">offered_names</span>(<span class="p">source</span>: <span class="t">Any</span>) → <span class="r">tuple[str, str]</span></div><div class="desc">Gives the search and the replacement to start with. <span class="returns">Returns: From one side to the other when mirroring a bone whose name has one, and otherwise what adds to the end of a name.</span></div></div>
+<div class="member" id="DuplicateBonesTool.duplicate"><span class="flags"></span><div class="sig"><span class="n">duplicate</span>(<span class="p">sources</span>: <span class="t">list</span>, <span class="p">search</span>: <span class="t">str</span>, <span class="p">replacement</span>: <span class="t">str</span>) → <span class="r">list</span></div><div class="desc">Copies bones, in one step. Each goes below the copy of its parent, or else below what the name of its parent becomes, or else below its parent. <span class="returns">Returns: The copies, which are empty if it was refused.</span></div></div>
+<div class="member" id="DuplicateBonesTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/bone.html">bone trait</a> <a class="btn" href="mirror-transforms.html">mirror_transforms</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

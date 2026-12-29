@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scale · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>scale</code></h1>
+    <p class="lead">Scales what is selected, by dragging handles in the viewport.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>scale</code></dd></div><div><dt>Class</dt><dd><code>ScaleTool</code></dd></div><div><dt>Label</dt><dd>Scale</dd></div><div><dt>Shortcut</dt><dd><kbd>r</kbd></dd></div><div><dt>Domain</dt><dd><code>transformation</code></dd></div><div><dt>Source file</dt><dd><code>tools/plugins/transform/scale.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/scale.html">Scale</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<table>
+<tr><th>Drag</th><th>What it does</th></tr>
+<tr><td>A line, or its dot</td><td>Scales along one axis</td></tr>
+<tr><td>A triangle</td><td>Scales along two axes equally</td></tr>
+<tr><td>The disc in the middle</td><td>Scales along all three. Right is larger and left is smaller</td></tr>
+</table>
+<ul>
+    <li>Hold <kbd>ctrl</kbd> to go in steps, of the scale itself. The step is the <code>tools.scale.snap_step</code> <a href="../../concepts/preferences.html">preference</a>, 0.1 to begin with.</li>
+    <li>A drag is one undo step. <kbd>esc</kbd> gives it up, and stops the tool when nothing is being dragged.</li>
+    <li>It works on objects, or on vertices. Right-click the button to choose, and to choose the pivot.</li>
+    <li>A change goes onto the active <a href="../../concepts/transforms.html">transform layer</a>.</li>
+</ul>
+<p>The space, the pivot and child compensation are shared by Move, Rotate and Scale. See <a href="../../concepts/transforms.html#tools">the options of the tools</a>.</p>
+<p>A transform can not hold shear. Scaling several items along axes which are not their own gives each the nearest scale and rotation instead.</p>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App with a viewport, whose scene has a bone, arm
+app.selection().select("bones", arm)
+app.tool("scale").start()
+app.tool("scale").stop()</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>ScaleTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/transform/scale.py</div>
+        <p>Methods this plugin defines itself, from the source. What the three share is in <code>transform/base.py</code>, and everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:scale -->
+<div class="member" id="ScaleTool.drag_delta"><span class="flags"></span><div class="sig"><span class="n">drag_delta</span>(<span class="p">context</span>: <span class="t">DragContext</span>) → <span class="r">ndarray | None</span></div><div class="desc">Works out the scale a drag gives: how far along its axis the pointer now is compared with where it started, how far out in the plane of a triangle, or how far across the screen it has moved for the disc in the middle. <span class="returns">Returns: The scale as a 4x4 matrix in the pivot&#x27;s space, or <code>None</code> when the pointer cannot be followed.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="ScaleTool.running_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">running_changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="move.html">move</a> <a class="btn" href="rotate.html">rotate</a> <a class="btn" href="../../concepts/transforms.html">Transforms &amp; layers</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

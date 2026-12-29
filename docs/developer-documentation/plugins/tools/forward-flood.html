@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>forward_flood · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>forward_flood</code></h1>
+    <p class="lead">Gives each selected vertex to one of the selected bones, which is the last one it is in front of.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>forward_flood</code></dd></div><div><dt>Class</dt><dd><code>ForwardFloodTool</code></dd></div><div><dt>Label</dt><dd>Forward Flood</dd></div><div><dt>Reads</dt><dd>the <code>vertices</code> and <code>bones</code> selections</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/forward_flood.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/forward-flood.html">Forward Flood</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>Select the bones of the chain as well as the vertices. It is one undo step.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Forward Flood</td><td>Floods the selected vertices</td></tr>
+<tr><td>Forward Axis</td><td>The axis of the bones which points down the chain</td></tr>
+<tr><td>Forward Offset</td><td>How far along that axis from each bone the vertices are divided, in the units of the scene. Below 0 is back up the chain. While it is dragged, a plane is drawn at each selected bone to show where</td></tr>
+</table>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has a skinned mesh, body, and some bones
+app.selection().select("bones", [upper_arm, fore_arm])
+app.selection().select("vertices", {body: range(200)})
+app.tool("forward_flood").flood()</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>ForwardFloodTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/forward_flood.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:forward_flood -->
+<div class="member" id="ForwardFloodTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Starts with no planes drawn.</div></div>
+<div class="member" id="ForwardFloodTool.flood"><span class="flags"></span><div class="sig"><span class="n">flood</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Gives each selected vertex to the last selected bone it is in front of, with those furthest up the hierarchy first. One behind them all goes to the first bone.</div></div>
+<div class="member" id="ForwardFloodTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/skin.html#editing">Editing and locks</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

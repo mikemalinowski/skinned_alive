@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tube Skin · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-skinning">Skinning tool</div>
+    <h1>Tube Skin</h1>
+    <p class="lead">Gives every vertex in a ring the same weights, so that a sleeve, a tail or a tube keeps its shape as it bends.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Skinning domain (<kbd>3</kbd>), under Tube</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>One line of vertices along the tube</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>The active <a href="../panels/skin-layers.html">skin layer</a> of each mesh</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/tube_skin/clip.webp" alt="Tube Skin" loading="lazy"></figure>
+<ol class="steps">
+    <li><span>Weight <strong>one line</strong> of vertices along the tube, with the brush or with <a href="../tools/flood-line.html">Flood Line</a>.</span></li>
+    <li><span>Select that line.</span></li>
+    <li><span>Press <strong>Tube Skin</strong>. Each ring takes the weights of the vertex it goes through.</span></li>
+</ol>
+<div class="callout tip"><strong>Selecting the line</strong><p>Select one vertex, then double click the next one along the tube. That selects the edge loop through both.</p></div>
+<p>The message says how many of the vertices had a ring to fill. A vertex has none where the polygons do not go round the tube in clean loops.</p>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/flood-line.html">Flood Line</a> <a class="btn" href="../tools/forward-flood.html">Forward Flood</a> <a class="btn" href="../tools/gradient-stroke.html">Gradient Stroke</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mirror_weights · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>mirror_weights</code></h1>
+    <p class="lead">Gives one side of a mesh the mirrored weights of the other.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>mirror_weights</code></dd></div><div><dt>Class</dt><dd><code>MirrorWeightsTool</code></dd></div><div><dt>Label</dt><dd>Mirror Weights</dd></div><div><dt>Reads</dt><dd>the <code>vertices</code> selection</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/mirror_weights.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/mirror-weights.html">Mirror Weights</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>Bones are paired by name, such as <code>arm_l</code> and <code>arm_r</code>, and a bone with no other side is used as it is. Only the active layer is read and changed. Everything is measured at rest, so the pose makes no difference. It is one undo step.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Mirror Weights</td><td>Mirrors the meshes with selected vertices, or every visible mesh when there are none</td></tr>
+<tr><td>Mirror Selected</td><td>Only changes the selected vertices</td></tr>
+<tr><td>Mirror Weights Plane</td><td>The plane to mirror across</td></tr>
+<tr><td>Mirror Weights Direction</td><td>Which side gives its weights</td></tr>
+<tr><td>Mirror Weights Space</td><td>Whether the plane is that of the world, of the mesh or of an item, which the right-click menu sets</td></tr>
+</table>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has a skinned mesh
+app.tool("mirror_weights").mirror_all()</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>MirrorWeightsTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/mirror_weights.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:mirror_weights -->
+<div class="member" id="MirrorWeightsTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Starts with no mirror object.</div></div>
+<div class="member" id="MirrorWeightsTool.mirror_all"><span class="flags"></span><div class="sig"><span class="n">mirror_all</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Mirrors the whole of each mesh with selected vertices, or of every visible one when there are none.</div></div>
+<div class="member" id="MirrorWeightsTool.mirror_selected"><span class="flags"></span><div class="sig"><span class="n">mirror_selected</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Mirrors only the selected vertices, whichever side they are on.</div></div>
+<div class="member" id="MirrorWeightsTool.set_object"><span class="flags"></span><div class="sig"><span class="n">set_object</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Remembers the active item, for the Object space. With nothing active it is cleared.</div></div>
+<div class="member" id="MirrorWeightsTool.clear_object"><span class="flags"></span><div class="sig"><span class="n">clear_object</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Forgets the mirror object.</div></div>
+<div class="member" id="MirrorWeightsTool.mirror_object"><span class="flags"></span><div class="sig"><span class="n">mirror_object</span>() → <span class="r">Any</span></div><div class="desc">Gives the mirror object. <span class="returns">Returns: The item, or <code>None</code> when there is none or it has been deleted.</span></div></div>
+<div class="member" id="MirrorWeightsTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="MirrorWeightsTool.object_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">object_changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/skin.html#editing">Editing and locks</a> <a class="btn" href="mirror-transforms.html">mirror_transforms</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

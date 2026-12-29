@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Move Weights To Bone · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-skinning">Skinning tool</div>
+    <h1>Move Weights To Bone</h1>
+    <p class="lead">Gives all of the weight of the selected bones to one other bone, and leaves every other bone as it is.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Skinning domain (<kbd>3</kbd>), under Move To Bone</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The bones to take weight from</span></dd></div><div><dt>Changes</dt><dd class="plain"><span><strong>Every</strong> skin layer</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/move_weights_to_bone/clip.webp" alt="Move Weights To Bone" loading="lazy"></figure>
+<p>Use it to take extra bones out of a skin, such as twist bones for a simpler version of a character.</p>
+<ol class="steps">
+    <li><span>Select the bone to receive the weight, right-click <strong>Move To Bone</strong> and choose <strong>Set Destination Bone</strong>.</span></li>
+    <li><span>Select the bones to take the weight from. Select vertices too, to do it only there.</span></li>
+    <li><span>Press <strong>Move To Bone</strong>.</span></li>
+</ol>
+<ul>
+    <li>The weight is added to what the destination already has, so 0.3 and 0.2 moved onto 0.1 gives 0.6.</li>
+    <li>With no vertices selected, it works on every visible skin.</li>
+    <li>The bones stay in the scene with no weight. To take one away as well, use <a href="../tools/bone-creation.html">Delete Bone</a>.</li>
+    <li>The destination is forgotten when you open another scene.</li>
+</ul>
+<div class="callout rule"><strong>Locks</strong><p>If any of the weights to move are locked, or the destination is locked where they would go, nothing is moved and a message says so.</p></div>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/bone-creation.html">Create Bone</a> <a class="btn" href="../tools/optimise-skin.html">Optimise Skin</a> <a class="btn" href="../tools/vertex-locks.html">Vertex Locks</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Stream · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-connection">Connection tool</div>
+    <h1>Live Stream</h1>
+    <p class="lead">Poses the character here as it moves in Maya or Blender, so you can skin with the real motion in front of you.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Connection domain (<kbd>6</kbd>), under Stream</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Works with</dt><dd class="plain"><span>Maya 2024 or newer, Blender 3.6 or newer</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>The motion is not a step. Adding its layer is</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/live_stream/clip.webp" alt="Live Stream" loading="lazy"></figure>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Maya</th><th>Blender</th></tr></thead>
+<tbody>
+<tr><td>Bones move here as they do there</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Blendshape or shape key amounts follow</td><td>Yes</td><td>Yes</td></tr>
+<tr><td><strong>Stream as New Scene</strong>: open the selected meshes and skeletons here</td><td>Yes</td><td>No</td></tr>
+<tr><td><strong>Pull Skin</strong>: put the weights from here back on the meshes</td><td>Yes</td><td>No</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="installing-the-plugins">Installing the plugins</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Application</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td>Maya</td><td>Put <code>dcc_plugins/maya/skinned_alive_stream.py</code> in a folder Maya looks for plug-ins in, such as <code>Documents/maya/2025/plug-ins</code>. Load it in <em>Windows &gt; Settings/Preferences &gt; Plug-in Manager</em>. It adds a <strong>Skinned Alive</strong> menu</td></tr>
+<tr><td>Blender</td><td>Install <code>dcc_plugins/blender/skinned_alive_stream.py</code> from <em>Edit &gt; Preferences &gt; Add-ons &gt; Install from Disk</em>, and turn it on. It adds a <strong>Skinned Alive</strong> tab to the sidebar of the 3D view, which <kbd>N</kbd> shows</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="using-it">Using it</h2>
+<ol class="steps">
+    <li><span>Open the same character here.</span></li>
+    <li><span>In the Connection domain, press <strong>Connect</strong>.</span></li>
+    <li><span>In Maya or Blender, select the skeleton or armature and press <strong>Connect</strong> in the plugin.</span></li>
+    <li><span>Move something, or play an animation.</span></li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Icon of the Connection domain</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td>As usual</td><td>Not listening</td></tr>
+<tr><td>Pulses blue</td><td>Listening, with nothing connected</td></tr>
+<tr><td>Green</td><td>Maya or Blender is connected</td></tr>
+</tbody>
+</table></div>
+<ul>
+    <li>Bones are matched <strong>by name</strong>. A Maya namespace does not matter.</li>
+    <li>The motion goes on its own <a href="../panels/transform-layers.html">transform layer</a>, called <strong>Live Stream</strong>. Removing the layer removes the motion and stops the stream.</li>
+    <li>The last pose stays when you disconnect.</li>
+    <li>Blendshapes follow when the mesh and the target have the same names. Only the amounts are sent, not the shapes, and their sliders can not be dragged while they follow.</li>
+</ul>
+
+<h2 id="stream-as-new-scene">Stream as New Scene</h2>
+<p>This button is in the window of the Maya plugin, and needs Connect to be on here. It opens the meshes you selected in Maya, with their skeletons, <strong>in place of the scene</strong> here. You are asked about unsaved changes first.</p>
+<ul>
+    <li>For a mesh with no skin yet, select any one joint of its skeleton along with it.</li>
+    <li>Animation, and deformers other than skins and blendshapes, are not sent.</li>
+</ul>
+
+<h2 id="pull-skin">Pull Skin</h2>
+<p>This is in the same window. It puts the weights of every skinned mesh here, with their layers combined, onto the meshes in Maya with the same names. One undo in Maya takes it all back.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>In Maya</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td>The mesh has a skin</td><td>It gets the weights, and any joints which are missing</td></tr>
+<tr><td>It has none</td><td>One is made</td></tr>
+<tr><td>The vertices differ in number or order</td><td>The mesh is skipped</td></tr>
+<tr><td>A new joint is needed, and the skeleton is posed</td><td>The mesh is skipped. Go to the bind pose and try again</td></tr>
+<tr><td>A bone can not be found</td><td>Its weight is shared between the others</td></tr>
+</tbody>
+</table></div>
+<p>Whatever was left out is listed in the Script Editor of Maya.</p>
+
+<h2 id="port">Port</h2>
+<p>The two talk over a port of this computer, which is 47700 to begin with. Only change it when something else uses it, and then change it in both places. Nothing is sent to other computers.</p>
+
+<h2 id="if-it-does-not-connect">If it does not connect</h2>
+<ul>
+    <li>Press Connect here first, and then in Maya or Blender.</li>
+    <li>Check that the port is the same in both.</li>
+    <li>If a message says that the plugin has another version, install the one which came with your copy of Skinned Alive.</li>
+</ul>
+<p><a href="../files.html">Files</a> covers going back and forth with FBX.</p>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/weight-files.html">Weight Files</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The window · Skinned Alive</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">The interface</div>
+    <h1>The window</h1>
+    <p class="lead">Panels on the left, the character in the middle, and the tools of what you are doing on the right.</p>
+</div>
+
+<figure class="shot"><img src="../assets/images/window.webp" alt="The window, in the Skinning domain, showing the weights of one spine bone" loading="lazy"><figcaption>The window, in the Skinning domain, showing the weights of one spine bone</figcaption></figure>
+<div class="table-wrap"><table>
+<thead><tr><th>Where</th><th>What is there</th></tr></thead>
+<tbody>
+<tr><td>Top left</td><td>The <strong>Skinned Alive</strong> button, which has the menus</td></tr>
+<tr><td>Left</td><td>The <a href="panels/explorer.html">panels</a>: lists, layers and tables. They can be moved anywhere</td></tr>
+<tr><td>Top</td><td>How the mesh, bones and grid are <a href="seeing-the-weights.html">drawn</a></td></tr>
+<tr><td>Middle</td><td>The <a href="viewport.html">viewport</a></td></tr>
+<tr><td>Top right</td><td>The <strong>domains</strong>, which choose the tools below them</td></tr>
+<tr><td>Right</td><td>The <a href="tools/index.html">tools</a> of the domain</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="domains">Domains</h2>
+<p>A domain is an area of work. Choose one at the top right, or with a number key. The border of the viewport has its colour, so you can always see where you are.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Key</th><th>Domain</th><th>What it is for</th></tr></thead>
+<tbody>
+<tr><td><kbd>1</kbd></td><td><span class="swatch" style="background:var(--selection)"></span><strong>Selection</strong></td><td>Choosing what to work on. Goes back to the <a href="tools/select.html">Select</a> tool</td></tr>
+<tr><td><kbd>2</kbd></td><td><span class="swatch" style="background:var(--painting)"></span><strong>Painting</strong></td><td>Painting weights by hand. Starts the <a href="tools/weight-brush.html">Brush</a></td></tr>
+<tr><td><kbd>3</kbd></td><td><span class="swatch" style="background:var(--skinning)"></span><strong>Skinning</strong></td><td>Tools which weight whole areas at once</td></tr>
+<tr><td><kbd>4</kbd></td><td><span class="swatch" style="background:var(--transformation)"></span><strong>Transformation</strong></td><td>Posing. Starts the <a href="tools/move.html">Move</a> tool</td></tr>
+<tr><td><kbd>5</kbd></td><td><span class="swatch" style="background:var(--creation)"></span><strong>Creation</strong></td><td>Making bones, meshes and first skins</td></tr>
+<tr><td><kbd>6</kbd></td><td><span class="swatch" style="background:var(--connection)"></span><strong>Connection</strong></td><td>Working with Maya and Blender</td></tr>
+</tbody>
+</table></div>
+<figure class="shot"><img src="../assets/images/domains.webp" alt="The tools of each domain" loading="lazy"><figcaption>The tools of each domain</figcaption></figure>
+
+<h2 id="help">Help for a tool</h2>
+<p>Rest the mouse on a tool and hold <kbd>Shift</kbd>. Most of them show a short animation and explain how to use them.</p>
+<figure class="shot"><img src="../assets/images/help.webp" alt="The help of Brush, Copy Seam, Match Sides and Tube Skin" loading="lazy"><figcaption>The help of Brush, Copy Seam, Match Sides and Tube Skin</figcaption></figure>
+
+<h2 id="buttons">Buttons</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Kind</th><th>How to use it</th></tr></thead>
+<tbody>
+<tr><td>With a number</td><td>Drag right or up for more, and left or down for less. Hold <kbd>Ctrl</kbd> for finer steps or <kbd>Shift</kbd> for larger ones. Double-clicking some of them puts the first value back</td></tr>
+<tr><td>With a choice, such as an axis</td><td>Click for the next one, or right-click for a list</td></tr>
+<tr><td>With a mark in the corner</td><td>Right-click for more, such as setting a target</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="messages">Messages</h2>
+<p>Tools say what they did at the bottom of the viewport, for a few seconds.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Colour</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td>Grey</td><td>It worked</td></tr>
+<tr><td>Yellow</td><td>It worked in part. For example, locks held some of the weight back</td></tr>
+<tr><td>Orange</td><td>It could not be done. The message says why, and nothing has changed</td></tr>
+</tbody>
+</table></div>
+<p>They are all kept in the log, which <strong>Open Log</strong> in the menu shows.</p>
+
+<h2 id="panels">Panels</h2>
+<ul>
+    <li>Open one from <strong>Window &gt; Panels</strong>.</li>
+    <li>Drag its title to dock it at the left, right or bottom, or to let it float. The button in the title does the same.</li>
+    <li>The arrow collapses it to its title.</li>
+    <li>The layout and the size of the window are remembered.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Panel</th><th>What it shows</th></tr></thead>
+<tbody>
+<tr><td><a href="panels/explorer.html">Explorer</a></td><td>Every item in the scene, as a tree.</td></tr>
+<tr><td><a href="panels/bone-list.html">Bone List</a></td><td>Every bone in the scene, with how many vertices each one moves, and whether it is locked.</td></tr>
+<tr><td><a href="panels/transform-layers.html">Transform Layers</a></td><td>Poses go on layers, so the bind pose is always there to go back to.</td></tr>
+<tr><td><a href="panels/traits.html">Traits</a></td><td>The details of the item you selected last, with a tab for each part of it.</td></tr>
+<tr><td><a href="panels/skin-layers.html">Skin Layers</a></td><td>Weights go on layers too, so a change can be kept apart from the weights below it, faded, masked or removed.</td></tr>
+<tr><td><a href="panels/weight-editor.html">Weight Editor</a></td><td>The weights of the selected vertices as numbers, with a row for each vertex and a column for each bone.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="undo">Undo</h2>
+<p><kbd>Ctrl</kbd> + <kbd>Z</kbd> and <kbd>Ctrl</kbd> + <kbd>Y</kbd> undo and redo. Everything which changes the scene shares one history: weights, poses, new bones, locks, layers and what is selected. A drag or a stroke is one step.</p>
+
+<h2 id="menus">The menus</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Menu</th><th>What is in it</th></tr></thead>
+<tbody>
+<tr><td>File</td><td>New, Open, Open Recent, Import, Save, Save As, Export All and Export Selected. See <a href="files.html">Files</a></td></tr>
+<tr><td>Edit</td><td><a href="preferences.html">Preferences</a> and <a href="shortcuts.html">Shortcuts</a></td></tr>
+<tr><td>Window</td><td>The panels, and Full Screen, which is <kbd>F11</kbd></td></tr>
+<tr><td>Open Log</td><td>What the application has been doing, for when something goes wrong</td></tr>
+<tr><td>About</td><td>Which version this is, with a link to the project on GitHub</td></tr>
+</tbody>
+</table></div>
+
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>

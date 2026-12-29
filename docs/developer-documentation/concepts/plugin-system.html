@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The plugin system · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">Concepts</div>
+    <h1>The plugin system</h1>
+    <p class="lead">Many factories, one pattern. Each one finds subclasses of a base class in a folder of its own and in your folders, keys them by <code>identifier</code>, and hands them to the part of the system that needs them.</p>
+</div>
+
+<h2 id="discovery">How a plugin is found</h2>
+<figure class="diagram">
+<svg viewBox="0 0 960 300" width="960">
+    <defs><marker id="p1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <!-- sources -->
+    <rect x="20" y="40" width="210" height="80" rx="10" fill="#1c222c" stroke="#3b4757"/>
+    <text x="36" y="66" fill="#d9dfe8" font-size="13" font-weight="700">Built in folder</text>
+    <text x="36" y="86" fill="#8b97a9" font-size="11" class="mono">extensions/&lt;kind&gt;/plugins/</text>
+    <text x="36" y="104" fill="#8b97a9" font-size="11">next to the base class</text>
+    <rect x="20" y="150" width="210" height="100" rx="10" fill="rgba(96,165,250,0.08)" stroke="#60a5fa"/>
+    <text x="36" y="176" fill="#93c5fd" font-size="13" font-weight="700">Your folders</text>
+    <text x="36" y="196" fill="#8b97a9" font-size="11" class="mono">SKINNED_ALIVE_PLUGIN_PATHS</text>
+    <text x="36" y="214" fill="#8b97a9" font-size="11">semicolon separated, read</text>
+    <text x="36" y="230" fill="#8b97a9" font-size="11">by every factory</text>
+
+    <!-- filter -->
+    <rect x="280" y="90" width="150" height="110" rx="10" fill="#161b23" stroke="#2a3240"/>
+    <text x="355" y="118" fill="#d9dfe8" font-size="13" font-weight="700" text-anchor="middle">file filter</text>
+    <text x="355" y="140" fill="#fbbf24" font-size="12" text-anchor="middle" class="mono">.*\.py$</text>
+    <text x="355" y="162" fill="#8b97a9" font-size="11" text-anchor="middle">source only, never</text>
+    <text x="355" y="177" fill="#8b97a9" font-size="11" text-anchor="middle">stale .pyc copies</text>
+
+    <!-- class filter -->
+    <rect x="480" y="90" width="170" height="110" rx="10" fill="#161b23" stroke="#2a3240"/>
+    <text x="565" y="118" fill="#d9dfe8" font-size="13" font-weight="700" text-anchor="middle">class filter</text>
+    <text x="565" y="140" fill="#8b97a9" font-size="11.5" text-anchor="middle">subclasses of the</text>
+    <text x="565" y="156" fill="#8b97a9" font-size="11.5" text-anchor="middle">factory's base class</text>
+    <text x="565" y="180" fill="#2dd4bf" font-size="12" text-anchor="middle" class="mono">key: identifier</text>
+
+    <!-- factory -->
+    <rect x="700" y="60" width="240" height="170" rx="12" fill="rgba(203,213,225,0.05)" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="820" y="88" fill="#f3f6fa" font-size="14" font-weight="700" text-anchor="middle">Factory (singleton)</text>
+    <g font-size="11.5" class="mono">
+        <text x="716" y="114" fill="#82aaff">identifiers()</text><text x="924" y="114" fill="#8b97a9" text-anchor="end" font-family="Inter, sans-serif">what is there</text>
+        <text x="716" y="138" fill="#82aaff">request(id)</text><text x="924" y="138" fill="#8b97a9" text-anchor="end" font-family="Inter, sans-serif">the class</text>
+        <text x="716" y="162" fill="#82aaff">plugins()</text><text x="924" y="162" fill="#8b97a9" text-anchor="end" font-family="Inter, sans-serif">every class</text>
+        <text x="716" y="186" fill="#82aaff">plugins_changed</text><text x="924" y="186" fill="#8b97a9" text-anchor="end" font-family="Inter, sans-serif">signal</text>
+    </g>
+    <text x="820" y="214" fill="#8b97a9" font-size="11" text-anchor="middle">declares plugin preferences on creation</text>
+
+    <g stroke="#5d6879" stroke-width="1.6" fill="none" marker-end="url(#p1)">
+        <path d="M230 80 C255 80, 255 130, 278 130"/>
+        <path d="M230 200 C255 200, 255 160, 278 160"/>
+        <path d="M430 145 H478"/>
+        <path d="M650 145 H698"/>
+    </g>
+</svg>
+<figcaption>Factories are created lazily, the first time anything asks for them, through <code>Factory.as_singular()</code> or helpers such as <code>trait_factory()</code>.</figcaption>
+</figure>
+
+<h2 id="factories">The factories side by side</h2>
+<div class="table-wrap"><table>
+    <thead><tr><th>Factory</th><th>Base class</th><th>Built in folder</th><th>What <code>priority</code> does</th><th>Replace by identifier?</th></tr></thead>
+    <tbody>
+        <tr><td><a class="tag trait" href="../factories/traits.html">Traits</a></td><td><code>ItemTrait</code></td><td><code>extensions/traits/plugins</code></td><td>Order of traits on an item; the highest answers attribute lookups first.</td><td>No — keep identifiers unique</td></tr>
+        <tr><td><a class="tag layer" href="../factories/skin-layers.html">Skin layers</a></td><td><code>SkinLayer</code></td><td><code>traits/plugins/skin/layers</code></td><td>—</td><td>No</td></tr>
+        <tr><td><a class="tag drawable" href="../factories/drawables.html">Drawables</a></td><td><code>Drawable</code></td><td><code>extensions/drawables/plugins</code></td><td>Highest priority default drawable wins its slot.</td><td>No — compete through slots</td></tr>
+        <tr><td><a class="tag selector" href="../factories/selectors.html">Selection types</a></td><td><code>SelectionType</code></td><td><code>extensions/selectors/plugins</code></td><td>Same identifier, highest priority is used.</td><td><strong class="c-selector">Yes</strong></td></tr>
+        <tr><td><a class="tag tool" href="../factories/tools.html">Tools</a></td><td><code>Tool</code></td><td><code>extensions/tools/plugins</code></td><td>Same identifier, highest priority is used. The loser is never created.</td><td><strong class="c-tool">Yes</strong></td></tr>
+        <tr><td><a class="tag translator" href="../factories/translators.html">Translators</a></td><td><code>Translator</code></td><td><code>extensions/translators/plugins</code></td><td>Checked highest first for a file's extension.</td><td>Use a new identifier with a higher priority</td></tr>
+        <tr><td><a href="../factories/panels.html">Panels</a></td><td><code>Panel</code></td><td><code>extensions/panels/plugins</code></td><td>Same identifier, highest priority is used.</td><td><strong>Yes</strong></td></tr>
+        <tr><td><a href="../factories/domains.html">Domains</a></td><td><code>Domain</code></td><td><code>extensions/domains/plugins</code></td><td>Same identifier, highest priority is used.</td><td><strong>Yes</strong></td></tr>
+        <tr><td><a href="../factories/hud.html">Hud elements</a></td><td><code>HudElement</code></td><td><code>extensions/hud/plugins</code></td><td>Same identifier, highest priority is used.</td><td><strong>Yes</strong></td></tr>
+        <tr><td><a href="#libraries">Libraries</a></td><td><code>Library</code></td><td><code>extensions/libraries/plugins</code></td><td>Same identifier, highest priority is used.</td><td><strong>Yes</strong></td></tr>
+        <tr><td><a href="#parameters">Parameters</a></td><td><code>Parameter</code></td><td><code>extensions/parameters/plugins</code></td><td>—</td><td>No</td></tr>
+        <tr><td><a href="#preference-widgets">Preference widgets</a></td><td><code>PreferenceWidget</code></td><td><code>extensions/preference_widgets/plugins</code></td><td>—</td><td>No</td></tr>
+    </tbody>
+</table></div>
+
+<h2 id="envvar">Adding your own folders</h2>
+<p>Every factory reads <code>skinned_alive.constants.PLUGIN_ENVVAR</code>, which is <code>SKINNED_ALIVE_PLUGIN_PATHS</code>. One folder can hold plugins of every kind: each factory keeps only the subclasses of its own base class.</p>
+<div class="split">
+<pre data-title="studio_plugins/" class="plain"><code>studio_plugins/
+├── tpose_trait.py          # ItemTrait   → traits
+├── weight_heatmap.py       # Drawable    → drawables
+├── studio_bones.py         # SelectionType (priority 3, "bones")
+├── mirror_weights.py       # Tool
+├── studio_rigging.py       # Library     → shared by the plugins above
+└── studio_fbx.py           # Translator (.fbx)</code></pre>
+<pre data-title="powershell" class="plain"><code>$env:SKINNED_ALIVE_PLUGIN_PATHS = "\\studio\pipeline\sa\plugins;D:\me\sa_plugins"
+python -m skinned_alive</code></pre>
+</div>
+
+<h2 id="override">Replacing a built in plugin</h2>
+<p>Tools, selection types and libraries are versioned by <code>priority</code>. Give your class the same identifier and a higher priority, and the factory hands out yours instead. For tools, the App only creates the winner, so the built in one never registers its shortcuts.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 860 190" width="860">
+    <defs><marker id="p2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <g font-size="12.5">
+        <rect x="20" y="20" width="270" height="62" rx="10" fill="#161b23" stroke="#2a3240"/>
+        <text x="36" y="44" fill="#8b97a9" class="mono">BoneSelection</text>
+        <text x="36" y="66" fill="#5d6879" font-size="11.5">identifier "bones" · priority 2 · built in</text>
+        <rect x="20" y="106" width="270" height="62" rx="10" fill="rgba(251,191,36,0.08)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="36" y="130" fill="#fbbf24" class="mono" font-weight="700">StudioBoneSelection</text>
+        <text x="36" y="152" fill="#8b97a9" font-size="11.5">identifier "bones" · priority 3 · yours</text>
+        <rect x="390" y="62" width="180" height="62" rx="10" fill="rgba(203,213,225,0.05)" stroke="#cbd5e1"/>
+        <text x="480" y="88" fill="#f3f6fa" text-anchor="middle" font-weight="700">SelectionTypeFactory</text>
+        <text x="480" y="108" fill="#8b97a9" text-anchor="middle" font-size="11" class="mono">request("bones")</text>
+        <rect x="660" y="62" width="180" height="62" rx="10" fill="rgba(251,191,36,0.08)" stroke="#fbbf24"/>
+        <text x="750" y="88" fill="#fbbf24" text-anchor="middle" class="mono" font-weight="700">StudioBoneSelection</text>
+        <text x="750" y="108" fill="#8b97a9" text-anchor="middle" font-size="11">used everywhere</text>
+    </g>
+    <g stroke-width="1.6" fill="none" marker-end="url(#p2)">
+        <path d="M290 51 C340 51, 340 85, 388 85" stroke="#3b4757" stroke-dasharray="4 4"/>
+        <path d="M290 137 C340 137, 340 100, 388 100" stroke="#fbbf24"/>
+        <path d="M570 93 H658" stroke="#fbbf24"/>
+    </g>
+</svg>
+</figure>
+
+<pre data-title="studio_bones.py"><code>import skinned_alive
+
+
+class StudioBoneSelection(skinned_alive.SelectionType):
+    """
+    Bones, except the ones the studio marks as helpers.
+    """
+    identifier = "bones"
+    priority = 3                      # the built in one is 2
+    required_traits = ["bone"]
+
+    def can_select(self, item):
+        return super().can_select(item) and not item.name().startswith("helper_")</code></pre>
+
+<h2 id="libraries">Sharing code: libraries</h2>
+<p>A feature is rarely one plugin. Skinning is a trait, some tools and a few drawables, and they need the same functions. A <strong>library</strong> is a plugin which holds those functions, so a feature can be given to someone as a set of plugin files, and works wherever they put them.</p>
+<pre><code># -- studio_rigging.py
+import skinned_alive
+
+
+class RiggingLibrary(skinned_alive.Library):
+    identifier = "studio.rigging"
+
+    def side_of(self, bone):
+        return bone.name().rsplit("_", 1)[-1]
+
+
+# -- mirror_weights.py
+class MirrorWeightsTool(skinned_alive.Tool):
+    identifier = "studio.mirror_weights"
+    required_libraries = ["studio.rigging"]
+
+    def mirror(self, bone):
+        rigging = skinned_alive.library("studio.rigging")
+        side = rigging.side_of(bone=bone)</code></pre>
+<ul>
+    <li><strong>Say what you need.</strong> A plugin whose <code>required_libraries</code> are not all there is disabled, with a warning in the log, and everything else carries on.</li>
+    <li><strong>Ask inside a method</strong>, never at the top of a file or in a class body, so the order plugins load in does not matter.</li>
+    <li><strong>There is one instance of each.</strong> It must hold nothing about a scene, such as a skin or a selection. That belongs on a trait.</li>
+    <li><strong>Only plugins use them.</strong> Everything outside <code>extensions</code> is always there, so it cannot rely on a library, which might not be. Code which makes sense without the feature, such as vector maths, goes in <code>skinned_alive.lib</code>.</li>
+</ul>
+<p>The built in libraries are:</p>
+<ul>
+<li><code>skinning</code> finds the skins of a mesh or of the selected vertices, and holds operations such as smoothing. See <a href="../api/extensions.html#SkinningLibrary">its reference</a>.</li>
+<li><code>painting</code> works out what paint does to weights and masks, for the brush and the flood. See <a href="../api/extensions.html#PaintingLibrary">its reference</a>.</li>
+<li><code>transforms</code> holds the maths which tools that move things share. See <a href="../api/extensions.html#TransformsLibrary">its reference</a>.</li>
+<li><code>surface_sampling</code> finds the closest place on another mesh for each of some points, and blends weights from it. See <a href="../api/extensions.html#SurfaceSamplingLibrary">its reference</a>.</li>
+<li><code>screen_space</code> goes between places in the world and places in a viewport. See <a href="../api/extensions.html#ScreenSpaceLibrary">its reference</a>.</li>
+<li><code>weight_files</code> reads and writes files of weights.</li>
+<li><code>thickness</code> finds the two sides of something thick. See <a href="../api/extensions.html#ThicknessLibrary">its reference</a>.</li>
+<li><code>topology</code> finds the vertices beside others, whole surfaces and edge loops. See <a href="../api/extensions.html#TopologyLibrary">its reference</a>.</li>
+<li><code>weight_shading</code> draws weights as lines, bands, dots and patterns, from a few lines of shader code. See <a href="../api/extensions.html#WeightShadingLibrary">its reference</a>.</li>
+</ul>
+
+<h2 id="parameters">Types of value: parameters</h2>
+<p>What a trait holds is kept in <code>skinned_alive.Parameter</code> objects, and each type of value is a plugin. The built in ones are <code>float</code>, <code>int</code>, <code>str</code>, <code>bool</code>, <code>vector3</code>, <code>quaternion</code>, <code>matrix3</code>, <code>matrix4</code> and <code>mesh</code>. A parameter can be driven by another of a type it accepts, and one given a <code>readonly</code> callable always gets its value from that.</p>
+
+<h2 id="preference-widgets">Editing preferences: preference widgets</h2>
+<p>The <code>ui_type</code> of a <a href="preferences.html">preference</a> is the identifier of one of these. The built in ones are <code>bool</code>, <code>string</code>, <code>float</code>, <code>int</code>, <code>item</code> (one of some options), <code>items</code> (several of them), <code>rgba</code> and <code>table</code>. A new one bases itself on <code>skinned_alive.PreferenceWidget</code>, adds its widget to <code>editor_layout</code>, and writes <code>set_value</code> and <code>get_value</code>. Connect the signal of the widget to <code>emit_value_changed</code>, and do not emit it from <code>set_value</code>.</p>
+
+<h2 id="help">Help</h2>
+<p>A plugin folder can also have a folder called <code>help</code>, with text and videos for its tools. See <a href="../factories/help.html">help pages</a>.</p>
+
+<h2 id="rules">Rules every plugin follows</h2>
+<div class="grid c2">
+    <div class="callout rule" style="margin:0"><strong>Import skinned_alive by name</strong><p>Write <code>import skinned_alive</code>, and import another plugin's base by its full path. Use relative imports only for files in the plugin's own folder, which needs an <code>__init__.py</code> and has to be somewhere Python can import it from.</p></div>
+    <div class="callout rule" style="margin:0"><strong>Plugins do not import each other</strong><p>What the plugins of a feature share goes in a <a href="#libraries">library</a>. Maths of use to anything goes in <code>skinned_alive.lib</code>.</p></div>
+    <div class="callout rule" style="margin:0"><strong>A plugin owns its own work</strong><p>Logic lives in the plugin that does it. The reach and falloff of the brush live in the weight brush tool, the lasso maths in the select tool.</p></div>
+    <div class="callout rule" style="margin:0"><strong>Declare your preferences</strong><p>Every base class has a <code>preferences</code> attribute, a list of <code>Preference</code>. The factory declares them, so defaults live in one place. See <a href="preferences.html">Preferences</a>.</p></div>
+</div>
+
+<h2 id="factory-api">Talking to a factory</h2>
+<pre><code>from skinned_alive.extensions.traits.base import trait_factory
+from skinned_alive.extensions.drawables.base import drawable_factory
+from skinned_alive.extensions.selectors.base import selection_type_factory
+from skinned_alive.extensions.tools.base import tool_factory
+from skinned_alive.extensions.translators.base import translator_factory
+from skinned_alive.extensions.libraries.base import library_factory
+from skinned_alive.extensions.traits.plugins.skin.layer_factory import skin_layer_factory
+
+trait_factory().identifiers()
+# ['blendshape', 'bone', 'default', 'deformer', 'deformer_stack', 'hierarchical',
+#  'material', 'mesh', 'mid_surface', 'skin', 'texture', 'transform', 'transform_stack']
+
+trait_factory().request("skin")                       # SkinTrait class
+translator_factory().resolve_translator("a.sa", "read")  # a NativeFormatTranslator instance</code></pre>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

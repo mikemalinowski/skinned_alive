@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawables factory · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-drawable">Factories</div>
+    <h1>Drawables</h1>
+    <p class="lead">Everything you see in a viewport is drawn by a drawable plugin. The viewport binds drawables to items; drawables build pygfx objects and keep them in step with the item's traits.</p>
+</div>
+
+<div class="facts">
+    <div><dt>Base class</dt><dd><code>skinned_alive.viewport.Drawable</code></dd></div>
+    <div><dt>Factory</dt><dd><code>DrawableFactory</code> · <code>drawable_factory()</code></dd></div>
+    <div><dt>Folder</dt><dd><code>extensions/drawables/plugins</code></dd></div>
+    <div><dt>Choosing</dt><dd>slot + priority + display settings</dd></div>
+    <div><dt>Built in</dt><dd>22</dd></div>
+</div>
+
+<h2 id="map">The built-in drawables</h2>
+<figure class="diagram">
+<svg viewBox="0 0 960 400" width="960">
+    <defs><marker id="dr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <text x="20" y="24" fill="#5d6879" font-size="11" letter-spacing="1.3">SLOT "body"</text>
+    <g font-size="12" class="mono">
+        <a href="../plugins/drawables/transform.html"><rect x="20" y="36" width="170" height="46" rx="9" fill="rgba(167,139,250,0.1)" stroke="#a78bfa"/><text x="36" y="56" fill="#c4b5fd" font-weight="700">transform</text><text x="36" y="72" fill="#8b97a9" font-size="10.5" font-family="Inter">p 0 · needs transform</text></a>
+        <a href="../plugins/drawables/bone.html"><rect x="210" y="36" width="170" height="46" rx="9" fill="rgba(167,139,250,0.1)" stroke="#a78bfa"/><text x="226" y="56" fill="#c4b5fd" font-weight="700">bone</text><text x="226" y="72" fill="#8b97a9" font-size="10.5" font-family="Inter">p 10 · needs bone</text></a>
+        <a href="../plugins/drawables/mesh.html"><rect x="400" y="36" width="170" height="46" rx="9" fill="rgba(167,139,250,0.22)" stroke="#a78bfa" stroke-width="1.6"/><text x="416" y="56" fill="#fff" font-weight="700">mesh</text><text x="416" y="72" fill="#8b97a9" font-size="10.5" font-family="Inter">p 10 · owns the MeshObject</text></a>
+    </g>
+
+    <text x="20" y="130" fill="#5d6879" font-size="11" letter-spacing="1.3">SLOTS FILLED ON TOP OF "mesh" (required_drawables = ["mesh"])</text>
+    <g font-size="12" class="mono">
+        <rect x="20" y="142" width="300" height="104" rx="11" fill="rgba(167,139,250,0.04)" stroke="#a78bfa" stroke-dasharray="4 3"/>
+        <text x="34" y="162" fill="#c4b5fd" font-family="Inter" font-size="11.5" font-weight="700">mesh.surface</text>
+        <a href="../plugins/drawables/mesh-shaded.html"><rect x="34" y="172" width="130" height="30" rx="7" fill="rgba(167,139,250,0.22)" stroke="#a78bfa"/><text x="99" y="192" fill="#fff" text-anchor="middle">mesh.shaded</text></a>
+        <a href="../plugins/drawables/mesh-bone-colours.html"><rect x="172" y="172" width="138" height="30" rx="7" fill="#161b23" stroke="#a78bfa"/><text x="241" y="192" fill="#c4b5fd" text-anchor="middle">mesh.bone_colours</text></a>
+        <text x="34" y="230" fill="#8b97a9" font-family="Inter" font-size="11">shaded is the default · the rest are listed below</text>
+
+        <rect x="340" y="142" width="200" height="104" rx="11" fill="rgba(167,139,250,0.04)" stroke="#a78bfa" stroke-dasharray="4 3"/>
+        <text x="354" y="162" fill="#c4b5fd" font-family="Inter" font-size="11.5" font-weight="700">mesh.edges</text>
+        <a href="../plugins/drawables/mesh-polygon-edges.html"><rect x="354" y="172" width="172" height="30" rx="7" fill="#161b23" stroke="#a78bfa"/><text x="440" y="192" fill="#c4b5fd" text-anchor="middle">mesh.polygon_edges</text></a>
+        <text x="354" y="230" fill="#8b97a9" font-family="Inter" font-size="11">empty unless asked for</text>
+
+        <rect x="560" y="142" width="220" height="104" rx="11" fill="rgba(167,139,250,0.04)" stroke="#a78bfa" stroke-dasharray="4 3"/>
+        <text x="574" y="162" fill="#c4b5fd" font-family="Inter" font-size="11.5" font-weight="700">mesh.vertex_marks</text>
+        <a href="../plugins/drawables/mesh-bones-per-vertex.html"><rect x="574" y="172" width="192" height="30" rx="7" fill="#161b23" stroke="#a78bfa"/><text x="670" y="192" fill="#c4b5fd" text-anchor="middle">mesh.bones_per_vertex</text></a>
+        <text x="574" y="230" fill="#8b97a9" font-family="Inter" font-size="11">empty unless asked · needs a skin</text>
+    </g>
+
+    <text x="20" y="290" fill="#5d6879" font-size="11" letter-spacing="1.3">OVERLAYS (slot = None)</text>
+    <g font-size="12" class="mono">
+        <a href="../plugins/drawables/mesh-vertices.html"><rect x="20" y="302" width="220" height="46" rx="9" fill="rgba(167,139,250,0.1)" stroke="#a78bfa" stroke-dasharray="5 3"/><text x="36" y="322" fill="#c4b5fd" font-weight="700">mesh.vertices</text><text x="36" y="338" fill="#8b97a9" font-size="10.5" font-family="Inter">on · pickable points</text></a>
+        <a href="../plugins/drawables/transform-link.html"><rect x="260" y="302" width="220" height="46" rx="9" fill="rgba(167,139,250,0.1)" stroke="#a78bfa" stroke-dasharray="5 3"/><text x="276" y="322" fill="#c4b5fd" font-weight="700">transform_link</text><text x="276" y="338" fill="#8b97a9" font-size="10.5" font-family="Inter">on · parent lines, not bones</text></a>
+        <a href="../plugins/drawables/label.html"><rect x="500" y="302" width="220" height="46" rx="9" fill="rgba(167,139,250,0.1)" stroke="#a78bfa" stroke-dasharray="5 3"/><text x="516" y="322" fill="#c4b5fd" font-weight="700">label_draw</text><text x="516" y="338" fill="#8b97a9" font-size="10.5" font-family="Inter">on · names in 3D</text></a>
+        <a href="../plugins/drawables/mesh-locked-vertices.html"><rect x="740" y="302" width="200" height="46" rx="9" fill="rgba(167,139,250,0.1)" stroke="#a78bfa" stroke-dasharray="5 3"/><text x="756" y="322" fill="#c4b5fd" font-weight="700">mesh.locked_vertices</text><text x="756" y="338" fill="#8b97a9" font-size="10.5" font-family="Inter">on · rings, needs a stack</text></a>
+    </g>
+    <g stroke="#a78bfa" stroke-width="1.4" fill="none" stroke-dasharray="3 3" marker-end="url(#dr1)">
+        <path d="M170 142 C170 110, 440 110, 470 84"/><path d="M440 142 V86"/><path d="M670 142 C670 110, 520 110, 500 86"/>
+        <path d="M130 302 C130 270, 860 270, 860 120 C860 80, 600 60, 572 60"/>
+    </g>
+    <text x="800" y="380" fill="#8b97a9" font-size="11.5" text-anchor="middle">dotted: requires the mesh drawable</text>
+</svg>
+<figcaption>Click any drawable for its reference page. How a slot is decided is on <a href="../concepts/viewport.html#rules">the viewport page</a>.</figcaption>
+</figure>
+<p>The other choices for <code>mesh.surface</code> are:
+<a class="tag drawable" href="../plugins/drawables/mesh-shaded-textured.html">mesh.shaded_textured</a>
+<a class="tag drawable" href="../plugins/drawables/mesh-wireframe.html">mesh.wireframe</a>
+<a class="tag drawable" href="../plugins/drawables/mesh-selected-bone-weights.html">mesh.selected_bone_weights</a>
+<a class="tag drawable" href="../plugins/drawables/mesh-selected-bone-weights-constant.html">mesh.selected_bone_weights_constant</a>
+<a class="tag drawable" href="../plugins/drawables/mesh-weight-contours.html">mesh.weight_contours</a>
+<a class="tag drawable" href="../plugins/drawables/mesh-weight-bands.html">mesh.weight_bands</a>
+<a class="tag drawable" href="../plugins/drawables/mesh-any-bone-weight.html">mesh.any_bone_weight</a>
+<a class="tag drawable" href="../plugins/drawables/mesh-bone-territories.html">mesh.bone_territories</a>
+<a class="tag drawable" href="../plugins/drawables/mesh-bone-share-dots.html">mesh.bone_share_dots</a>
+<a class="tag drawable" href="../plugins/drawables/mesh-bone-patterns.html">mesh.bone_patterns</a>
+<a class="tag drawable" href="../plugins/drawables/mesh-layer-mask.html">mesh.layer_mask</a></p>
+
+<h2 id="contract">The Drawable contract</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Kind</th><th>What it is for</th></tr></thead>
+<tbody>
+<tr><td><code>identifier</code></td><td>class attr</td><td>The name used in display settings and by <code>drawable(identifier)</code>.</td></tr>
+<tr><td><code>label = ""</code>, <code>icon = None</code></td><td>class attr</td><td>What the user sees when choosing between the drawables in a slot.</td></tr>
+<tr><td><code>order = 100</code></td><td>class attr</td><td>Where it comes in the choices and in the viewport bar, lowest first.</td></tr>
+<tr><td><code>slot = "body"</code></td><td>class attr</td><td>The slot it competes for, or <code>None</code> for an overlay.</td></tr>
+<tr><td><code>priority = 0</code></td><td>class attr</td><td>Among defaults in a slot, the highest wins.</td></tr>
+<tr><td><code>default = True</code></td><td>class attr</td><td>Used without being asked for. <code>False</code> means only when the display settings name it.</td></tr>
+<tr><td><code>required_traits = []</code></td><td>class attr</td><td>The default <code>can_bind</code> checks the item has all of them.</td></tr>
+<tr><td><code>required_drawables = []</code></td><td>class attr</td><td>Drawables that must be bound to the same item in the same viewport. They are built, connected and updated first and destroyed last; replacing one replaces its dependants.</td></tr>
+<tr><td><code>preferences = []</code></td><td>class attr</td><td>Preference defaults read in <code>update()</code>.</td></tr>
+<tr><td><code>can_bind(item, viewport)</code></td><td>classmethod</td><td>Override for checks beyond traits, such as "has a skin".</td></tr>
+<tr><td><code>ui(viewport) → QWidget | None</code></td><td>classmethod</td><td>A widget for the viewport bar, to change how this draws. See <a href="#ui">letting the user change it</a>.</td></tr>
+<tr><td><code>build() → list</code></td><td>override</td><td>Create the pygfx world objects; the viewport adds them to its scene.</td></tr>
+<tr><td><code>connect()</code></td><td>override</td><td>Call <code>watch()</code> for everything that should make <code>update()</code> run.</td></tr>
+<tr><td><code>update()</code></td><td>override</td><td>Bring the objects up to date. Runs once after connecting, then only when dirty, before a frame.</td></tr>
+<tr><td><code>destroy()</code></td><td>override</td><td>Undo anything done to other drawables. Watches and world objects are cleaned up for you.</td></tr>
+<tr><td><code>watch(signal, callback=None, rebind=False)</code></td><td>helper</td><td>Connect a signal: marks dirty (and calls <code>callback</code> if given), or with <code>rebind=True</code> asks the viewport to choose drawables again.</td></tr>
+<tr><td><code>drawable(identifier)</code></td><td>helper</td><td>Another drawable on the same item, typically a required one.</td></tr>
+<tr><td><code>display_setting(key, default)</code></td><td>helper</td><td>A display setting of the viewport, preferring one set for this item.</td></tr>
+<tr><td><code>item()</code>, <code>scene()</code>, <code>viewport()</code></td><td>helper</td><td>What it draws and where.</td></tr>
+<tr><td><code>mark_dirty()</code>, <code>request_rebind()</code></td><td>helper</td><td>The same as <code>watch</code> does, by hand.</td></tr>
+</tbody></table></div>
+
+<h2 id="writing">Writing a drawable: a height map surface</h2>
+<p>A new surface for meshes: competes in <code>mesh.surface</code>, only used when asked for, and colours through the shared mesh drawable rather than building its own geometry.</p>
+<pre><code>import pygfx as gfx
+
+import skinned_alive.viewport
+
+
+class HeightSurface(skinned_alive.viewport.Drawable):
+    """Colours a mesh surface by the height of each deformed vertex."""
+
+    identifier = "mesh.height"
+    label = "Height"                 # the tool tip of its button
+    slot = "mesh.surface"            # competes with mesh.shaded and mesh.bone_colours
+    priority = 5
+    default = False                  # only when the display settings ask for it
+    required_drawables = ["mesh"]
+
+    def connect(self):
+        self.watch(self.drawable("mesh").updated)   # deformed positions changed
+
+    def update(self):
+        mesh = self.drawable("mesh")
+        data = mesh.mesh_data()
+        if data is None:
+            return
+        heights = data.positions[:, 1]
+        low, high = float(heights.min()), float(heights.max())
+        mesh.set_vertex_scalars(values=heights, ramp=gfx.cm.viridis,
+                                value_range=(low, max(high, low + 1e-6)))
+
+    def destroy(self):
+        mesh = self.drawable("mesh")
+        if mesh is not None:
+            mesh.clear_surface()     # leave it clean for the next surface</code></pre>
+<pre><code>from skinned_alive.viewport.drawables import resolve_drawables
+
+[d.identifier for d in resolve_drawables(body, viewport)]
+# ['label_draw', 'transform_link', 'mesh', 'mesh.vertices', 'mesh.shaded']
+
+viewport.display_settings.set(key="mesh.surface", value="mesh.height")
+# ['label_draw', 'transform_link', 'mesh', 'mesh.vertices', 'mesh.height']</code></pre>
+<p>Tested in an offscreen viewport against the current source.</p>
+
+<p>It now has a button over the viewport, as <code>MeshDraw.ui()</code> makes one for whatever fills <code>mesh.surface</code>. Give it an <code>icon</code>, or the button shows the first letters of its label. For a <a href="help.html">help page</a>, name the page after the identifier with underscores in place of dots, such as <code>mesh_height</code> for <code>mesh.height</code>. The page of a bone style is <code>bone_style_</code> and its identifier.</p>
+
+<h2 id="ui">Letting the user change it</h2>
+<p>The bar over the viewport shows the widget from <code>ui(viewport)</code> of each drawable which something in the scene could be drawn with. With no bones there is no bone button. One which is switched off keeps its button, as that is what switches it back on. Widgets are put in a border with the others for the same kind of item. For several which belong together, return a <code>BorderedContainer</code> of them, which is shown as a border of its own.</p>
+<p>It is a class method, as there is a drawable for every item. The widget sets <code>viewport.display_settings</code> and the drawables follow that, so two viewports can differ and new items are drawn the same way. This is what the wireframe has:</p>
+<pre><code>@classmethod
+def ui(cls, viewport):
+    settings = viewport.display_settings
+    button = library.OpacityButton(
+        label="Wireframe over the surface",
+        icon_path=resources.icon("wireframe"),
+        colour=theme.VIEWPORT_CONTENT,
+    )
+    button.switched.connect(
+        lambda on: settings.set(key=cls.slot, value=cls.identifier if on else None),
+    )
+    button.value_changed.connect(
+        lambda opacity: settings.set(key=cls.opacity_key, value=opacity),
+    )
+    button.follow(
+        changed=settings.changed,
+        get_state=lambda: (
+            viewport.active_drawable(slot=cls.slot) == cls.identifier,
+            settings.get(key=cls.opacity_key, default=1.0),
+        ),
+    )
+    return button
+
+def connect(self):
+    self.watch(self.viewport().display_settings.changed)
+
+def update(self):
+    self.material.opacity = self.display_setting(key=self.opacity_key, default=1.0)</code></pre>
+<ul>
+    <li><strong><code>OpacityButton</code></strong> is clicked to switch something on or off, and dragged for its opacity.</li>
+    <li><strong><code>ChoiceButton</code></strong> steps through choices, and lists them on a right-click. <code>MeshDraw</code> uses it for the surface.</li>
+    <li>Use <code>theme.VIEWPORT_CONTENT</code> for what is drawn, and <code>theme.VIEWPORT_STYLE</code> for how.</li>
+    <li>Drawables which build on the same one, through the first of their <code>required_drawables</code>, share a container.</li>
+</ul>
+<table><thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>mesh.edges.opacity</code>, <code>mesh.vertices.opacity</code></td><td><code>1.0</code></td><td>How opaque the wireframe and the vertices are.</td></tr>
+<tr><td><code>bone.visible</code>, <code>bone.opacity</code></td><td><code>True</code>, <code>1.0</code></td><td>Whether bones are drawn, and how opaque.</td></tr>
+<tr><td><code>transform.visible</code>, <code>transform.opacity</code></td><td><code>True</code>, <code>1.0</code></td><td>The same for other transforms, and the lines to their parents.</td></tr>
+</tbody></table>
+<p>The bar remembers what is set for the whole viewport, in the <code>ui.viewport_settings</code> preference.</p>
+
+<h2 id="tips">Good habits</h2>
+<div class="grid c2">
+    <div class="card k-drawable"><h3>Watch, don't poll</h3><p>Do the work in <code>update()</code> and let <code>watch()</code> decide when. Ten bones moved in one frame cost one update.</p></div>
+    <div class="card k-drawable"><h3>Pick a render layer</h3><p>Set <code>render_order</code> from <code>skinned_alive.viewport.layers</code> (SURFACE, EDGES, POINTS, XRAY, ANNOTATION) so your objects stack sensibly with everyone else's.</p></div>
+    <div class="card k-drawable"><h3>Rebind on structure changes</h3><p>If something changes whether you <em>can</em> bind (a skin added or removed), <code>watch(signal, rebind=True)</code>.</p></div>
+    <div class="card k-drawable"><h3>Use the queries</h3><p><code>skinned_alive.viewport.queries.deformer_stacks_of(item)</code> and the <code>skinning</code> library's <code>evaluated_skins(mesh)</code> find what deforms a mesh without walking the hierarchy yourself.</p></div>
+</div>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotate · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-transformation">Transformation tool</div>
+    <h1>Rotate</h1>
+    <p class="lead">Turns what is selected, by dragging handles in the viewport.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Transformation domain (<kbd>4</kbd>), under Tools</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span><kbd>E</kbd></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>Bones, transforms or meshes</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>The active <a href="../panels/transform-layers.html">transform layer</a></span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step for each drag</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/rotate/clip.webp" alt="Rotate" loading="lazy"></figure>
+<div class="table-wrap"><table>
+<thead><tr><th>Drag</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>A ring, or its dot</td><td>Turns about one axis</td></tr>
+<tr><td>The outer ring</td><td>Turns about the way you are looking</td></tr>
+<tr><td>Inside the rings</td><td>Turns any way, like a ball</td></tr>
+</tbody>
+</table></div>
+<p>Hold <kbd>Ctrl</kbd> to turn in steps of 15 degrees. The <strong>Rotate Snap Step</strong> <a href="../preferences.html#tools">preference</a> changes that. <kbd>Esc</kbd> gives up a drag, or stops the tool when nothing is being dragged.</p>
+<figure class="shot"><img src="../../assets/images/pose.webp" alt="The rotate handles on a bone in the neck of a giraffe" loading="lazy"><figcaption>The rotate handles on a bone in the neck of a giraffe</figcaption></figure>
+
+<h2 id="options">Options</h2>
+<p>Move, Rotate and Scale share these. They are beside the tools and in the right-click menu of each.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Handles point along</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td>World Space</td><td>The axes of the world</td></tr>
+<tr><td>Local Space</td><td>The axes of what is selected</td></tr>
+<tr><td>Parent Space</td><td>The axes of its parent</td></tr>
+<tr><td>Layer Space</td><td>The axes of the transform layer below the active one. The numbers are those of the active layer. On to begin with</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Several objects turn around</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td>Center of Selection</td><td>The middle of them all</td></tr>
+<tr><td>Individual Objects</td><td>Each one's own transform, so a chain of bones curls. On to begin with</td></tr>
+</tbody>
+</table></div>
+<p><strong>Child Compensation</strong> keeps what is directly below in its place while you change its parent.</p>
+<div class="clips">
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/transform_options/clip.webp" alt="Transform Options" loading="lazy"><figcaption><strong>Transform Options</strong>. Which way the handles point, and what several objects turn around.</figcaption></figure>
+</div>
+
+<h2 id="vertices">Objects or vertices</h2>
+<p>Right-click <strong>Rotate</strong> to choose whether it works on objects or on vertices, and to choose more pivots.</p>
+
+<h2 id="numbers">Typing numbers</h2>
+<p>The Move, Rotate and Scale boxes at the top of the domain show where the selection is. Drag a number, or click it and type. <kbd>Enter</kbd> accepts it, <kbd>Tab</kbd> goes to the next, and <kbd>Esc</kbd> gives up. In Local Space they are how far to go, and start at zero.</p>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/move.html">Move</a> <a class="btn" href="../tools/scale.html">Scale</a> <a class="btn" href="../tools/aim.html">Aim</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

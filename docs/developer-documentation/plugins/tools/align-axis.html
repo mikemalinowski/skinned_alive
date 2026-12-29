@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>align_axis · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>align_axis</code></h1>
+    <p class="lead">Turns bones so that one axis points at the next bone, without moving any of them or the mesh.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>align_axis</code></dd></div><div><dt>Class</dt><dd><code>AlignAxisTool</code></dd></div><div><dt>Label</dt><dd>Align Axis</dd></div><div><dt>Reads</dt><dd>the <code>bones</code> selection</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/align_axis.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/align-axis.html">Align Axis</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>It changes how the bones are at rest, so it always works on the base layer, and binds the skins which use them again. A bone at the end of a chain is turned as its parent is. Poses on the layers above are kept, and turn about the new axes. It is all one undo step.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Align Axis</td><td>Aligns the selected bones</td></tr>
+<tr><td>Bone Forward Axis</td><td>The axis which points at the next bone</td></tr>
+<tr><td>Bone Up Axis</td><td>The axis which leans up</td></tr>
+</table>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has a chain of bones
+app.selection().select("bones", [upper_arm, fore_arm])
+app.tool("align_axis").align()</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>AlignAxisTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/align_axis.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:align_axis -->
+<div class="member" id="AlignAxisTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Registers what the user can choose keys for.</div></div>
+<div class="member" id="AlignAxisTool.align"><span class="flags"></span><div class="sig"><span class="n">align</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Aligns the selected bones.</div></div>
+<div class="member" id="AlignAxisTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/bone.html">bone trait</a> <a class="btn" href="build-chain.html">build_chain</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

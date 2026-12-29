@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copy From Mesh · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-skinning">Skinning tool</div>
+    <h1>Copy From Mesh</h1>
+    <p class="lead">Gives the selected vertices the weights of the closest place on another mesh. Use it to fit clothes to a body.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Skinning domain (<kbd>3</kbd>), under From Mesh</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None</span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The vertices to copy onto</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>The active <a href="../panels/skin-layers.html">skin layer</a> of each mesh</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/copy_weights_to_target_vertices/clip.webp" alt="Copy From Mesh" loading="lazy"></figure>
+<ol class="steps">
+    <li><span>Select the vertices to change, such as those of a sleeve.</span></li>
+    <li><span>Press <strong>Copy From</strong> and choose the mesh to copy from, such as the arm.</span></li>
+</ol>
+<p>The two are compared at rest, so the pose makes no difference. Any bones which the other mesh uses are added.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Copy Method</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Surface</td><td>Blends the corners of the closest triangle. It is smooth, and the best to try first</td></tr>
+<tr><td>Point Cloud</td><td>Blends the closest vertices, so it is smooth across seams and gaps as well</td></tr>
+<tr><td>Closest Vertex</td><td>Takes one vertex, with no blending</td></tr>
+</tbody>
+</table></div>
+<div class="clips">
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/copy_weights_to_target_vertices_method/clip.webp" alt="Copy Method" loading="lazy"><figcaption><strong>Copy Method</strong>. How the closest place is found.</figcaption></figure>
+</div>
+<p>If the mesh has no skin yet, use the <strong>Copy from Mesh</strong> method of <a href="../tools/create-skin.html">Create Skin</a>.</p>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/create-skin.html">Create Skin</a> <a class="btn" href="../tools/seam-copy.html">Copy Seam</a> <a class="btn" href="../tools/copy-paste-weights.html">Copy and Paste Weights</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meshes &amp; deformation · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-trait">Concepts</div>
+    <h1>Meshes &amp; deformation</h1>
+    <p class="lead">A mesh keeps two shapes: the rest shape you model, and the deformed shape its deformers produce. A deformer stack parented under the mesh runs its deformers in order, lazily, only when the deformed shape is read and something has changed.</p>
+</div>
+
+<h2 id="mesh-layout">The mesh layout</h2>
+<p>The <a href="../plugins/traits/mesh.html"><span class="tag trait">mesh</span></a> trait uses the same flat layout as USD, FBX and Blender. Faces wind counter-clockwise seen from the front, so the face normal follows the right-hand rule.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 940 330" width="940">
+    <!-- geometry -->
+    <g transform="translate(30,30)">
+        <polygon points="20,200 140,200 140,80 20,80" fill="rgba(45,212,191,0.10)" stroke="#2dd4bf" stroke-width="1.5"/>
+        <polygon points="140,200 260,200 260,80 140,80" fill="rgba(167,139,250,0.10)" stroke="#a78bfa" stroke-width="1.5"/>
+        <polygon points="140,80 260,80 200,10" fill="rgba(251,191,36,0.12)" stroke="#fbbf24" stroke-width="1.5"/>
+        <g font-size="12" class="mono" fill="#f3f6fa">
+            <circle cx="20" cy="200" r="5" fill="#f3f6fa"/><text x="8" y="222">0</text>
+            <circle cx="140" cy="200" r="5" fill="#f3f6fa"/><text x="136" y="222">1</text>
+            <circle cx="140" cy="80" r="5" fill="#f3f6fa"/><text x="122" y="74">2</text>
+            <circle cx="20" cy="80" r="5" fill="#f3f6fa"/><text x="4" y="74">3</text>
+            <circle cx="260" cy="200" r="5" fill="#f3f6fa"/><text x="258" y="222">4</text>
+            <circle cx="260" cy="80" r="5" fill="#f3f6fa"/><text x="266" y="74">5</text>
+            <circle cx="200" cy="10" r="5" fill="#f3f6fa"/><text x="210" y="14">6</text>
+        </g>
+        <g font-size="12" font-weight="700" text-anchor="middle">
+            <text x="80" y="145" fill="#2dd4bf">face 0</text>
+            <text x="200" y="145" fill="#a78bfa">face 1</text>
+            <text x="200" y="66" fill="#fbbf24">face 2</text>
+        </g>
+        <text x="140" y="260" fill="#8b97a9" font-size="11.5" text-anchor="middle">7 vertices · 3 faces · 11 corners · 9 edges</text>
+    </g>
+    <!-- arrays -->
+    <g transform="translate(360,30)" font-size="12" class="mono">
+        <text x="0" y="14" fill="#8b97a9" font-family="Inter">vertex_positions — one per vertex</text>
+        <text x="0" y="34" fill="#d9dfe8">[[x,y,z], [x,y,z], … ×7]</text>
+
+        <text x="0" y="74" fill="#8b97a9" font-family="Inter">face_vertex_counts — corners per face</text>
+        <rect x="0" y="84" width="40" height="26" rx="4" fill="rgba(45,212,191,0.15)" stroke="#2dd4bf"/><text x="20" y="102" fill="#fff" text-anchor="middle">4</text>
+        <rect x="44" y="84" width="40" height="26" rx="4" fill="rgba(167,139,250,0.15)" stroke="#a78bfa"/><text x="64" y="102" fill="#fff" text-anchor="middle">4</text>
+        <rect x="88" y="84" width="40" height="26" rx="4" fill="rgba(251,191,36,0.15)" stroke="#fbbf24"/><text x="108" y="102" fill="#fff" text-anchor="middle">3</text>
+
+        <text x="0" y="144" fill="#8b97a9" font-family="Inter">face_vertex_indices — the vertex of every corner (corner id = index)</text>
+        <g>
+            <rect x="0" y="154" width="40" height="26" rx="4" fill="rgba(45,212,191,0.15)" stroke="#2dd4bf"/><text x="20" y="172" fill="#fff" text-anchor="middle">0</text>
+            <rect x="44" y="154" width="40" height="26" rx="4" fill="rgba(45,212,191,0.15)" stroke="#2dd4bf"/><text x="64" y="172" fill="#fff" text-anchor="middle">1</text>
+            <rect x="88" y="154" width="40" height="26" rx="4" fill="rgba(45,212,191,0.15)" stroke="#2dd4bf"/><text x="108" y="172" fill="#fff" text-anchor="middle">2</text>
+            <rect x="132" y="154" width="40" height="26" rx="4" fill="rgba(45,212,191,0.15)" stroke="#2dd4bf"/><text x="152" y="172" fill="#fff" text-anchor="middle">3</text>
+            <rect x="180" y="154" width="40" height="26" rx="4" fill="rgba(167,139,250,0.15)" stroke="#a78bfa"/><text x="200" y="172" fill="#fff" text-anchor="middle">1</text>
+            <rect x="224" y="154" width="40" height="26" rx="4" fill="rgba(167,139,250,0.15)" stroke="#a78bfa"/><text x="244" y="172" fill="#fff" text-anchor="middle">4</text>
+            <rect x="268" y="154" width="40" height="26" rx="4" fill="rgba(167,139,250,0.15)" stroke="#a78bfa"/><text x="288" y="172" fill="#fff" text-anchor="middle">5</text>
+            <rect x="312" y="154" width="40" height="26" rx="4" fill="rgba(167,139,250,0.15)" stroke="#a78bfa"/><text x="332" y="172" fill="#fff" text-anchor="middle">2</text>
+            <rect x="360" y="154" width="40" height="26" rx="4" fill="rgba(251,191,36,0.15)" stroke="#fbbf24"/><text x="380" y="172" fill="#fff" text-anchor="middle">2</text>
+            <rect x="404" y="154" width="40" height="26" rx="4" fill="rgba(251,191,36,0.15)" stroke="#fbbf24"/><text x="424" y="172" fill="#fff" text-anchor="middle">5</text>
+            <rect x="448" y="154" width="40" height="26" rx="4" fill="rgba(251,191,36,0.15)" stroke="#fbbf24"/><text x="468" y="172" fill="#fff" text-anchor="middle">6</text>
+        </g>
+        <g fill="#5d6879" font-size="10.5" text-anchor="middle">
+            <text x="20" y="196">c0</text><text x="64" y="196">c1</text><text x="108" y="196">c2</text><text x="152" y="196">c3</text><text x="200" y="196">c4</text><text x="244" y="196">c5</text><text x="288" y="196">c6</text><text x="332" y="196">c7</text><text x="380" y="196">c8</text><text x="424" y="196">c9</text><text x="468" y="196">c10</text>
+        </g>
+        <text x="0" y="234" fill="#8b97a9" font-family="Inter">per corner: normals and uvs (so a vertex can differ per face: hard edges, seams)</text>
+        <text x="0" y="258" fill="#8b97a9" font-family="Inter">edges: derived, never stored · (low, high) vertex pairs · ids stable while topology is</text>
+    </g>
+</svg>
+</figure>
+
+<div class="grid c4">
+    <div class="card k-trait"><h3>Vertex</h3><p>A point. Its id is its index into the positions.</p></div>
+    <div class="card k-trait"><h3>Face</h3><p>A polygon of any size. Its id is its index into the counts.</p></div>
+    <div class="card k-trait"><h3>Corner</h3><p>A face-vertex (Maya) or loop (Blender). Holds normals and uvs.</p></div>
+    <div class="card k-trait"><h3>Edge</h3><p>Worked out from the faces on demand, in the order they are first met.</p></div>
+</div>
+
+<pre><code>mesh = scene.add_item("mesh")
+mesh.set_faces(
+    vertex_positions=[[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [2, 0, 0], [2, 1, 0], [1.5, 1.6, 0]],
+    faces=[[0, 1, 2, 3], [1, 4, 5, 2], [2, 5, 6]],
+)
+mesh.vertex_count(), mesh.face_count(), mesh.corner_count(), mesh.edge_count()   # 7, 3, 11, 9
+mesh.face_vertices(1)      # [1, 4, 5, 2]
+mesh.vertex_faces(2)       # [0, 1, 2]
+mesh.compute_normals(hard_edges=[(1, 2)])</code></pre>
+
+<h2 id="two-shapes">Two shapes</h2>
+<figure class="diagram">
+<svg viewBox="0 0 940 290" width="940">
+    <defs><marker id="d1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <rect x="20" y="30" width="230" height="230" rx="12" fill="rgba(203,213,225,0.05)" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="36" y="56" fill="#f3f6fa" font-weight="700" font-size="14">mesh trait</text>
+    <rect x="36" y="74" width="198" height="70" rx="9" fill="rgba(45,212,191,0.10)" stroke="#2dd4bf"/>
+    <text x="50" y="96" fill="#2dd4bf" font-weight="700" font-size="12.5">rest shape</text>
+    <text x="50" y="114" fill="#8b97a9" font-size="11">modelled · read by deformers</text>
+    <text x="50" y="130" fill="#8b97a9" font-size="11" class="mono">get_mesh_data()</text>
+    <rect x="36" y="170" width="198" height="70" rx="9" fill="rgba(167,139,250,0.10)" stroke="#a78bfa"/>
+    <text x="50" y="192" fill="#a78bfa" font-weight="700" font-size="12.5">deformed shape</text>
+    <text x="50" y="210" fill="#8b97a9" font-size="11">drawn · exported · picked</text>
+    <text x="50" y="226" fill="#8b97a9" font-size="11" class="mono">get_deformed_data()</text>
+
+    <rect x="330" y="30" width="370" height="230" rx="12" fill="rgba(45,212,191,0.05)" stroke="#2dd4bf" stroke-width="1.5"/>
+    <text x="346" y="56" fill="#2dd4bf" font-weight="700" font-size="14" class="mono">deformer_stack</text>
+    <text x="490" y="56" fill="#8b97a9" font-size="11.5">child of the mesh</text>
+    <g font-size="12" class="mono">
+        <rect x="346" y="76" width="338" height="34" rx="7" fill="#161b23" stroke="#3b4757"/><text x="360" y="98" fill="#d9dfe8">copy = mesh.get_mesh_data()</text>
+        <rect x="346" y="118" width="338" height="34" rx="7" fill="rgba(163,230,53,0.08)" stroke="#a3e635"/><text x="360" y="140" fill="#d9f99d">skin.evaluate(copy)</text><text x="670" y="140" fill="#8b97a9" text-anchor="end" font-size="11">deformer 0</text>
+        <rect x="346" y="160" width="338" height="34" rx="7" fill="rgba(45,212,191,0.06)" stroke="#2dd4bf" stroke-dasharray="4 3"/><text x="360" y="182" fill="#5eead4">your_deformer.evaluate(copy)</text><text x="670" y="182" fill="#8b97a9" text-anchor="end" font-size="11">deformer 1</text>
+        <rect x="346" y="202" width="338" height="34" rx="7" fill="#161b23" stroke="#3b4757"/><text x="360" y="224" fill="#d9dfe8">mesh.set_deformed_data(copy)</text>
+    </g>
+
+    <rect x="760" y="90" width="160" height="110" rx="12" fill="rgba(167,139,250,0.07)" stroke="#a78bfa"/>
+    <text x="840" y="118" fill="#a78bfa" font-weight="700" font-size="13" text-anchor="middle">readers</text>
+    <text x="840" y="140" fill="#8b97a9" font-size="11.5" text-anchor="middle">mesh drawable</text>
+    <text x="840" y="158" fill="#8b97a9" font-size="11.5" text-anchor="middle">exporters</text>
+    <text x="840" y="176" fill="#8b97a9" font-size="11.5" text-anchor="middle">brushes, picking</text>
+
+    <g stroke-width="1.6" fill="none" marker-end="url(#d1)">
+        <path d="M234 108 C290 108, 290 92, 344 92" stroke="#2dd4bf"/>
+        <path d="M346 219 C290 219, 290 205, 236 205" stroke="#a78bfa"/>
+        <path d="M234 214 C500 300, 700 280, 790 202" stroke="#a78bfa" stroke-dasharray="5 4"/>
+    </g>
+    <text x="520" y="282" fill="#8b97a9" font-size="11.5" text-anchor="middle">reading the deformed shape first calls ensure_evaluated() on every stack below the mesh</text>
+</svg>
+</figure>
+<p>A deformer may change only the <strong>positions</strong> and <strong>corner normals</strong> of the data it is given, and must leave the same number of each. Everything else in a <code>MeshData</code> from <code>deformable_copy()</code> is shared with the rest shape and read-only, so it cannot be changed by mistake.</p>
+
+<h2 id="lazy">Lazy evaluation</h2>
+<p>The stack listens to the mesh's <code>shape_changed</code> and to the <code>dependent_signals()</code> of every deformer. A skin depends on its own <code>changed</code>, the stack it is in, the mesh's <code>world_changed</code> and every bone's <code>world_changed</code>. When any of them fires, the stack marks itself dirty and emits <code>invalidated</code> once. Nothing runs until somebody reads the deformed shape.</p>
+<div class="callout tip"><strong>Writing a new kind of deformer</strong><p>Bind a trait alongside <span class="tag trait">deformer</span>, implement <code>evaluate(mesh_data)</code>, and list what you read in <code>dependent_signals()</code> (starting from the deformer trait's own list). Nothing else needs to know about it. See <a href="../factories/traits.html#writing-a-deformer">Writing a deformer</a>.</p></div>
+
+<h2 id="blendshapes">Blendshapes</h2>
+<p>The <a href="../plugins/traits/blendshape.html"><span class="tag trait">blendshape</span></a> trait moves vertices towards other shapes, its <em>targets</em>. Each has an amount, where 0 is the rest shape and 1 is all of the target. The targets are relative to the rest shape, so a blendshape has to come <strong>before</strong> the skin in the stack. After it, the offsets do not turn with the bones.</p>
+
+<h2 id="lbs">Linear blend skinning</h2>
+<p>The <a href="../plugins/traits/skin.html"><span class="tag trait">skin</span></a> trait works in <strong>mesh space</strong>: positions go in and come out relative to the mesh.</p>
+<figure class="diagram">
+<svg viewBox="0 0 940 200" width="940">
+    <g font-size="15" class="mono" text-anchor="middle">
+        <text x="470" y="44" fill="#f3f6fa">skin_matrix<tspan fill="#5d6879">ᵢ</tspan> = <tspan fill="#cbd5e1">mesh_world⁻¹</tspan> · <tspan fill="#2dd4bf">bone_worldᵢ</tspan> · <tspan fill="#fbbf24">bind_matrixᵢ</tspan></text>
+        <text x="470" y="86" fill="#f3f6fa"><tspan fill="#fbbf24">bind_matrixᵢ</tspan> = <tspan fill="#2dd4bf">bone_base_worldᵢ⁻¹</tspan> · <tspan fill="#cbd5e1">mesh_base_world</tspan>   <tspan fill="#5d6879" font-size="12">(at bind time)</tspan></text>
+        <text x="470" y="128" fill="#f3f6fa">v′ = ( Σᵢ <tspan fill="#a3e635">wᵢ</tspan> · skin_matrixᵢ ) · v</text>
+    </g>
+    <text x="470" y="170" fill="#8b97a9" font-size="12" text-anchor="middle">The weighted matrices are blended as rows of 16 values in one numpy matmul. Vertices with no weight are left as they are; normals are turned by the same blend.</text>
+</svg>
+</figure>
+<div class="grid c3">
+    <div class="card k-trait"><h3>Binding</h3><p><code>add_bone(bone)</code> binds at the bone's current <em>base</em> pose unless you pass a <code>bind_matrix</code>, as an importer would. A new bone starts with zero weight everywhere.</p></div>
+    <div class="card k-trait"><h3>Rebinding</h3><p><code>rebind()</code> makes the current base pose of mesh and bones the new bind pose, keeping the weights.</p></div>
+    <div class="card k-trait"><h3>Deleting a bone</h3><p>The skin hears the bone's <code>deleted</code> signal, removes its column from every layer and shares its weights among the other bones, inside the same undo step. Deleting the mesh deletes its skins.</p></div>
+</div>
+
+<h2 id="weights">Weights and weight layers</h2>
+<p>Weights are a table: <strong>one row per vertex, one column per bone index</strong>. They live in layers. The first layer is always <code>"base"</code> (an override layer at full alpha); each layer above is combined with the result of the layers below it according to its <a href="../factories/skin-layers.html">layer type</a>. The mesh always uses the <em>resolved</em> weights: every layer combined and normalised.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 940 210" width="940">
+    <defs><marker id="d2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <g font-size="12.5">
+        <rect x="20" y="60" width="160" height="80" rx="10" fill="rgba(163,230,53,0.10)" stroke="#a3e635" stroke-width="1.5"/><text x="100" y="88" fill="#d9f99d" text-anchor="middle" font-weight="700" class="mono">base</text><text x="100" y="108" fill="#8b97a9" text-anchor="middle" font-size="11">override · α 1</text><text x="100" y="124" fill="#8b97a9" text-anchor="middle" font-size="11">normalised</text>
+        <rect x="240" y="60" width="180" height="80" rx="10" fill="rgba(163,230,53,0.07)" stroke="#a3e635"/><text x="330" y="88" fill="#d9f99d" text-anchor="middle" font-weight="700" class="mono">face_fix</text><text x="330" y="108" fill="#8b97a9" text-anchor="middle" font-size="11">override · α 1</text><text x="330" y="124" fill="#8b97a9" text-anchor="middle" font-size="11">replaces where weighted</text>
+        <rect x="480" y="60" width="180" height="80" rx="10" fill="rgba(163,230,53,0.05)" stroke="#a3e635" stroke-dasharray="5 3"/><text x="570" y="88" fill="#d9f99d" text-anchor="middle" font-weight="700" class="mono">soft_blend</text><text x="570" y="108" fill="#8b97a9" text-anchor="middle" font-size="11">transparent · α 0.6</text><text x="570" y="124" fill="#8b97a9" text-anchor="middle" font-size="11">opacity = total weight</text>
+        <rect x="720" y="60" width="200" height="80" rx="10" fill="rgba(45,212,191,0.10)" stroke="#2dd4bf" stroke-width="1.5"/><text x="820" y="88" fill="#5eead4" text-anchor="middle" font-weight="700" class="mono">resolved_weights_array()</text><text x="820" y="108" fill="#8b97a9" text-anchor="middle" font-size="11">normalised again</text><text x="820" y="124" fill="#8b97a9" text-anchor="middle" font-size="11">what moves the mesh</text>
+    </g>
+    <g stroke="#a3e635" stroke-width="1.6" marker-end="url(#d2)"><path d="M180 100 H238"/><path d="M420 100 H478"/><path d="M660 100 H718"/></g>
+    <text x="470" y="182" fill="#8b97a9" font-size="12" text-anchor="middle" class="mono">combined = below · (1 − opacity·α) + normalised(layer) · (opacity·α)</text>
+</svg>
+</figure>
+
+<div class="widget k-layer" id="blend-demo">
+    <h4>Blend one vertex through a layer</h4>
+    <div class="hint">The base layer weights this vertex to bones A and B. Paint the layer above it, choose its type and alpha, and watch the resolved weights.</div>
+    <div class="controls">
+        <label>layer type <select id="bd-type"><option value="override">override</option><option value="transparent">transparent</option></select></label>
+        <label>α <input type="range" id="bd-alpha" min="0" max="100" value="100"></label>
+        <label>layer A <input type="range" id="bd-a" min="0" max="100" value="0"></label>
+        <label>layer B <input type="range" id="bd-b" min="0" max="100" value="0"></label>
+        <label>layer C <input type="range" id="bd-c" min="0" max="100" value="30"></label>
+    </div>
+    <svg id="bd-svg" viewBox="0 0 900 220" width="100%"></svg>
+    <div class="out" id="bd-out"></div>
+</div>
+
+<h2 id="full-rig">A full rig, end to end</h2>
+<pre data-title="rig.py"><code>import skinned_alive
+
+scene = skinned_alive.Scene()
+
+# -- Bones
+root = scene.add_item("bone"); root.set_name("root")
+spine = scene.add_item("bone"); spine.set_name("spine")
+spine.set_position([0, 1, 0])
+root.add_child(spine)
+
+# -- Mesh
+body = scene.add_item("mesh"); body.set_name("body")
+body.set_faces(vertex_positions=positions, faces=faces)
+
+# -- Deformer stack under the mesh, skin in the stack
+stack = scene.add_item("deformer_stack"); stack.set_name("body_deformers")
+body.add_child(stack)
+
+skin = scene.add_item("skin"); skin.set_name("body_skin")
+stack.add_deformer(skin)
+
+for bone in (root, spine):
+    skin.add_bone(bone)              # bound at the current base pose
+
+skin.set_weights(weight_table)       # rows = vertices, columns = bones
+skin.normalise()                     # optional tidy up; the mesh always uses normalised weights
+
+# -- Correctives on a layer
+skin.add_layer("shoulder_fix", "override")
+skin.set_active_layer("shoulder_fix")
+skin.set_vertex_weights(42, [0.2, 0.8])
+
+spine.set_euler_rotation([0, 0, 25])
+body.get_deformed_positions()        # evaluates the stack now</code></pre>
+
+<script>
+window.pageInit = function () {
+    const svg = document.getElementById("bd-svg");
+    const out = document.getElementById("bd-out");
+    const ids = ["bd-type", "bd-alpha", "bd-a", "bd-b", "bd-c"];
+    const els = ids.map(id => document.getElementById(id));
+    const colours = ["#2dd4bf", "#a78bfa", "#f472b6"];
+    const norm = w => { const t = w.reduce((a, b) => a + b, 0); return t === 0 ? w.slice() : w.map(x => x / t); };
+    const bars = (x, title, w, sub) => {
+        let html = `<text x="${x}" y="18" fill="#f3f6fa" font-size="13" font-weight="700">${title}</text><text x="${x}" y="36" fill="#8b97a9" font-size="11.5">${sub}</text>`;
+        w.forEach((v, i) => {
+            const y = 52 + i * 52;
+            html += `<rect x="${x}" y="${y}" width="190" height="34" rx="6" fill="#161b23" stroke="#2a3240"/>`;
+            html += `<rect x="${x}" y="${y}" width="${Math.max(0, Math.min(1, v)) * 190}" height="34" rx="6" fill="${colours[i]}" opacity="0.55"/>`;
+            html += `<text x="${x + 10}" y="${y + 22}" fill="#fff" font-size="12.5" font-family="monospace">${"ABC"[i]}  ${v.toFixed(3)}</text>`;
+        });
+        return html;
+    };
+    const draw = () => {
+        const type = els[0].value, alpha = +els[1].value / 100;
+        const layer = [+els[2].value / 100, +els[3].value / 100, +els[4].value / 100];
+        const base = norm([0.7, 0.3, 0.0]);
+        const total = layer.reduce((a, b) => a + b, 0);
+        const opacity = (type === "override" ? (total > 0 ? 1 : 0) : Math.min(total, 1)) * alpha;
+        const ln = norm(layer);
+        const combined = base.map((b, i) => b * (1 - opacity) + ln[i] * opacity);
+        const resolved = norm(combined);
+        svg.innerHTML = bars(10, "base (normalised)", base, "override · α 1") + bars(240, "layer (raw)", layer, `${type} · total ${total.toFixed(2)}`) +
+            `<text x="455" y="120" fill="#a3e635" font-size="22" text-anchor="middle">→</text>` + bars(480, "combined", combined, `opacity × α = ${opacity.toFixed(2)}`) + bars(700, "resolved", resolved, "normalised again");
+        out.textContent = `opacity = ${type === "override" ? "1 if total > 0 else 0" : "min(total, 1)"} → ${(opacity / (alpha || 1)).toFixed(2)} · × α ${alpha.toFixed(2)} = ${opacity.toFixed(2)}`;
+    };
+    els.forEach(el => el.addEventListener("input", draw));
+    draw();
+};
+</script>
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

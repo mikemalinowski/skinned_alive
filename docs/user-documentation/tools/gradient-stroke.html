@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gradient Stroke · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-skinning">Skinning tool</div>
+    <h1>Gradient Stroke</h1>
+    <p class="lead">Spreads the selected bones across the selected vertices, along a line you draw in the viewport.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Skinning domain (<kbd>3</kbd>), under Gradient</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The vertices, then the bones in order</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>The active <a href="../panels/skin-layers.html">skin layer</a> of each mesh</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step for each stroke</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/gradient_stroke/clip.webp" alt="Gradient Stroke" loading="lazy"></figure>
+<ol class="steps">
+    <li><span>Select the vertices, and two or more bones <strong>in order</strong>.</span></li>
+    <li><span>Press <strong>Gradient Stroke</strong>.</span></li>
+    <li><span>Drag from where the first bone should have all of the weight to where the last one should. The weights change when you let go, and the tool then switches itself off.</span></li>
+</ol>
+<ul>
+    <li>Vertices past either end of the line go to the bone at that end.</li>
+    <li>The middle button still selects bones while it waits for the line.</li>
+    <li>Right-click or <kbd>Esc</kbd> gives up.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Stroke Curve</td><td>How each bone gives way to the next</td></tr>
+<tr><td>Stroke Blend</td><td>What happens to the other bones on the vertices</td></tr>
+</tbody>
+</table></div>
+<p>The curve and the blend are the same choices in Flood Line and Gradient Stroke, though each keeps its own.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Curve</th><th>How one bone gives way to the next</th></tr></thead>
+<tbody>
+<tr><td>Linear</td><td>At the same rate all the way</td></tr>
+<tr><td>Smooth, Smoother</td><td>Eases away from one bone and into the next. Smooth is on to begin with</td></tr>
+<tr><td>Ease In</td><td>Starts slowly</td></tr>
+<tr><td>Ease Out</td><td>Ends slowly</td></tr>
+<tr><td>Step</td><td>Changes all at once, half way</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Blend</th><th>What happens to the other bones</th></tr></thead>
+<tbody>
+<tr><td>Replace</td><td>The chosen bones get all of the weight</td></tr>
+<tr><td>Within Chosen Bones</td><td>Only shares out the weight which the chosen bones already have</td></tr>
+</tbody>
+</table></div>
+<div class="clips">
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/flood_curve/clip.webp" alt="Curve" loading="lazy"><figcaption><strong>Curve</strong>. How each bone gives way to the next.</figcaption></figure>
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/flood_blend/clip.webp" alt="Blend" loading="lazy"><figcaption><strong>Blend</strong>. What happens to the other bones.</figcaption></figure>
+</div>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/flood-line.html">Flood Line</a> <a class="btn" href="../tools/skin-lerp.html">Skin Lerp</a> <a class="btn" href="../tools/forward-flood.html">Forward Flood</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

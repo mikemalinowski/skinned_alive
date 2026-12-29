@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flood Line · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-skinning">Skinning tool</div>
+    <h1>Flood Line</h1>
+    <p class="lead">Spreads the selected bones along a line of vertices, such as down a tentacle or a belt.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Skinning domain (<kbd>3</kbd>), under Line</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None. Add To Line can be <a href="../shortcuts.html#change">given one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>Vertices one at a time, then the bones in order</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>The active <a href="../panels/skin-layers.html">skin layer</a> of each mesh</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step for each flood. Building the line is not a step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/flood_line/clip.webp" alt="Flood Line" loading="lazy"></figure>
+<ol class="steps">
+    <li><span>Select a vertex and press <strong>Add To Line</strong>. Do the same for each corner of the line. It goes the shortest way along the edges between them.</span></li>
+    <li><span>Select two or more bones, <strong>in order</strong> from the start of the line to its end.</span></li>
+    <li><span>Press <strong>Flood Line</strong>.</span></li>
+</ol>
+<p>The line is kept, so you can undo and try again with other bones or another curve.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Add To Line</td><td>Adds the vertex you just picked</td></tr>
+<tr><td>Back</td><td>Takes the last one off</td></tr>
+<tr><td>Clear Line</td><td>Forgets the whole line</td></tr>
+<tr><td>Flood Line</td><td>Spreads the bones along it</td></tr>
+<tr><td>Line Curve</td><td>How each bone gives way to the next</td></tr>
+<tr><td>Line Blend</td><td>What happens to the other bones on the vertices</td></tr>
+</tbody>
+</table></div>
+<p>The curve and the blend are the same choices in Flood Line and Gradient Stroke, though each keeps its own.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Curve</th><th>How one bone gives way to the next</th></tr></thead>
+<tbody>
+<tr><td>Linear</td><td>At the same rate all the way</td></tr>
+<tr><td>Smooth, Smoother</td><td>Eases away from one bone and into the next. Smooth is on to begin with</td></tr>
+<tr><td>Ease In</td><td>Starts slowly</td></tr>
+<tr><td>Ease Out</td><td>Ends slowly</td></tr>
+<tr><td>Step</td><td>Changes all at once, half way</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Blend</th><th>What happens to the other bones</th></tr></thead>
+<tbody>
+<tr><td>Replace</td><td>The chosen bones get all of the weight</td></tr>
+<tr><td>Within Chosen Bones</td><td>Only shares out the weight which the chosen bones already have</td></tr>
+</tbody>
+</table></div>
+<div class="clips">
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/flood_curve/clip.webp" alt="Curve" loading="lazy"><figcaption><strong>Curve</strong>. How each bone gives way to the next.</figcaption></figure>
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/flood_blend/clip.webp" alt="Blend" loading="lazy"><figcaption><strong>Blend</strong>. What happens to the other bones.</figcaption></figure>
+</div>
+<p>To take the result round a limb as well, follow it with <a href="../tools/tube-skin.html">Tube Skin</a>.</p>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/tube-skin.html">Tube Skin</a> <a class="btn" href="../tools/gradient-stroke.html">Gradient Stroke</a> <a class="btn" href="../tools/forward-flood.html">Forward Flood</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

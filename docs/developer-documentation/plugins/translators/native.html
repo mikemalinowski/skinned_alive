@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>native · Translator plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-translator">Translator plugin</div>
+    <h1><code>native</code></h1>
+    <p class="lead">Reads and writes Skinned Alive's own <code>.sa</code> format: every trait of every item, serialised as JSON. It needs no knowledge of particular traits, so studio traits save and load with no extra work.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>native</code></dd></div><div><dt>Class</dt><dd><code>NativeFormatTranslator</code></dd></div><div><dt>Reads</dt><dd><code>.sa</code></dd></div><div><dt>Writes</dt><dd><code>.sa</code></dd></div><div><dt>Options</dt><dd><code>remap_guids=False</code></dd></div></div>
+
+
+
+
+<h2 id="overview">Overview</h2>
+<figure class="diagram">
+<svg viewBox="0 0 960 200" width="960">
+    <defs><marker id="nt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <g font-size="12.5" text-anchor="middle">
+        <rect x="20" y="70" width="150" height="60" rx="10" fill="#161b23" stroke="#60a5fa"/><text x="95" y="96" fill="#93c5fd" font-weight="700">read JSON</text><text x="95" y="116" fill="#8b97a9" font-size="11">items[]</text>
+        <rect x="200" y="70" width="170" height="60" rx="10" fill="#161b23" stroke="#60a5fa"/><text x="285" y="96" fill="#93c5fd" font-weight="700">all traits exist?</text><text x="285" y="116" fill="#8b97a9" font-size="11">else stop, nothing added</text>
+        <rect x="400" y="70" width="170" height="60" rx="10" fill="#161b23" stroke="#60a5fa"/><text x="485" y="96" fill="#93c5fd" font-weight="700">guids free?</text><text x="485" y="116" fill="#8b97a9" font-size="11">or remap_guids=True</text>
+        <rect x="600" y="70" width="160" height="60" rx="10" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf"/><text x="680" y="96" fill="#5eead4" font-weight="700">add every item</text><text x="680" y="116" fill="#8b97a9" font-size="11">with its guid</text>
+        <rect x="790" y="70" width="150" height="60" rx="10" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf"/><text x="865" y="96" fill="#5eead4" font-weight="700">deserialise</text><text x="865" y="116" fill="#8b97a9" font-size="11">every trait</text>
+    </g>
+    <g stroke="#5d6879" stroke-width="1.5" fill="none" marker-end="url(#nt)"><path d="M170 100 H198"/><path d="M370 100 H398"/><path d="M570 100 H598"/><path d="M760 100 H788"/></g>
+    <text x="480" y="170" fill="#8b97a9" font-size="12" text-anchor="middle">Items are all made before any trait is deserialised, so references between items in the file always resolve.</text>
+</svg>
+</figure>
+<p>Saving writes <code>{"items": [{"guid", "traits": {identifier: serialise()}}], "camera": {…}}</code> with sorted keys and an indent of 4, so files diff well in version control. <code>save_only</code> limits the items written, and an empty list writes none. As the file holds the whole scene, <code>remove_scene_dirty_flag</code> is <code>True</code>. The format is described in full on <a href="../../concepts/file-io.html#format">saving &amp; loading</a>.</p>
+
+
+<h2 id="example">Example</h2>
+<pre><code>import os, tempfile
+import skinned_alive
+
+app = skinned_alive.App()
+scene = app.scene()
+root = scene.add_item(&quot;bone&quot;); root.set_name(&quot;root&quot;)
+path = os.path.join(tempfile.mkdtemp(), &quot;rig.sa&quot;)
+
+app.save(path)                                  # True
+app.open(path, merge=True)                      # False: guids already in the scene
+app.open(path, merge=True, remap_guids=True)    # True: loaded as copies
+len(scene.all_items())                          # 2</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-translator">
+    <header>
+        <h3>NativeFormatTranslator <span class="badge translator">Translator</span></h3>
+        <div class="path">skinned_alive/extensions/translators/plugins/native.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/translators.html#contract">Translator</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:translators:native -->
+<div class="member" id="NativeFormatTranslator.load"><span class="flags"></span><div class="sig"><span class="n">load</span>(<span class="p">filepath</span>: <span class="t">str</span>, <span class="p">scene</span>: <span class="t">Scene</span>, <span class="p">remap_guids</span>: <span class="t">bool</span> = <span class="d">False</span>, <span class="p">**kwargs</span>) → <span class="r">bool</span></div><div class="desc">Reads the given file and adds its items to the scene. Nothing is added if the file uses a trait which is not available, or (unless <code>remap_guids</code> is given) has an item whose guid is already in the scene. <span class="returns">Returns: <code>True</code> if the items were loaded, <code>False</code> if nothing was added.</span></div></div>
+<div class="member" id="NativeFormatTranslator.save"><span class="flags"></span><div class="sig"><span class="n">save</span>(<span class="p">filepath</span>: <span class="t">str</span>, <span class="p">scene</span>: <span class="t">Scene</span>, <span class="p">save_only</span>: <span class="t">list[Item] | None</span> = <span class="d">None</span>, <span class="p">**kwargs</span>) → <span class="r">bool</span></div><div class="desc">Writes the items of the scene to the given file, and where it is looked at from unless only some of the items are saved. <span class="returns">Returns: <code>True</code> once the file is written.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../concepts/file-io.html">Saving &amp; loading</a> <a class="btn" href="../../factories/translators.html">Translators factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

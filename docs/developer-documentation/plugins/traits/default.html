@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>default · Trait plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-trait">Trait plugin</div>
+    <h1><code>default</code></h1>
+    <p class="lead">What every item has: a name, whether it is shown, and a way to delete it. The scene binds it to each item before any other trait, so there is no need to ask for it.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>default</code></dd></div><div><dt>Class</dt><dd><code>DefaultTrait</code></dd></div><div><dt>Requires</dt><dd>nothing</dd></div><div><dt>Priority</dt><dd><code>-1000</code></dd></div><div><dt>Data version</dt><dd><code>1</code></dd></div></div>
+
+<h2 id="overview">Overview</h2>
+<div class="grid c3">
+    <div class="card k-trait accent-top"><h3>Name</h3><p><code>set_name</code> returns <code>False</code> and changes nothing when another item in the scene has the name. An item starts with no name, and any number of items can have none.</p></div>
+    <div class="card k-trait accent-top"><h3>Visibility</h3><p><code>set_visibility</code> hides or shows this item and never its children. To set everything below an item use <code>set_visibility_below</code> of <a href="hierarchical.html">hierarchical</a>. A hidden item has nothing in any viewport and cannot be picked there. A hidden bone still deforms its skin.</p></div>
+    <div class="card k-trait accent-top"><h3>Delete</h3><p>Offers <code>item.delete()</code> in the right-click menu, along with Rename and Hide. Deleting an item deletes everything below it, in one undo step. A trait can stop the user from deleting its item with <code>set_deletion_lock(reason)</code>, as a <a href="deformer.html">deformer</a> does. <code>item.delete()</code> itself always works.</p></div>
+</div>
+<p><code>ui()</code> gives a field for the name and a box for the visibility, which the <a href="../panels/traits.html">Traits panel</a> shows for every item. A name which is taken is refused. The box can not be used for an item which is never drawn.</p>
+<p>A name only has to be unique in its scene. The name of a deleted item can be used again. Tools such as <a href="transform_stack.html"><code>transform_stack.set_transforms_on_layer</code></a> address items by name, which is why names must not collide.</p>
+<p>A trait which is not something to look at, such as <a href="texture.html">texture</a> or <a href="deformer.html">deformer</a>, calls <code>set_never_draw()</code> when it is made. There is no way to turn that off again, so the order of the traits does not matter. <code>is_drawable()</code> gives the answer from everything here which can hide an item.</p>
+<p>A tool can hide an item for now with <code>set_temporarily_hidden(True)</code>, as <a href="../tools/isolate.html">isolate</a> does with bones. It is kept apart from the visibility the user chose, is not saved, and is not an undo step.</p>
+<p><code>name_changed</code> and <code>visibility_changed</code> are emitted along with <code>changed</code>, for whatever only follows one of them. Hiding an item for now emits only <code>visibility_changed</code>.</p>
+<div class="callout rule"><strong>Keep it small</strong><p>Only what makes sense for every item there could be goes on this trait. Its low priority means it never hides a method of another trait.</p></div>
+<div class="callout warn"><strong>Names in loaded files</strong><p>Loading a file restores names as they are written, without the uniqueness check. Loading the same file twice with <code>remap_guids=True</code> gives two items called <code>root</code>; rename copies if your pipeline looks items up by name.</p></div>
+
+
+<h2 id="example">Example</h2>
+<pre><code>import skinned_alive
+
+scene = skinned_alive.Scene()
+hip = scene.add_item(&quot;bone&quot;)
+knee = scene.add_item(&quot;bone&quot;)
+
+hip.set_name(&quot;hip_l&quot;)         # True
+knee.set_name(&quot;hip_l&quot;)        # False: taken, nothing recorded
+knee.set_name(&quot;knee_l&quot;)       # True
+knee.name()                   # &#x27;knee_l&#x27;
+
+skinned_alive.undo()          # knee&#x27;s name is &#x27;&#x27; again</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-trait">
+    <header>
+        <h3>DefaultTrait <span class="badge trait">ItemTrait</span></h3>
+        <div class="path">skinned_alive/extensions/traits/plugins/default/default.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/traits.html#contract">ItemTrait</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:traits:default -->
+<div class="member" id="DefaultTrait.name"><span class="flags"></span><div class="sig"><span class="n">name</span>()</div><div class="desc">Returns the name of the item. <span class="returns">Returns: The name, which is an empty string until the item is given one.</span></div></div>
+<div class="member" id="DefaultTrait.set_name"><span class="flags"><span class="badge undo" title="One undo step">undo · Rename</span></span><div class="sig"><span class="n">set_name</span>(<span class="p">name</span>)</div><div class="desc">Renames the item, unless another item in the scene already has the name. Any number of items can have no name. <span class="returns">Returns: <code>True</code> if the item now has the name (including when it already did) or <code>False</code> if the name is taken, and the previous name as the undo data.</span></div></div>
+<div class="member" id="DefaultTrait.rename_with_prompt"><span class="flags"></span><div class="sig"><span class="n">rename_with_prompt</span>()</div><div class="desc">Asks the user for a name and gives it to the item. They are told if another item already has it.</div></div>
+<div class="member" id="DefaultTrait.visibility"><span class="flags"></span><div class="sig"><span class="n">visibility</span>() → <span class="r">bool</span></div><div class="desc">Returns whether this item is set to be shown. This is only about the item itself, a hidden parent makes no difference. <span class="returns">Returns: <code>True</code> if it is shown, <code>False</code> if it is hidden.</span></div></div>
+<div class="member" id="DefaultTrait.set_visibility"><span class="flags"><span class="badge undo" title="One undo step">undo · Set visibility</span></span><div class="sig"><span class="n">set_visibility</span>(<span class="p">visible</span>: <span class="t">bool</span>)</div><div class="desc">Shows or hides the item. Its children are left as they are. <span class="returns">Returns: <code>None</code> for the caller, and the previous value as the undo data.</span></div></div>
+<div class="member" id="DefaultTrait.set_temporarily_hidden"><span class="flags"></span><div class="sig"><span class="n">set_temporarily_hidden</span>(<span class="p">hidden</span>: <span class="t">bool</span>) → <span class="r">None</span></div><div class="desc">Hides the item for now, or stops doing so, whatever its visibility is. This is for a tool which hides what is in the way of the user. Unlike <code>set_visibility</code> it is not saved, and is not an undo step.</div></div>
+<div class="member" id="DefaultTrait.is_temporarily_hidden"><span class="flags"></span><div class="sig"><span class="n">is_temporarily_hidden</span>() → <span class="r">bool</span></div><div class="desc">Returns whether a tool has hidden this item for now. <span class="returns">Returns: <code>True</code> if <code>set_temporarily_hidden</code> hid it.</span></div></div>
+<div class="member" id="DefaultTrait.set_never_draw"><span class="flags"></span><div class="sig"><span class="n">set_never_draw</span>() → <span class="r">None</span></div><div class="desc">Says that this item is never drawn, whatever its visibility. A trait which is not something to look at calls this when it is made.</div></div>
+<div class="member" id="DefaultTrait.is_never_drawn"><span class="flags"></span><div class="sig"><span class="n">is_never_drawn</span>() → <span class="r">bool</span></div><div class="desc">Returns whether this item is never drawn, even if it is shown. <span class="returns">Returns: <code>True</code> if <code>set_never_draw</code> has been called.</span></div></div>
+<div class="member" id="DefaultTrait.is_drawable"><span class="flags"></span><div class="sig"><span class="n">is_drawable</span>() → <span class="r">bool</span></div><div class="desc">Returns whether this item may be drawn. <span class="returns">Returns: <code>False</code> if it is hidden, for now or by the user, or is never drawn. <code>True</code> otherwise.</span></div></div>
+<div class="member" id="DefaultTrait.set_deletion_lock"><span class="flags"></span><div class="sig"><span class="n">set_deletion_lock</span>(<span class="p">reason</span>: <span class="t">str | None</span>) → <span class="r">None</span></div><div class="desc">Stops the user from deleting the item from any panel or menu, for an item which is looked after by another. This is only for what the user does: delete always works, and so does deleting something above the item. It is not saved, so the trait which wants it has to ask again.</div></div>
+<div class="member" id="DefaultTrait.deletion_lock_reason"><span class="flags"></span><div class="sig"><span class="n">deletion_lock_reason</span>() → <span class="r">str | None</span></div><div class="desc">Says why the user can not delete the item. <span class="returns">Returns: What to tell them, or <code>None</code> if they can.</span></div></div>
+<div class="member" id="DefaultTrait.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>() → <span class="r">ui.DefaultWidget</span></div><div class="desc">Gives the name and visibility of the item as a widget. <span class="returns">Returns: A new DefaultWidget for this trait.</span></div></div>
+<div class="member" id="DefaultTrait.contextual_functions"><span class="flags"></span><div class="sig"><span class="n">contextual_functions</span>() → <span class="r">list[dict]</span></div><div class="desc">Offers what can be done to any item in its right-click menu. <span class="returns">Returns: A list of dictionaries, see ItemTrait.<code>contextual_functions</code>.</span></div></div>
+<div class="member" id="DefaultTrait.serialise"><span class="flags"></span><div class="sig"><span class="n">serialise</span>() → <span class="r">dict</span></div><div class="desc">Returns the name and visibility of the item. <span class="returns">Returns: A dictionary which can be saved as JSON.</span></div></div>
+<div class="member" id="DefaultTrait.deserialise"><span class="flags"></span><div class="sig"><span class="n">deserialise</span>(<span class="p">data</span>: <span class="t">dict</span>) → <span class="r">list[str]</span></div><div class="desc">Sets the name and visibility. The name is set as it is, even if another item in the scene has the same one. <span class="returns">Returns: An empty list, as nothing here can be left out.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="DefaultTrait.changed"><span class="flags"><span class="badge runtime">WeakSignal</span></span><div class="sig"><span class="n">changed</span></div></div>
+<div class="member" id="DefaultTrait.name_changed"><span class="flags"><span class="badge runtime">WeakSignal</span></span><div class="sig"><span class="n">name_changed</span></div></div>
+<div class="member" id="DefaultTrait.visibility_changed"><span class="flags"><span class="badge runtime">WeakSignal</span></span><div class="sig"><span class="n">visibility_changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../concepts/scene-model.html">Scenes, items &amp; traits</a> <a class="btn" href="../../factories/traits.html">Traits factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

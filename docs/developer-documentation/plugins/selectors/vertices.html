@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vertices · Selection type plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-selector">Selection type plugin</div>
+    <h1><code>vertices</code></h1>
+    <p class="lead">Selects vertex ids on meshes. Weight tools read it. It turns picks on vertex points or on the mesh surface into vertex ids, and drops ids a topology change made invalid.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>vertices</code></dd></div><div><dt>Class</dt><dd><code>VertexSelection</code></dd></div><div><dt>Requires</dt><dd><a class="tag trait" href="../../plugins/traits/mesh.html">mesh</a></dd></div><div><dt>Holds components</dt><dd><code>True</code></dd></div><div><dt>Priority</dt><dd><code>0</code></dd></div></div>
+
+
+
+
+<h2 id="overview">Overview</h2>
+<figure class="diagram">
+<svg viewBox="0 0 960 170" width="960">
+    <defs><marker id="vs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <g font-size="12.5">
+        <rect x="20" y="20" width="230" height="50" rx="10" fill="#161b23" stroke="#a78bfa"/><text x="135" y="50" fill="#c4b5fd" text-anchor="middle">pick on mesh.vertices</text>
+        <rect x="20" y="100" width="230" height="50" rx="10" fill="#161b23" stroke="#a78bfa"/><text x="135" y="130" fill="#c4b5fd" text-anchor="middle">pick on the mesh surface</text>
+        <rect x="340" y="20" width="300" height="50" rx="10" fill="#161b23" stroke="#3b4757"/><text x="490" y="50" fill="#d9dfe8" text-anchor="middle" class="mono">mesh.vertices drawable.vertex_from_pick()</text>
+        <rect x="340" y="100" width="300" height="50" rx="10" fill="#161b23" stroke="#3b4757"/><text x="490" y="130" fill="#d9dfe8" text-anchor="middle" class="mono">mesh drawable.vertex_from_pick()</text>
+        <rect x="730" y="58" width="210" height="54" rx="10" fill="rgba(251,191,36,0.12)" stroke="#fbbf24"/><text x="835" y="90" fill="#fcd34d" text-anchor="middle" class="mono">[vertex_id]</text>
+    </g>
+    <g stroke="#5d6879" stroke-width="1.5" fill="none" marker-end="url(#vs)"><path d="M250 45 H338"/><path d="M250 125 H338"/><path d="M640 45 C690 45, 690 80, 728 80"/><path d="M640 125 C690 125, 690 92, 728 92"/></g>
+</svg>
+</figure>
+<p>The left mouse button in the <a href="../tools/select.html">select tool</a>. Entries are sorted, unique int64 arrays. <code>valid_components</code> keeps only ids within <code>vertex_count()</code>, and runs whenever the selection is read, so a tool never sees a vertex that no longer exists.</p>
+
+
+<h2 id="example">Example</h2>
+<pre><code>import skinned_alive
+
+scene = skinned_alive.Scene()
+body = scene.add_item(&quot;mesh&quot;)
+body.set_faces(vertex_positions=[[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], faces=[[0, 1, 2, 3]])
+sel = scene.selection()
+sel.select(&quot;vertices&quot;, {body: [3, 1, 1, 9]})
+sel.get(&quot;vertices&quot;)[body]                   # array([1, 3]): sorted, unique, 9 dropped
+
+body.set_faces(vertex_positions=[[0, 0, 0], [1, 0, 0], [1, 1, 0]], faces=[[0, 1, 2]])
+sel.get(&quot;vertices&quot;)[body]                   # array([1]): 3 no longer exists</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-selector">
+    <header>
+        <h3>VertexSelection <span class="badge selector">SelectionType</span></h3>
+        <div class="path">skinned_alive/extensions/selectors/plugins/vertices.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/selectors.html#contract">SelectionType</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:selectors:vertices -->
+<div class="member" id="VertexSelection.valid_components"><span class="flags"></span><div class="sig"><span class="n">valid_components</span>(<span class="p">item</span>: <span class="t">Item</span>, <span class="p">components</span>: <span class="t">NDArray[int64]</span>) → <span class="r">NDArray[int64]</span></div><div class="desc">Keeps only the vertex ids which the mesh still has, as its topology may have changed since they were selected. <span class="returns">Returns: The ids which are still vertices of the mesh.</span></div></div>
+<div class="member" id="VertexSelection.components_from_pick"><span class="flags"></span><div class="sig"><span class="n">components_from_pick</span>(<span class="p">item</span>: <span class="t">Item</span>, <span class="p">pick_info</span>: <span class="t">dict</span>, <span class="p">drawable</span>: <span class="t">Drawable | None</span>) → <span class="r">list[int] | None</span></div><div class="desc">Gives the vertex which was picked. A pick on a vertex point gives that vertex exactly. A pick on the mesh surface gives the nearest vertex. The drawable is asked for it, as it knows how its triangles or points map back to vertices. <span class="returns">Returns: The id of the picked vertex, or <code>None</code> if the pick was not on a vertex point or a mesh surface.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../concepts/selection.html">Selection</a> <a class="btn" href="../../factories/selectors.html">Selection types factory</a> <a class="btn" href="../tools/select.html">select tool</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skin Layers · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">Panel</div>
+    <h1>Skin Layers</h1>
+    <p class="lead">Weights go on layers too, so a change can be kept apart from the weights below it, faded, masked or removed.</p>
+</div>
+
+<p>Open it from <strong>Window &gt; Panels</strong>.</p>
+<p>Each skin has its own layers, with the base layer at the bottom. There is a group for each mesh with selected vertices, or for every mesh when none are selected. Weight tools change the <strong>active</strong> layer of each.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Do this</th><th>To</th></tr></thead>
+<tbody>
+<tr><td>Click a layer</td><td>Make it active on that mesh</td></tr>
+<tr><td><kbd>Ctrl</kbd> + click it</td><td>Make the layer of that name active on every mesh shown</td></tr>
+<tr><td>Double-click it</td><td>Rename it</td></tr>
+<tr><td>Drag it</td><td>Change the order</td></tr>
+<tr><td>Drag its number</td><td>Change how strongly it applies</td></tr>
+<tr><td>Click its number</td><td>Mute it, or bring it back</td></tr>
+<tr><td>Right-click it</td><td><strong>Reset Mask</strong> or <strong>Invert Mask</strong></td></tr>
+<tr><td>Click the heading of a mesh</td><td>Collapse it</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>+ and − beside a mesh</td><td>Add a layer to it, or remove its active one</td></tr>
+<tr><td>+ and − beside <strong>All meshes</strong></td><td>Add a layer to every mesh shown, or remove one by name from all of them</td></tr>
+</tbody>
+</table></div>
+<p><strong>Mixed</strong> in the title means that the active layers have different names, so a stroke across several meshes would go to different layers.</p>
+
+<h2 id="types-of-layer">Types of layer</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Override</td><td>Takes the place of the weights below wherever a vertex has any weight on it, as far as its number and its mask let it</td></tr>
+<tr><td>Transparent</td><td>Shows as strongly as its weights add up. A vertex whose weights add up to 0.3 is 30% this layer, and 70% what is below</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="trying-something-safely">Trying something safely</h2>
+<ol class="steps">
+    <li><span>Add a layer.</span></li>
+    <li><span>Change the weights on it with any tool.</span></li>
+    <li><span>Drag its number to compare with how it was.</span></li>
+    <li><span>Keep it, paint its <a href="../tools/weight-brush.html#painting-a-mask">mask</a> so it shows only in places, or remove it.</span></li>
+</ol>
+<p>When you export, the layers are combined into one skin. A <code>.sa</code> file keeps them apart.</p>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/weight-brush.html">Brush</a> <a class="btn" href="../tools/weight-files.html">Weight Files</a> <a class="btn" href="../seeing-the-weights.html">Seeing the weights</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

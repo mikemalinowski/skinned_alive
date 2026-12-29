@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The viewport · Skinned Alive</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">The interface</div>
+    <h1>The viewport</h1>
+    <p class="lead">Where you see the character, and where you select, paint and pose it.</p>
+</div>
+
+
+<h2 id="camera">The camera</h2>
+<div class="table-wrap keys"><table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><kbd>Alt</kbd> + left drag</td><td>Orbit</td></tr>
+<tr><td><kbd>Alt</kbd> + middle drag</td><td>Pan</td></tr>
+<tr><td><kbd>Alt</kbd> + right drag, or the wheel</td><td>Zoom</td></tr>
+<tr><td><kbd>F</kbd></td><td>See what is selected, which is then what you orbit</td></tr>
+<tr><td><kbd>A</kbd></td><td>See everything</td></tr>
+</tbody>
+</table></div>
+<p>The camera follows your hand with a little lag. The <strong>Camera Lag</strong> <a href="preferences.html#viewport">preference</a> changes how much, and 0 is none.</p>
+<p>At the bottom left of the viewport:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Control</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>+X, -X and the rest</td><td>Looks along that axis, with no perspective</td></tr>
+<tr><td>Persp or Ortho</td><td>Switches between perspective and orthographic</td></tr>
+<tr><td>The globe</td><td>Drag it to orbit, or click a dot to look along that axis</td></tr>
+</tbody>
+</table></div>
+<p>Orbiting away from an axis brings the perspective back.</p>
+
+<h2 id="selecting">Selecting</h2>
+<div class="table-wrap keys"><table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Left click or drag</td><td>Select vertices</td></tr>
+<tr><td>Middle click or drag</td><td>Select bones, transforms, and meshes with no skin</td></tr>
+<tr><td><kbd>Shift</kbd></td><td>Add to the selection</td></tr>
+<tr><td><kbd>Ctrl</kbd></td><td>Deselect</td></tr>
+<tr><td>Double click a vertex</td><td>Select its whole surface, or the edge loop when the vertex beside it is selected</td></tr>
+<tr><td><kbd>+</kbd> / <kbd>-</kbd></td><td>Expand or contract the selected vertices</td></tr>
+</tbody>
+</table></div>
+<p>The middle button works while other tools run, so you can change bone without leaving the brush. The <a href="tools/select.html">Select</a> page has the rest.</p>
+
+<h2 id="drawn">What is drawn</h2>
+<p>The buttons above the viewport choose what is drawn. The first group is how the surface looks, and has <a href="seeing-the-weights.html">a page of its own</a>. The others are:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it draws</th></tr></thead>
+<tbody>
+<tr><td>Wireframe over the surface</td><td>The edges of the polygons. Click to switch it, or drag for how strong it is</td></tr>
+<tr><td>Vertices</td><td>A square at every vertex. Click to switch it, or drag for how strong it is</td></tr>
+<tr><td>Vertices over the bone limit</td><td>A red square on each vertex which more bones move than the <a href="tools/bone-limit.html">limit</a> allows</td></tr>
+<tr><td>Bones</td><td>The skeleton, over the mesh, so that it can be seen and clicked inside it</td></tr>
+<tr><td>Bone style</td><td>How the bones look, as below</td></tr>
+<tr><td>Transforms</td><td>The transforms which are not bones, as small axes. Off to begin with</td></tr>
+<tr><td>Grid</td><td>The grid on the ground</td></tr>
+</tbody>
+</table></div>
+<div class="clips">
+<figure class="clip"><img src="../../skinned_alive/extensions/help/plugins/bone_style_octahedron/clip.webp" alt="Octahedron" loading="lazy"><figcaption><strong>Octahedron</strong>. Shows which way a chain goes.</figcaption></figure>
+<figure class="clip"><img src="../../skinned_alive/extensions/help/plugins/bone_style_ball_and_line/clip.webp" alt="Ball and Line" loading="lazy"><figcaption><strong>Ball and Line</strong>. A ball at each joint, with lines between.</figcaption></figure>
+<figure class="clip"><img src="../../skinned_alive/extensions/help/plugins/bone_style_dotted/clip.webp" alt="Dotted" loading="lazy"><figcaption><strong>Dotted</strong>. Covers the least of the mesh.</figcaption></figure>
+</div>
+<p>What you choose is remembered. The colours and sizes are in the <a href="preferences.html#viewport">preferences</a>.</p>
+
+<h2 id="hiding">Hiding things</h2>
+<ul>
+    <li><a href="tools/isolate.html">Isolate</a> hides what is not selected until you press it again.</li>
+    <li>The eye in the <a href="panels/explorer.html">Explorer</a> hides one item.</li>
+</ul>
+
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>

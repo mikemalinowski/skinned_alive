@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isolate · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-selection">Selection tool</div>
+    <h1>Isolate</h1>
+    <p class="lead">Hides what is not selected, so you can work on part of a character with nothing in the way.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Selection domain (<kbd>1</kbd>), under Isolate</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>What you want to keep in view</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>Not a step, as it only changes the view</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/isolate/clip.webp" alt="Isolate" loading="lazy"></figure>
+
+<h2 id="how-to-use-it">How to use it</h2>
+<ol class="steps">
+    <li><span>Select what you want to keep.</span></li>
+    <li><span>Press <strong>Isolate Selection</strong>. You can now select anything else without the view changing.</span></li>
+    <li><span>Press it again to show everything.</span></li>
+</ol>
+
+<h2 id="what-is-hidden">What is hidden</h2>
+<p><strong>Isolate Types</strong> opens a list to tick. A tick counts from the next time you isolate.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>What is hidden</th><th>To begin with</th></tr></thead>
+<tbody>
+<tr><td>Vertices</td><td>Each polygon which does not have all of its vertices selected. A mesh with none selected is hidden whole</td><td>Ticked</td></tr>
+<tr><td>Bones</td><td>Each bone which is not selected</td><td>Not ticked</td></tr>
+</tbody>
+</table></div>
+<div class="callout tip"><strong>Good to know</strong><p>Hidden vertices can not be painted or picked, so this also protects them from the <a href="../tools/weight-brush.html">brush</a>. It is not saved with the scene.</p></div>
+<p>If nothing of a ticked type is selected, nothing is hidden and a message says so.</p>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/select.html">Select</a> <a class="btn" href="../tools/focus.html">Focus</a> <a class="btn" href="../tools/vertex-locks.html">Vertex Locks</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

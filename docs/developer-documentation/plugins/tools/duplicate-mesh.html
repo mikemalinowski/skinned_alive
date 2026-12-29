@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>duplicate_mesh · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>duplicate_mesh</code></h1>
+    <p class="lead">Copies a mesh as it is at rest, with no skin, and hides the one it was copied from.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>duplicate_mesh</code></dd></div><div><dt>Class</dt><dd><code>DuplicateMeshTool</code></dd></div><div><dt>Label</dt><dd>Duplicate Mesh</dd></div><div><dt>Reads</dt><dd>the selected items</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/duplicate_mesh.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/duplicate-mesh.html">Duplicate Mesh</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>The copy uses the same materials as the source, so changing one changes both. Copying, selecting the copy and hiding the source are one undo step.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Duplicate Mesh</td><td>Opens a list of the meshes, and asks for a name</td></tr>
+<tr><td>Show Source</td><td>Shows or hides what was last copied</td></tr>
+</table>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has a mesh, body
+app.tool("duplicate_mesh").duplicate(mesh=body, name="body_low")</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>DuplicateMeshTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/duplicate_mesh.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:duplicate_mesh -->
+<div class="member" id="DuplicateMeshTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Starts with no source.</div></div>
+<div class="member" id="DuplicateMeshTool.duplicate_with_prompt"><span class="flags"></span><div class="sig"><span class="n">duplicate_with_prompt</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Asks which mesh and for a name, and then copies it.</div></div>
+<div class="member" id="DuplicateMeshTool.meshes"><span class="flags"></span><div class="sig"><span class="n">meshes</span>() → <span class="r">list</span></div><div class="desc">Gives every mesh, with those the user most likely means first. <span class="returns">Returns: The mesh items: those with selected vertices, then those which are selected and have no skin, then the rest.</span></div></div>
+<div class="member" id="DuplicateMeshTool.offered_name"><span class="flags"></span><div class="sig"><span class="n">offered_name</span>(<span class="p">mesh</span>: <span class="t">Any</span>) → <span class="r">str</span></div><div class="desc">Gives a name for a copy. <span class="returns">Returns: Such as &quot;<code>body_shell</code>&quot;, or &quot;body_shell2&quot; when there is one already.</span></div></div>
+<div class="member" id="DuplicateMeshTool.duplicate"><span class="flags"></span><div class="sig"><span class="n">duplicate</span>(<span class="p">mesh</span>: <span class="t">Any</span>, <span class="p">name</span>: <span class="t">str</span>) → <span class="r">Any</span></div><div class="desc">Copies the shape, normals, uvs and material slots of a mesh, and hides it. The copy has no skin or locks, and uses the same materials. It is selected. <span class="returns">Returns: The copy, or <code>None</code> if it was refused.</span></div></div>
+<div class="member" id="DuplicateMeshTool.source"><span class="flags"></span><div class="sig"><span class="n">source</span>() → <span class="r">Any</span></div><div class="desc">Gives the mesh which was copied last. <span class="returns">Returns: The mesh item, or <code>None</code> if there is none or it has been deleted.</span></div></div>
+<div class="member" id="DuplicateMeshTool.is_source_shown"><span class="flags"></span><div class="sig"><span class="n">is_source_shown</span>() → <span class="r">bool</span></div><div class="desc">Says whether the source is shown. <span class="returns">Returns: <code>True</code> if there is one and it is.</span></div></div>
+<div class="member" id="DuplicateMeshTool.toggle_source"><span class="flags"></span><div class="sig"><span class="n">toggle_source</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Shows the source if it is hidden, and hides it if it is shown.</div></div>
+<div class="member" id="DuplicateMeshTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="DuplicateMeshTool.source_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">source_changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/mesh.html">mesh trait</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

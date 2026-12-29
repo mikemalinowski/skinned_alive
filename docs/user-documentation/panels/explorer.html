@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorer · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">Panel</div>
+    <h1>Explorer</h1>
+    <p class="lead">Every item in the scene, as a tree.</p>
+</div>
+
+<p>Open it from <strong>Window &gt; Panels</strong>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Do this</th><th>To</th></tr></thead>
+<tbody>
+<tr><td>Click an item</td><td>Select it. What you select elsewhere is marked here too</td></tr>
+<tr><td>Double-click, or press <kbd>F2</kbd></td><td>Rename it</td></tr>
+<tr><td>Press <kbd>Delete</kbd></td><td>Delete everything selected, <strong>with what is below it</strong></td></tr>
+<tr><td>Drag it onto another</td><td>Put it under that one. Drop it on the space below the rows to take it out</td></tr>
+<tr><td>Click the eye</td><td>Hide or show that item. What is below it is not changed</td></tr>
+<tr><td><kbd>Shift</kbd> + click an arrow</td><td>Open or close everything below it</td></tr>
+</tbody>
+</table></div>
+<div class="callout warn"><strong>Dragging can move an item</strong><p>It keeps its position relative to its parent, so it can jump when it is given another.</p></div>
+<p>Selected vertices are left alone when you click here. Selecting something in the viewport opens the tree to where it is.</p>
+
+<h2 id="finding-things">Finding things</h2>
+<p>Search by name, or use the buttons to show only meshes, bones, skins or textures. What is above a match stays, dimmed.</p>
+
+<h2 id="the-right-click-menu">The right-click menu</h2>
+<p>It has Rename, Hide or Show, and Delete, and more for some items, such as Select children, Hide all below, Show all below and Unparent. It acts on the item you clicked, even when several are selected.</p>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../panels/traits.html">Traits</a> <a class="btn" href="../tools/bone-creation.html">Create Bone</a> <a class="btn" href="../tools/isolate.html">Isolate</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

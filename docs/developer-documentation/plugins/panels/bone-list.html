@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bone_list · Panel plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow">Panel plugin</div>
+    <h1><code>bone_list</code></h1>
+    <p class="lead">Lists every bone in the scene, with how many vertices each has weight on and whether it is locked.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>bone_list</code></dd></div><div><dt>Class</dt><dd><code>BoneListPanel</code></dd></div><div><dt>Menu</dt><dd>Window &gt; Panels</dd></div><div><dt>Needs</dt><dd>the <code>skinning</code> library</dd></div><div><dt>Remembers</dt><dd>whether the search is case sensitive, sorting, whether bones with no influence are hidden, and how names are coloured</dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/panels/bone-list.html">Bone List</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>Every skin can use every bone, so there is nothing to add or remove. The counts are of the selected vertices, on every skin they belong to. With none selected they are of every skin in the scene. The title says how many skins that is.</p>
+<ul>
+    <li>Click a bone to select it. Bones selected elsewhere are marked here.</li>
+    <li>Click a lock to lock the bone on <strong>every</strong> skin in the scene, as one undo step. This does not select it. A dimmed lock means it is locked on only some of the skins counted, and a click then locks the rest.</li>
+    <li>Search for part of a name. With several words, separated by spaces, a bone is listed if its name has all of them, in any order: <code>spine md</code> finds <code>JNT_Spine_12_MD</code>. The first button makes the search case sensitive, which it is not to begin with.</li>
+    <li>The second button sorts by hierarchy, name or influence. The third hides the bones with no influence, and says below the list how many.</li>
+    <li>The flame button colours each name by the influence of its bone, along the <code>skin.heat_ramp</code> <a href="../../concepts/preferences.html#built-in">preferences</a>. Click it to switch that on or off, and drag it for how strong the colour is. The influence is the sum of the weights of the bone, compared with the bone which has the most. Bones with none stay grey, and colours too dark to read are made lighter.</li>
+    <li>The counts use the weights which move the mesh, with every layer combined. While weights are being painted they are updated a few times a second.</li>
+</ul>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class">
+    <header>
+        <h3>BoneListPanel <span class="badge muted">Panel</span></h3>
+        <div class="path">skinned_alive/extensions/panels/plugins/bone_list.py</div>
+        <p>Everything a <a href="../../factories/panels.html#contract">Panel</a> has is available.</p>
+    </header>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/skin.html#editing">Editing and locks</a> <a class="btn" href="skin-layers.html">skin_layers panel</a> <a class="btn" href="../../factories/panels.html">Panels factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

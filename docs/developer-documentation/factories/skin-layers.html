@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skin layers factory · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-layer">Factories</div>
+    <h1>Skin layers</h1>
+    <p class="lead">A skin holds its weights in layers, like layers in a paint program. Each layer type is a plugin that decides how much of the layers below each vertex hides.</p>
+</div>
+
+<div class="facts">
+    <div><dt>Base class</dt><dd><code>SkinLayer</code></dd></div>
+    <div><dt>Module</dt><dd><code>skinned_alive.extensions.traits.plugins.skin.layer_factory</code></dd></div>
+    <div><dt>Factory</dt><dd><code>SkinLayerFactory</code> · <code>skin_layer_factory()</code></dd></div>
+    <div><dt>Folder</dt><dd><code>extensions/traits/plugins/skin/layers</code></dd></div>
+    <div><dt>Built in</dt><dd><a href="../plugins/skin-layers/override.html">override</a>, <a href="../plugins/skin-layers/transparent.html">transparent</a></dd></div>
+</div>
+
+<h2 id="stack">How the layers resolve</h2>
+<figure class="diagram">
+<svg viewBox="0 0 960 330" width="960">
+    <defs><marker id="sl1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <g font-size="12.5">
+        <rect x="20" y="230" width="300" height="60" rx="10" fill="rgba(163,230,53,0.1)" stroke="#a3e635" stroke-width="1.5"/>
+        <text x="38" y="256" fill="#bef264" font-weight="700" class="mono">base</text>
+        <text x="38" y="276" fill="#8b97a9" font-size="11.5">always first · normalised to start</text>
+        <rect x="20" y="150" width="300" height="60" rx="10" fill="rgba(163,230,53,0.07)" stroke="#a3e635"/>
+        <text x="38" y="176" fill="#bef264" font-weight="700" class="mono">shoulder_fix · override · α 1.0</text>
+        <text x="38" y="196" fill="#8b97a9" font-size="11.5">layer.combine(below)</text>
+        <rect x="20" y="70" width="300" height="60" rx="10" fill="rgba(163,230,53,0.05)" stroke="#a3e635"/>
+        <text x="38" y="96" fill="#bef264" font-weight="700" class="mono">soften · transparent · α 0.5</text>
+        <text x="38" y="116" fill="#8b97a9" font-size="11.5">layer.combine(below)</text>
+        <rect x="20" y="10" width="300" height="40" rx="10" fill="#161b23" stroke="#3b4757" stroke-dasharray="4 3"/>
+        <text x="38" y="35" fill="#5d6879" class="mono">muted · α 0.0 → skipped</text>
+
+        <rect x="420" y="110" width="200" height="80" rx="12" fill="#161b23" stroke="#a3e635"/>
+        <text x="520" y="142" fill="#f3f6fa" font-weight="700" text-anchor="middle">normalise</text>
+        <text x="520" y="164" fill="#8b97a9" font-size="11.5" text-anchor="middle">if any layer was used</text>
+
+        <rect x="700" y="110" width="240" height="80" rx="12" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf"/>
+        <text x="820" y="142" fill="#5eead4" font-weight="700" text-anchor="middle" class="mono">resolved_weights_array()</text>
+        <text x="820" y="164" fill="#8b97a9" font-size="11.5" text-anchor="middle">what skinning uses</text>
+    </g>
+    <g stroke="#a3e635" stroke-width="1.6" fill="none" marker-end="url(#sl1)">
+        <path d="M170 230 V212"/><path d="M170 150 V132"/>
+        <path d="M320 100 C370 100, 370 150, 418 150"/>
+        <path d="M620 150 H698" stroke="#2dd4bf"/>
+    </g>
+    <text x="340" y="250" fill="#8b97a9" font-size="12">bottom to top, in</text>
+    <text x="340" y="266" fill="#8b97a9" font-size="12" class="mono">set_layer_order(…)</text>
+</svg>
+</figure>
+<p>Each layer's weight table has one row per vertex and one column per bone; every layer uses the skin's bones. The default <code>combine</code> blends from what is below towards the layer's own normalised weights:</p>
+<pre class="plain"><code>opacity  = layer.opacity(totals) × layer.alpha       # per vertex, 0…1
+combined = below × (1 − opacity)  +  normalised(layer.weights) × opacity</code></pre>
+
+<h2 id="types">The built-in opacity curves</h2>
+<p>A vertex's <em>total</em> is the sum of its weights on that layer. That is all <code>opacity()</code> gets.</p>
+<div class="widget k-layer" id="oc">
+    <div class="hint">Drag the total to compare how much of the layers below each type hides (before alpha).</div>
+    <div class="controls"><label>total weight on the layer <input type="range" id="oc-t" min="0" max="1.5" step="0.01" value="0.3"> <span id="oc-tv" class="mono">0.30</span></label></div>
+    <svg id="oc-svg" viewBox="0 0 900 250" width="100%"></svg>
+</div>
+<div class="grid c2">
+    <a class="card k-layer accent-top" href="../plugins/skin-layers/override.html"><h3>override</h3><p>Any weight at all hides everything below. Paint a few vertices and they take exactly this layer's (normalised) weights. Good for correctives on a region.</p></a>
+    <a class="card k-layer accent-top" href="../plugins/skin-layers/transparent.html"><h3>transparent</h3><p>The total is the opacity, capped at 1. Painting 0.3 gives 30 % this layer, 70 % below. Good for soft blends. Normalising a transparent layer makes it opaque wherever it has weight.</p></a>
+</div>
+
+<h2 id="contract">The SkinLayer contract</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>What it is for</th></tr></thead>
+<tbody>
+<tr><td><code>identifier</code></td><td>The type name given to <code>skin.add_layer(name, layer_type)</code>.</td></tr>
+<tr><td><code>icon</code></td><td>Optional. The path of an image shown next to layers of this type, such as <code>resources.icon("stack")</code>. <code>None</code> by default.</td></tr>
+<tr><td><code>__init__(name, weights)</code></td><td>Sets <code>name</code>, <code>weights</code> (vertices × bones float32) and <code>alpha = 1.0</code>. The skin creates layers; you do not.</td></tr>
+<tr><td><code>opacity(totals) → array</code></td><td><strong>Required.</strong> Given a (vertices × 1) column of totals, return the same shape, 0…1.</td></tr>
+<tr><td><code>sums_to_one</code></td><td>Whether <code>edit_weights</code> keeps each vertex adding up to one, <code>True</code> by default. Set it to <code>False</code> when the total means something, as it does for a transparent layer.</td></tr>
+<tr><td><code>combine(below) → array</code></td><td>Optional. Override it for blends the opacity formula cannot express.</td></tr>
+<tr><td><code>normalised_weights(weights)</code></td><td>Module function: rows scaled to sum to 1; empty rows stay 0.</td></tr>
+</tbody></table></div>
+<div class="callout info"><strong>No undo, no preferences</strong><p>A layer is plain data the skin owns; the skin trait's methods do the undo. Layer plugins have no <code>priority</code> or <code>preferences</code>.</p></div>
+
+<h2 id="writing">Writing a layer type: additive</h2>
+<pre><code>import numpy as np
+
+from skinned_alive.extensions.traits.plugins.skin.layer_factory import SkinLayer
+
+
+class AdditiveSkinLayer(SkinLayer):
+    """Adds its weights on top of the layers below, scaled by alpha."""
+
+    identifier = "additive"
+    sums_to_one = False                     # the total is how much is added
+
+    def opacity(self, totals):
+        return np.zeros_like(totals)        # hides nothing below
+
+    def combine(self, below):
+        return below + self.weights * np.float32(self.alpha)</code></pre>
+<pre><code>skin.layer_types()                      # ['additive', 'override', 'transparent']
+skin.add_layer("extra", "additive")
+skin.set_active_layer("extra")
+skin.set_vertex_weights(2, [0, 1])      # vertex 2 was [1, 0] on base
+skin.set_layer_alpha("extra", 0.5)
+skin.resolved_weights_array()[2]        # [0.667, 0.333]  ([1, 0.5] normalised)</code></pre>
+<p>Tested against the current source. Always import <code>SkinLayer</code> by its full path, as above.</p>
+
+<script>
+window.pageInit = function () {
+    const svg = document.getElementById("oc-svg"), t = document.getElementById("oc-t"), tv = document.getElementById("oc-tv");
+    const X = v => 70 + v / 1.5 * 520, Y = v => 210 - v * 170;
+    const over = v => v > 0 ? 1 : 0, trans = v => Math.min(v, 1);
+    const draw = () => {
+        const v = parseFloat(t.value); tv.textContent = v.toFixed(2);
+        let h = `<line x1="70" y1="210" x2="600" y2="210" stroke="#3b4757"/><line x1="70" y1="30" x2="70" y2="210" stroke="#3b4757"/>`;
+        [0, 0.5, 1, 1.5].forEach(k => h += `<text x="${X(k)}" y="228" fill="#5d6879" font-size="11" text-anchor="middle">${k}</text>`);
+        [0, 0.5, 1].forEach(k => h += `<text x="60" y="${Y(k) + 4}" fill="#5d6879" font-size="11" text-anchor="end">${k}</text>`);
+        h += `<text x="335" y="246" fill="#8b97a9" font-size="11" text-anchor="middle">total</text><text x="20" y="120" fill="#8b97a9" font-size="11" transform="rotate(-90 20 120)" text-anchor="middle">opacity</text>`;
+        h += `<path d="M${X(0)} ${Y(0)} L${X(0)} ${Y(1)} L${X(1.5)} ${Y(1)}" stroke="#a3e635" stroke-width="2.5" fill="none"/>`;
+        h += `<path d="M${X(0)} ${Y(0)} L${X(1)} ${Y(1)} L${X(1.5)} ${Y(1)}" stroke="#60a5fa" stroke-width="2.5" fill="none" stroke-dasharray="6 4"/>`;
+        h += `<line x1="${X(v)}" y1="30" x2="${X(v)}" y2="210" stroke="#5d6879" stroke-dasharray="3 3"/>`;
+        h += `<circle cx="${X(v)}" cy="${Y(over(v))}" r="6" fill="#a3e635"/><circle cx="${X(v)}" cy="${Y(trans(v))}" r="6" fill="#60a5fa"/>`;
+        const bar = (y, val, col, name) => `<text x="640" y="${y - 8}" fill="${col}" font-size="12.5" font-family="monospace">${name}: ${val.toFixed(2)} hidden</text><rect x="640" y="${y}" width="240" height="16" rx="4" fill="#161b23" stroke="#3b4757"/><rect x="640" y="${y}" width="${240 * val}" height="16" rx="4" fill="${col}" opacity="0.6"/>`;
+        h += bar(80, over(v), "#a3e635", "override") + bar(150, trans(v), "#60a5fa", "transparent");
+        svg.innerHTML = h;
+    };
+    t.addEventListener("input", draw); draw();
+};
+</script>
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

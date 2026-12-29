@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>live_stream · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>live_stream</code></h1>
+    <p class="lead">Poses the bones as they are in Maya or Blender, while they move there, and sets the amounts of blendshape targets.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>live_stream</code></dd></div><div><dt>Class</dt><dd><code>LiveStreamTool</code></dd></div><div><dt>Label</dt><dd>Live Stream</dd></div><div><dt>Reads</dt><dd>a port of this computer</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/live_stream/tool.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/live-stream.html">Live Stream</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>Skinned Alive only listens, and the plugins of Maya and Blender only send. Maya can also send <a href="#new-scene">a new scene</a>, and ask for <a href="#pull">the skins</a>, which go in files. While it is connected, the bones with the same names are posed on a transform layer called <b>Live Stream</b>. That is directly above the bind transforms, so what is on the layers above is still added to it. A namespace does not have to match.</p>
+<p>The poses are not part of the history. Adding the layer is one undo step, and undoing it, or removing the layer, stops the tool. The last pose stays on the layer when it stops.</p>
+<p>Blendshape targets follow too, when the scene has a mesh and a target with the same names. Only the amounts are sent, and not the shapes. While they follow, their sliders can not be dragged. An amount which something else already drives is left alone.</p>
+<table>
+<tr><th>What happens</th><th>What the amounts do</th></tr>
+<tr><td>Skinned Alive stops listening</td><td>Keep the last value and can be changed again. One undo goes back to what you had set</td></tr>
+<tr><td>Only Maya or Blender disconnects</td><td>Hold, and carry on when it connects again</td></tr>
+<tr><td>The Live Stream layer is removed</td><td>Go back to what you had set, as the bones do</td></tr>
+</table>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Connect</td><td>Starts to listen, or stops</td></tr>
+<tr><td>Port</td><td>The port to listen on, which has to be the same in the plugin. It is 47700 to begin with</td></tr>
+</table>
+<table>
+<tr><th>Icon of the domain</th><th>What it means</th></tr>
+<tr><td>As it is</td><td>Not listening</td></tr>
+<tr><td>Pulses blue</td><td>Listening, with nothing connected, or nothing heard for 5 seconds</td></tr>
+<tr><td>Green</td><td>Maya or Blender is connected, whether or not anything moves</td></tr>
+</table>
+
+<h2 id="plugins">The plugins</h2>
+<p>Each is a single file. Press Connect in Skinned Alive first, and then in the other application.</p>
+<table>
+<tr><th>Application</th><th>File</th><th>To install and use it</th></tr>
+<tr><td>Maya 2024 or newer</td><td><code>dcc_plugins/maya/skinned_alive_stream.py</code></td><td>Put it in a plug-ins folder of Maya and load it in the Plug-in Manager. Select the skeleton, and press Connect in Skinned Alive &gt; Live Stream</td></tr>
+<tr><td>Blender 3.6 or newer</td><td><code>dcc_plugins/blender/skinned_alive_stream.py</code></td><td>Install it from disk in the add-on preferences. Select the armature, and press Connect in the Skinned Alive tab of the sidebar</td></tr>
+</table>
+<p>Maya sends the weights of the blendShape nodes on the meshes which the selected joints move, multiplied by the envelope. Blender sends the shape keys of the meshes which the armature moves, and one which is muted counts as 0. Targets which are added after connecting are only sent once you connect again.</p>
+<p>What they have in common is in <code>dcc_plugins/shared/stream_client.py</code>. After changing it run <code>scripts/build_dcc_plugins.py</code>, which copies it into both.</p>
+
+<h2 id="new-scene">Stream as New Scene</h2>
+<p>The button is in the window of the Maya plugin. It exports the selected meshes and skeletons as an FBX and opens that in place of the scene, at the bind pose. It needs Connect to be on in Skinned Alive, which stays on. If the scene has unsaved changes you are asked about them first, as with Open.</p>
+<table>
+<tr><th>What is sent</th><th>What is not</th></tr>
+<tr><td>The selected meshes, and those in a selected group</td><td>Other meshes, also when they are below a joint</td></tr>
+<tr><td>The whole skeleton of each selected joint, from its highest joint down</td><td>Joints which are only in a selected group</td></tr>
+<tr><td>The joints which their skinClusters use, and every joint below those</td><td>Joints which are neither</td></tr>
+<tr><td>Everything above any of it</td><td>Animation, and deformers other than skinClusters and blendShapes</td></tr>
+</table>
+<p>For a mesh with no skin yet, select any one joint of its skeleton along with it. The skeleton can also be sent by itself. A joint which no skin uses has no bind pose, so it opens where it is in Maya.</p>
+<p>The meshes are not triangulated or smoothed, so the weights fit when Pull Skin brings them back. Maya says so when several meshes or joints have the same name, as they are given others here.</p>
+
+<h2 id="pull">Pull Skin</h2>
+<p>This button is in the same window. It needs Connect to be on in Skinned Alive, but nothing has to be streaming. The weights of every skinned mesh in the scene, with their layers combined, go on the meshes in Maya with the same names. One undo takes it all back.</p>
+<table>
+<tr><th>In Maya</th><th>What happens</th></tr>
+<tr><td>The mesh has a skinCluster</td><td>It is given the weights, and the joints which are missing from it</td></tr>
+<tr><td>It has none</td><td>One is made</td></tr>
+<tr><td>A joint would be added while the skeleton is not where the skins on it were bound</td><td>The mesh is skipped, as it would be bound in that pose. Joints which no skin uses are bound where they are</td></tr>
+<tr><td>The vertices differ in number or order</td><td>The mesh is skipped</td></tr>
+<tr><td>A bone can not be found, or several have its name</td><td>Its weight is shared out among the others of the vertex</td></tr>
+<tr><td>Several meshes have the name</td><td>Each gets the weights, with the joints in its own namespace</td></tr>
+</table>
+<p>Whatever was left out is listed in the Script Editor. Only the first skin of a mesh is sent when it has several, and Skinned Alive then says so.</p>
+<p>The file is in <code>%APPDATA%\skinned_alive\exchange</code>, in the format of <a href="weight-files.html">weight_files</a>, and Maya removes it once it is read. One which was never read is removed by a later pull, once it is an hour old.</p>
+
+<h2 id="protocol">What is sent</h2>
+<p>JSON, with one message on each line, to this computer only. <code>protocol.py</code> beside the tool describes the messages. Matrices are relative to the parent, with Y up and in centimetres, which is what an imported FBX is in. The amount of a target is 1 for all of it. Only the bones which moved and the amounts which changed are sent, at most 60 times a second.</p>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has bones
+tool = app.tool("live_stream")
+tool.set_port(47700)
+tool.start()
+tool.is_connected()
+tool.stop()</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>LiveStreamTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/live_stream/tool.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:live_stream -->
+<div class="member" id="LiveStreamTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Starts without listening.</div></div>
+<div class="member" id="LiveStreamTool.toggle"><span class="flags"></span><div class="sig"><span class="n">toggle</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Starts to listen, or stops.</div></div>
+<div class="member" id="LiveStreamTool.start"><span class="flags"></span><div class="sig"><span class="n">start</span>() → <span class="r">bool</span></div><div class="desc">Starts to listen, and adds the layer if there is none. <span class="returns">Returns: <code>True</code> if it is listening.</span></div></div>
+<div class="member" id="LiveStreamTool.stop"><span class="flags"></span><div class="sig"><span class="n">stop</span>() → <span class="r">None</span></div><div class="desc">Stops listening. The layer keeps the last pose, and the blendshape targets keep their last amounts.</div></div>
+<div class="member" id="LiveStreamTool.is_listening"><span class="flags"></span><div class="sig"><span class="n">is_listening</span>() → <span class="r">bool</span></div><div class="desc">Says whether an application can connect. <span class="returns">Returns: <code>True</code> if it can.</span></div></div>
+<div class="member" id="LiveStreamTool.is_connected"><span class="flags"></span><div class="sig"><span class="n">is_connected</span>() → <span class="r">bool</span></div><div class="desc">Says whether an application is connected, whether or not anything moves in it. <span class="returns">Returns: <code>True</code> if one is.</span></div></div>
+<div class="member" id="LiveStreamTool.set_port"><span class="flags"></span><div class="sig"><span class="n">set_port</span>(<span class="p">port</span>: <span class="t">int</span>) → <span class="r">bool</span></div><div class="desc">Changes the port, for now and for the next time. If it is listening then it goes on to listen on the new one, and what was connected has to connect again. <span class="returns">Returns: <code>True</code> if it was changed.</span></div></div>
+<div class="member" id="LiveStreamTool.layer_name"><span class="flags"></span><div class="sig"><span class="n">layer_name</span>() → <span class="r">str | None</span></div><div class="desc">Gives the layer which the bones are put on. <span class="returns">Returns: Its name, which the user can change, or <code>None</code> when it is not listening or the layer was removed.</span></div></div>
+<div class="member" id="LiveStreamTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<div class="member" id="LiveStreamTool.port_ui"><span class="flags"></span><div class="sig"><span class="n">port_ui</span>() → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds what the port is typed into. <span class="returns">Returns: The widget.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="LiveStreamTool.changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../factories/domains.html#overlays">Overlays on the icon</a> <a class="btn" href="../traits/transform_stack.html">transform_stack</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bone_creation · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>bone_creation</code></h1>
+    <p class="lead">Adds a bone below the active item, and deletes a bone without losing its weight.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>bone_creation</code></dd></div><div><dt>Class</dt><dd><code>BoneCreationTool</code></dd></div><div><dt>Label</dt><dd>Bone Creation</dd></div><div><dt>Reads</dt><dd>the selected items</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/bone_creation.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/bone-creation.html">Create Bone</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>Creating is done in the bind pose, and leaves the transform layers and the pose as they were. Deleting gives the weight of the bone to its nearest ancestor on every layer of every skin, and moves its children to its parent. The children stay where they are shown, so when the bone was posed their rest position changes. It is refused when locks would stop the weight from moving. Each is one undo step.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Create Bone</td><td>Asks for a name, and adds the bone</td></tr>
+<tr><td>Delete Bone</td><td>Deletes the active bone</td></tr>
+</table>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has a bone, fore_arm
+app.selection().select_items([fore_arm])
+app.tool("bone_creation").create(name="hand")</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>BoneCreationTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/bone_creation.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:bone_creation -->
+<div class="member" id="BoneCreationTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Registers what the user can choose keys for.</div></div>
+<div class="member" id="BoneCreationTool.create_with_prompt"><span class="flags"></span><div class="sig"><span class="n">create_with_prompt</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Asks for a name, and then creates a bone.</div></div>
+<div class="member" id="BoneCreationTool.offered_name"><span class="flags"></span><div class="sig"><span class="n">offered_name</span>() → <span class="r">str</span></div><div class="desc">Gives a name for the next bone. <span class="returns">Returns: Such as &quot;hand_l_child01&quot;, or &quot;bone01&quot; for one with no parent.</span></div></div>
+<div class="member" id="BoneCreationTool.create"><span class="flags"></span><div class="sig"><span class="n">create</span>(<span class="p">name</span>: <span class="t">str</span>) → <span class="r">Any</span></div><div class="desc">Adds a bone at rest, below the active item. It goes to the middle of the selected vertices, or else to the joint of its parent. Every skin can use it at once, and as it has no weight no mesh changes. <span class="returns">Returns: The bone, or <code>None</code> if it was refused.</span></div></div>
+<div class="member" id="BoneCreationTool.delete"><span class="flags"></span><div class="sig"><span class="n">delete</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Deletes the active bone. Its weight goes to the nearest bone above it on every layer of every skin, and what is below it to its parent, where it stays as it shows.</div></div>
+<div class="member" id="BoneCreationTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/bone.html">bone trait</a> <a class="btn" href="../traits/skin.html#editing">Editing and locks</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

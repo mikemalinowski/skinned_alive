@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>flood_line · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>flood_line</code></h1>
+    <p class="lead">Spreads the selected bones along a line of vertices, by how far along it each vertex is.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>flood_line</code></dd></div><div><dt>Class</dt><dd><code>FloodLineTool</code></dd></div><div><dt>Label</dt><dd>Flood Line</dd></div><div><dt>Reads</dt><dd>the <code>vertices</code> and <code>bones</code> selections</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/flood_line.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/flood-line.html">Flood Line</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>Select a vertex and press Add To Line, and again for each corner of the line. The line goes the shortest way along the edges between them. Then select the bones, in order from the start of the line to its end, and press Flood Line. Building the line is not an undo step, and flooding is one. The line is kept, so a flood can be undone and tried again with other bones or another curve.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Add To Line</td><td>Adds the vertex which was just picked</td></tr>
+<tr><td>Back</td><td>Takes the last one off</td></tr>
+<tr><td>Clear Line</td><td>Forgets the whole line</td></tr>
+<tr><td>Flood Line</td><td>Spreads the bones along the line</td></tr>
+<tr><td>Line Curve</td><td>How the weight passes from one bone to the next</td></tr>
+<tr><td>Line Blend</td><td><b>Replace</b> gives the vertices to the chosen bones alone, and <b>Within Chosen Bones</b> shares out only what is already on them</td></tr>
+</table>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has a skinned mesh, body, and some bones
+tool = app.tool("flood_line")
+for vertex in (0, 40):
+    app.selection().select("vertices", {body: [vertex]})
+    tool.add()
+app.selection().select("bones", [upper_arm, fore_arm])
+tool.flood()</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>FloodLineTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/flood_line.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:flood_line -->
+<div class="member" id="FloodLineTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Starts with no line, and watches which vertices are picked.</div></div>
+<div class="member" id="FloodLineTool.add"><span class="flags"></span><div class="sig"><span class="n">add</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Adds the vertex which was just picked, with the shortest route along the edges from the one before.</div></div>
+<div class="member" id="FloodLineTool.back"><span class="flags"></span><div class="sig"><span class="n">back</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Takes off the last vertex which was added, and the route to it.</div></div>
+<div class="member" id="FloodLineTool.clear"><span class="flags"></span><div class="sig"><span class="n">clear</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Forgets the whole line.</div></div>
+<div class="member" id="FloodLineTool.picks"><span class="flags"></span><div class="sig"><span class="n">picks</span>() → <span class="r">list[int]</span></div><div class="desc">Gives the vertices which were added. <span class="returns">Returns: The vertex ids in order, which is empty when there is no line.</span></div></div>
+<div class="member" id="FloodLineTool.route"><span class="flags"></span><div class="sig"><span class="n">route</span>() → <span class="r">ndarray</span></div><div class="desc">Gives every vertex the line goes through. <span class="returns">Returns: The vertex ids in order, which is empty when there is no line.</span></div></div>
+<div class="member" id="FloodLineTool.last_pick"><span class="flags"></span><div class="sig"><span class="n">last_pick</span>() → <span class="r">tuple | None</span></div><div class="desc">Gives the vertex the last selection picked. <span class="returns">Returns: The mesh item and the vertex id, or <code>None</code> if it picked several or none.</span></div></div>
+<div class="member" id="FloodLineTool.flood"><span class="flags"></span><div class="sig"><span class="n">flood</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Weights the vertices on the line with the selected bones, where the first selected is at its start and the last at its end.</div></div>
+<div class="member" id="FloodLineTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<div class="member" id="FloodLineTool.description"><span class="flags"></span><div class="sig"><span class="n">description</span>() → <span class="r">str</span></div><div class="desc">Describes the line and the bones which would be used. <span class="returns">Returns: One line of text for each.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="FloodLineTool.changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/skin.html#editing">Editing and locks</a> <a class="btn" href="gradient-stroke.html">gradient_stroke</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

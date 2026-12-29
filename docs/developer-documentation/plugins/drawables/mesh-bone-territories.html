@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mesh.bone_territories · Drawable plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-drawable">Drawable plugin</div>
+    <h1><code>mesh.bone_territories</code></h1>
+    <p class="lead">Shows which bone has the most weight everywhere, as the countries of a map.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>mesh.bone_territories</code></dd></div><div><dt>Class</dt><dd><code>BoneTerritoriesSurface</code></dd></div><div><dt>Slot</dt><dd><code>mesh.surface</code></dd></div><div><dt>Default</dt><dd><code>False</code></dd></div><div><dt>Needs</dt><dd><a class="tag drawable" href="mesh.html">mesh</a></dd></div></div>
+
+<h2 id="overview">Overview</h2>
+<p>It is <strong>Territories</strong> among the surface buttons over the viewport.</p>
+<p>There is a bold line where one bone hands over to another. The colour is paler where the bone has less of the weight, with thin lines where it has 0.75 and 0.95 of it.</p>
+<p>It does not say which the other bones are. Use <a href="mesh-bone-share-dots.html">mesh.bone_share_dots</a> for that.</p>
+
+<h2 id="example">Example</h2>
+<pre><code># viewport: a Viewport showing a skinned mesh
+viewport.display_settings.set(key="mesh.surface", value="mesh.bone_territories")</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-drawable">
+    <header>
+        <h3>BoneTerritoriesSurface <span class="badge drawable">Drawable</span></h3>
+        <div class="path">skinned_alive/extensions/drawables/plugins/mesh_skin_value_surfaces.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/drawables.html#contract">Drawable</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:drawables:mesh.bone_territories -->
+<div class="member" id="BoneTerritoriesSurface.connect"><span class="flags"></span><div class="sig"><span class="n">connect</span>() → <span class="r">None</span></div><div class="desc">Forgets how the bones looked.</div></div>
+<div class="member" id="BoneTerritoriesSurface.create_material"><span class="flags"></span><div class="sig"><span class="n">create_material</span>() → <span class="r">Any</span></div><div class="desc">Makes the material to draw with. <span class="returns">Returns: A material of the <code>weight_shading</code> library.</span></div></div>
+<div class="member" id="BoneTerritoriesSurface.update"><span class="flags"></span><div class="sig"><span class="n">update</span>() → <span class="r">None</span></div><div class="desc">Shows the weights of every bone.</div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="mesh-weight-contours.html">mesh.weight_contours</a> <a class="btn" href="mesh-weight-bands.html">mesh.weight_bands</a> <a class="btn" href="mesh-bone-share-dots.html">mesh.bone_share_dots</a> <a class="btn" href="mesh-bone-patterns.html">mesh.bone_patterns</a> <a class="btn" href="../../api/extensions.html#WeightShadingLibrary">weight_shading library</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

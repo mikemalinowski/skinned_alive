@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortcuts · Skinned Alive</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">The interface</div>
+    <h1>Shortcuts</h1>
+    <p class="lead">The keys Skinned Alive starts with, and how to choose your own.</p>
+</div>
+
+
+<h2 id="anywhere">Anywhere</h2>
+<div class="table-wrap keys"><table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Undo</td></tr>
+<tr><td><kbd>Ctrl</kbd> + <kbd>Y</kbd> or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></td><td>Redo</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Give up a drag, or stop the tool. <em>Fixed</em></td></tr>
+<tr><td><kbd>1</kbd> to <kbd>6</kbd></td><td>Change <a href="interface.html#domains">domain</a>. <em>Fixed</em></td></tr>
+<tr><td><kbd>F11</kbd></td><td>Full screen</td></tr>
+<tr><td>Hold <kbd>Shift</kbd> over a tool</td><td>Show its help</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="camera">Camera</h2>
+<div class="table-wrap keys"><table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><kbd>Alt</kbd> + left, middle or right drag</td><td>Orbit, pan or zoom. <em>Fixed</em></td></tr>
+<tr><td><kbd>F</kbd></td><td>See the selection</td></tr>
+<tr><td><kbd>A</kbd></td><td>See everything</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="selecting">Selecting</h2>
+<div class="table-wrap keys"><table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><kbd>Q</kbd></td><td>Go back to selecting</td></tr>
+<tr><td><kbd>Shift</kbd> + click or drag</td><td>Select more. <em>Fixed</em></td></tr>
+<tr><td><kbd>Ctrl</kbd> + click or drag</td><td>Deselect. <em>Fixed</em></td></tr>
+<tr><td><kbd>+</kbd> or <kbd>=</kbd></td><td>Expand the selection</td></tr>
+<tr><td><kbd>-</kbd></td><td>Contract the selection</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="posing">Posing</h2>
+<div class="table-wrap keys"><table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><kbd>W</kbd></td><td><a href="tools/move.html">Move</a></td></tr>
+<tr><td><kbd>E</kbd></td><td><a href="tools/rotate.html">Rotate</a></td></tr>
+<tr><td><kbd>R</kbd></td><td><a href="tools/scale.html">Scale</a></td></tr>
+<tr><td><kbd>Ctrl</kbd> while dragging a handle</td><td>Go in steps</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="brush">Brush</h2>
+<div class="table-wrap keys"><table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Tap <kbd>B</kbd></td><td>Start or stop the <a href="tools/weight-brush.html">brush</a></td></tr>
+<tr><td>Hold <kbd>B</kbd> and drag</td><td>Radius</td></tr>
+<tr><td>Hold <kbd>Shift</kbd> + <kbd>B</kbd> and drag</td><td>Strength</td></tr>
+<tr><td><kbd>T</kbd> / <kbd>Shift</kbd> + <kbd>T</kbd></td><td>Next mode / the one before</td></tr>
+<tr><td><kbd>Shift</kbd> + drag</td><td>Smooth. <em>Fixed</em></td></tr>
+<tr><td><kbd>Ctrl</kbd> + drag</td><td>Do the opposite. <em>Fixed</em></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="in-panels">In the panels</h2>
+<div class="table-wrap keys"><table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><kbd>F2</kbd></td><td>Rename the item, in the <a href="panels/explorer.html">Explorer</a>. <em>Fixed</em></td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Delete what is selected, in the Explorer. <em>Fixed</em></td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Type a value for the selected cells, in the <a href="panels/weight-editor.html">Weight Editor</a>. <em>Fixed</em></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="change">Choosing your own</h2>
+<p>Open <strong>Edit &gt; Shortcuts</strong>. Changes work at once and are remembered.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Do this</th><th>To</th></tr></thead>
+<tbody>
+<tr><td>Click a key, and press another</td><td>Replace it. <kbd>Esc</kbd> gives up</td></tr>
+<tr><td>Press the plus</td><td>Add another key to the same action</td></tr>
+<tr><td>Press the cross</td><td>Take a key away. An action can have none</td></tr>
+<tr><td>Press the arrow</td><td>Go back to the keys it began with</td></tr>
+<tr><td>Press <strong>Reset All</strong></td><td>Do that for everything, after asking</td></tr>
+<tr><td>Type in the search</td><td>Find an action by what it does, its tool or its key</td></tr>
+</tbody>
+</table></div>
+<ul>
+    <li>If something else has the key, you are asked before it is moved.</li>
+    <li>The keys of a tool come before all others while it runs, so the brush can share a key with something else.</li>
+    <li>Dimmed rows are fixed. A number by itself can not be used for anything other than the domains.</li>
+</ul>
+
+<h2 id="no-key">Actions with no key</h2>
+<p>These have none to begin with, so that you can give keys to the ones you use the most:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Domain</th><th>Actions</th></tr></thead>
+<tbody>
+<tr><td>Selection</td><td><a href="tools/isolate.html">Isolate</a></td></tr>
+<tr><td>Painting</td><td><a href="tools/weight-flood.html">Flood</a></td></tr>
+<tr><td>Skinning</td><td><a href="tools/copy-paste-weights.html">Copy Weights, Paste Weights</a>, <a href="tools/match-sides.html">Match Sides</a>, <a href="tools/skin-lerp.html">Set First Vertex, Set Second Vertex, Clear Both Vertices</a>, <a href="tools/forward-flood.html">Forward Flood</a>, <a href="tools/tube-skin.html">Tube Skin</a>, <a href="tools/flood-line.html">Add To Line</a>, <a href="tools/gradient-stroke.html">Gradient Stroke</a>, <a href="tools/mirror-weights.html">Mirror Weights, Mirror Selected</a>, <a href="tools/move-weights-to-bone.html">Move Weights To Bone, Set Destination Bone</a>, <a href="tools/bone-limit.html">Apply Bone Per Vertex Limit</a>, <a href="tools/optimise-skin.html">Optimise Skin</a>, <a href="tools/vertex-locks.html">Lock Selected, Unlock Selected</a>, <a href="tools/weight-files.html">Save and Load Weights File</a></td></tr>
+<tr><td>Transformation</td><td><a href="tools/match.html">Match</a>, <a href="tools/aim.html">Aim</a>, <a href="tools/mirror-transforms.html">Mirror Across, Mirror Self</a>, <a href="tools/align-axis.html">Align Axis</a></td></tr>
+<tr><td>Creation</td><td><a href="tools/transform-creation.html">Create Transform</a>, <a href="tools/bone-creation.html">Create Bone</a>, <a href="tools/build-chain.html">Build Chain</a>, <a href="tools/duplicate-bones.html">Duplicate Bone, Duplicate Chain</a>, <a href="tools/duplicate-mesh.html">Duplicate Mesh</a>, <a href="tools/mid-surface.html">Create Mid Surface, Copy Mid Surface Weights Back, Swap Mid Surface And Original</a></td></tr>
+<tr><td>Connection</td><td><a href="tools/live-stream.html">Connect, or stop listening</a></td></tr>
+</tbody>
+</table></div>
+
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>

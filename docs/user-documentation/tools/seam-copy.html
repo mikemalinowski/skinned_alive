@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copy Seam · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-skinning">Skinning tool</div>
+    <h1>Copy Seam</h1>
+    <p class="lead">Keeps the seam between two meshes closed, such as where a head meets a body.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Skinning domain (<kbd>3</kbd>), under Seam</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None</span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The vertices along the edge of one mesh</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>The active <a href="../panels/skin-layers.html">skin layer</a> of each mesh</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/seam_copy/clip.webp" alt="Copy Seam" loading="lazy"></figure>
+<ol class="steps">
+    <li><span>Get the weights right along the edge of one of the meshes.</span></li>
+    <li><span>Select the vertices along that edge.</span></li>
+    <li><span>Press <strong>Copy Seam</strong>. Vertices of every other visible skinned mesh which are in the same place take their weights.</span></li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Copy Seam</td><td>Copies from the selected vertices</td></tr>
+<tr><td>Tolerance</td><td>How far apart two vertices can be and still count as being in the same place. Drag to change it</td></tr>
+</tbody>
+</table></div>
+<div class="clips">
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/seam_copy_tolerance/clip.webp" alt="Tolerance" loading="lazy"><figcaption><strong>Tolerance</strong>. Raise it if part of the seam is missed. Lower it if vertices beside the seam change too.</figcaption></figure>
+</div>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/copy-paste-weights.html">Copy and Paste Weights</a> <a class="btn" href="../tools/copy-weights-to-target-vertices.html">Copy From Mesh</a> <a class="btn" href="../tools/match-sides.html">Match Sides</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

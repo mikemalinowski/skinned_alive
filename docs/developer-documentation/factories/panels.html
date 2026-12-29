@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panels factory · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow">Factories</div>
+    <h1>Panels</h1>
+    <p class="lead">A panel is a widget which docks beside the viewport or floats over it. It is written as a plugin, says itself how it is listed and where it opens, and never deals with docks.</p>
+</div>
+
+<div class="facts">
+    <div><dt>Base class</dt><dd><code>skinned_alive.Panel</code></dd></div>
+    <div><dt>Factory</dt><dd><code>PanelFactory</code> · <code>panel_factory()</code></dd></div>
+    <div><dt>Folder</dt><dd><code>extensions/panels/plugins</code></dd></div>
+    <div><dt>Versioning</dt><dd>same identifier → highest <code>priority</code> wins</dd></div>
+    <div><dt>Built in</dt><dd>8</dd></div>
+</div>
+
+<h2 id="contract">The Panel contract</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Default</th><th>What it is for</th></tr></thead>
+<tbody>
+<tr><td><code>identifier</code></td><td><code>""</code></td><td>The name the factory and a saved layout know it by.</td></tr>
+<tr><td><code>priority</code></td><td><code>0</code></td><td>Replaces a panel of the same identifier: highest wins.</td></tr>
+<tr><td><code>label</code></td><td><code>""</code></td><td>The text in the menu and on the title bar.</td></tr>
+<tr><td><code>icon</code></td><td><code>None</code></td><td>A file path. <code>skinned_alive.resources.icon("stack")</code> gives one which comes with the application.</td></tr>
+<tr><td><code>menu_group</code></td><td><code>"General"</code></td><td>The submenu of Window &gt; Panels it is listed in.</td></tr>
+<tr><td><code>menu_path</code></td><td><code>""</code></td><td>Where it is in the menus instead, such as <code>"Edit/Preferences"</code>. The last part is the text of the entry. The others are submenus, which are made when they are not there. A new one beside File goes in front of Window. <code>menu_group</code> is then not used.</td></tr>
+<tr><td><code>placement</code></td><td><code>Placement.DOCKABLE</code></td><td>Or <code>Placement.FLOATING_ONLY</code>, for a panel which can never be docked, or <code>Placement.MODAL</code>, for a dialog which blocks everything else until it is closed and is not reopened with the layout.</td></tr>
+<tr><td><code>default_area</code></td><td>left</td><td>Where it docks the first time.</td></tr>
+<tr><td><code>starts_floating</code></td><td><code>False</code></td><td>Floats the first time.</td></tr>
+<tr><td><code>floating_size</code></td><td>320 by 420</td><td>A <code>QSize</code>: how big it is when it first floats.</td></tr>
+<tr><td><code>allow_multiple</code></td><td><code>False</code></td><td><code>True</code> lets several be open at once. The second is called "Traits 2".</td></tr>
+<tr><td><code>expose_to_domains</code></td><td><code>[]</code></td><td>The <a href="domains.html">domains</a> it belongs to. The first gives the colour of the icon in its title bar and, dimmer, of the title bar itself and the border round it.</td></tr>
+<tr><td><code>required_libraries</code></td><td><code>[]</code></td><td>Libraries it uses. The panel is disabled when one is not there.</td></tr>
+<tr><td><code>preferences</code></td><td><code>[]</code></td><td>The <a href="../concepts/preferences.html">preferences</a> it declares.</td></tr>
+<tr><td><code>application()</code></td><td></td><td>The <code>App</code> it shows.</td></tr>
+<tr><td><code>listen(signal, slot)</code></td><td></td><td>Connects a signal until the panel closes.</td></tr>
+<tr><td><code>stop_listening(signal, slot)</code></td><td></td><td>Disconnects one sooner, such as from the scene before.</td></tr>
+<tr><td><code>follow(signals, slot)</code></td><td></td><td>Makes a slot listen to these signals and no others, such as those of the items shown now. Call it on every refresh.</td></tr>
+<tr><td><code>set_subtitle(subtitle)</code></td><td></td><td>Adds to the title bar, as in "Bone List · 2 skins". <code>subtitle()</code> gives it.</td></tr>
+<tr><td><code>header_widgets()</code></td><td><code>[]</code></td><td>Widgets for the title bar, asked for once.</td></tr>
+<tr><td><code>state()</code></td><td><code>{}</code></td><td>What to remember, as JSON values.</td></tr>
+<tr><td><code>restore_state(state)</code></td><td>nothing</td><td>Given what <code>state()</code> gave.</td></tr>
+</tbody></table></div>
+
+<h2 id="writing">Writing a panel</h2>
+<pre><code>import skinned_alive
+from Qt import QtWidgets
+
+
+class ItemCountPanel(skinned_alive.Panel):
+    """Says how many items the scene has."""
+
+    identifier = "item_count"
+    label = "Item Count"
+
+    def __init__(self, application, parent=None):
+        super().__init__(application=application, parent=parent)
+        self._scene = None
+        self._label = QtWidgets.QLabel()
+        layout = QtWidgets.QVBoxLayout(self)
+        layout.addWidget(self._label)
+
+        self.listen(signal=application.scene_changed, slot=self._set_scene)
+        self._set_scene(application.scene())
+
+    def _set_scene(self, scene):
+        # -- The scene before is still there, so stop listening to it
+        if self._scene is not None:
+            self.stop_listening(signal=self._scene.item_added, slot=self._refresh)
+            self.stop_listening(signal=self._scene.item_removed, slot=self._refresh)
+        self._scene = scene
+        self.listen(signal=scene.item_added, slot=self._refresh)
+        self.listen(signal=scene.item_removed, slot=self._refresh)
+        self._refresh()
+
+    def _refresh(self, *args):
+        self._label.setText(f"{len(self._scene.all_items())} items")</code></pre>
+<div class="callout info"><strong>Use listen</strong><p>Closing a panel destroys it. A signal connected with <code>listen</code> is disconnected then; one connected directly would go on calling a widget which is gone.</p></div>
+
+<h2 id="host">The panel host</h2>
+<p><code>SkinnedAliveWidget</code>, which holds the whole interface, has one <code>PanelHost</code>, in <code>ui/widgets/panel_host.py</code>. It makes the docks, puts the panels in the menus, and saves the layout, which <code>SkinnedAliveWindow</code> asks for when it closes.</p>
+<pre><code>host = window.centralWidget().panel_host
+panel = host.open("item_count")                 # where it was last, or its default
+host.open("item_count", floating=True)          # the same panel, now floating
+host.panels()                                   # [panel]
+host.close(panel)</code></pre>
+<ul>
+    <li>A panel which raises while it is made is logged, and <code>open</code> gives <code>None</code>.</li>
+    <li>The layout is kept in the <code>ui.layout</code> <a href="../concepts/preferences.html">preference</a>. A panel whose plugin is gone is left out when it is restored.</li>
+</ul>
+<h3 id="embedding">Inside another application</h3>
+<p>The whole interface is one widget, so it can go in any layout. Its panels dock and float as usual, but only dock inside it. Qt does not tell it when the window round it closes, so save the layout yourself.</p>
+<pre><code>widget = skinned_alive.SkinnedAliveWidget()
+layout.addWidget(widget)
+
+widget.save_layout()                            # before that window closes</code></pre>
+
+<h2 id="widgets">Widgets for panels</h2>
+<p><code>skinned_alive.ui.widgets.library</code> has widgets which know nothing of scenes. They take plain values and emit plain signals.</p>
+<ul>
+    <li><code>StackList</code>: named rows which can be dragged, renamed and made active. It only asks, so change the real thing and call <code>set_rows</code>. <code>set_rows</code> also takes labels, tool tips and icons for the rows. With <code>fits_rows</code> it is as tall as its rows, for several in one panel. <code>take_buttons()</code> gives its add and remove buttons, to put in a heading.</li>
+    <li><code>AlphaButton</code>: a number from 0 to 1, with a slider while the mouse is on it. Drag it, or click it to mute. A whole edit ends in one <code>committed</code>.</li>
+    <li><code>SearchField</code>: emits <code>search_changed</code> once the typing pauses.</li>
+    <li><code>FlatIconButton</code>: a small icon button, for a title bar or a row.</li>
+    <li><code>VerticalTabWidget</code>: pages with a column of names, which read upwards, to choose between them. Each is made when it is first shown.</li>
+    <li><code>PanelHeader</code>: the title bar the host gives every panel.</li>
+</ul>
+<p><code>ToggleColumnDelegate</code>, in <code>ui/widgets/supporting/toggle_column_delegate.py</code>, draws a column of a view as an on and off icon, such as a lock. Clicking it does not select the row. A cell with no check state is left empty.</p>
+<p><code>build_item_menu(item)</code>, in <code>ui/widgets/item_menu.py</code>, gives the right-click menu of an item. Use it wherever a panel shows items, so that they have the same menu everywhere.</p>
+
+<h2 id="builtin">Built-in panels</h2>
+<div class="grid c3">
+    <a class="card" href="../plugins/panels/about.html"><h3>about</h3><p>The version, and a link to the project.</p></a>
+    <a class="card" href="../plugins/panels/bone-list.html"><h3>bone_list</h3><p>Every bone, with its influence and its lock.</p></a>
+    <a class="card" href="../plugins/panels/explorer.html"><h3>explorer</h3><p>Every item in the scene, as a tree.</p></a>
+    <a class="card" href="../plugins/panels/skin-layers.html"><h3>skin_layers</h3><p>The weight layers of the skins being worked on.</p></a>
+    <a class="card" href="../plugins/panels/traits.html"><h3>traits</h3><p>The widgets of the traits of one item.</p></a>
+    <a class="card" href="../plugins/panels/preferences.html"><h3>preferences</h3><p>Every setting which the plugins declare.</p></a>
+    <a class="card" href="../plugins/panels/shortcuts.html"><h3>shortcuts</h3><p>What every key does, and choosing others.</p></a>
+    <a class="card" href="../plugins/panels/transform-layers.html"><h3>transform_layers</h3><p>The transform layers of the scene.</p></a>
+    <a class="card" href="../plugins/panels/weight-editor.html"><h3>weight_editor</h3><p>The weights of the selected vertices, as numbers.</p></a>
+</div>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

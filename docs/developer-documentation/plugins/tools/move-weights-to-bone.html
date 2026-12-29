@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>move_weights_to_bone · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>move_weights_to_bone</code></h1>
+    <p class="lead">Gives all of the weight of the selected bones to another bone, and leaves every other bone as it is.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>move_weights_to_bone</code></dd></div><div><dt>Class</dt><dd><code>MoveWeightsToBoneTool</code></dd></div><div><dt>Label</dt><dd>Move Weights To Bone</dd></div><div><dt>Reads</dt><dd>the <code>bones</code> selection, and the <code>vertices</code> selection or every visible skin without one</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/move_weights_to_bone.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/move-weights-to-bone.html">Move Weights To Bone</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Move To Bone</td><td>Moves the weights of the selected bones to the destination, on every layer, as one <span class="badge undo">Move weights to bone</span> step</td></tr>
+<tr><td>Right-click, Set Destination Bone</td><td>Makes the bone which was selected last the destination. This is not recorded</td></tr>
+<tr><td>Right-click, Clear Destination Bone</td><td>Forgets it</td></tr>
+</table>
+<p>On each vertex the destination gains what the selected bones had, so 0.3 and 0.2 moved onto 0.1 gives 0.6. The selected bones stay in the skin with no weight. If the destination is selected as well, it is not counted as one of them. A skin which does not use the destination has it added, if it gains any weight there.</p>
+<p>The destination is forgotten when another scene is opened.</p>
+<div class="callout rule"><strong>Locks</strong><p>If any of the weights to move are locked, or the destination is locked where they would go, then nothing is moved and the message says so.</p></div>
+
+<h2 id="example">Example</h2>
+<pre><code>tool = app.tool(&quot;move_weights_to_bone&quot;)
+app.selection().select_items(items=[arm])
+tool.set_destination()
+app.selection().select_items(items=[twist_1, twist_2])
+tool.move()
+
+# -- Or without the tool
+skinning = skinned_alive.library(&quot;skinning&quot;)
+moved, held_back = skinning.move_weights(
+    found=skinning.selected_or_visible_skins(scene=app.scene()),
+    bones=[twist_1, twist_2],
+    receiver=arm,
+)</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>MoveWeightsToBoneTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/move_weights_to_bone.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:move_weights_to_bone -->
+<div class="member" id="MoveWeightsToBoneTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Starts with no destination.</div></div>
+<div class="member" id="MoveWeightsToBoneTool.set_destination"><span class="flags"></span><div class="sig"><span class="n">set_destination</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Makes the bone which was selected last the destination, which is not recorded.</div></div>
+<div class="member" id="MoveWeightsToBoneTool.clear_destination"><span class="flags"></span><div class="sig"><span class="n">clear_destination</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Forgets the destination.</div></div>
+<div class="member" id="MoveWeightsToBoneTool.destination"><span class="flags"></span><div class="sig"><span class="n">destination</span>() → <span class="r">Any</span></div><div class="desc">Gives the bone which the weights go to. <span class="returns">Returns: The bone item, or <code>None</code> if there is none or it has been deleted.</span></div></div>
+<div class="member" id="MoveWeightsToBoneTool.move"><span class="flags"></span><div class="sig"><span class="n">move</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Gives the weights of the selected bones to the destination, on every layer, as one undo step. This is for the selected vertices, or for all of them on every visible skin when none are selected. If any of the weights are locked then nothing is moved.</div></div>
+<div class="member" id="MoveWeightsToBoneTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="MoveWeightsToBoneTool.destination_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">destination_changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/skin.html">skin trait</a> <a class="btn" href="bone-creation.html">bone_creation tool</a> <a class="btn" href="vertex-locks.html">vertex_locks tool</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

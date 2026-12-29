@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skin Lerp · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-skinning">Skinning tool</div>
+    <h1>Skin Lerp</h1>
+    <p class="lead">Blends the selected vertices between the weights of two others, with a slider.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Skinning domain (<kbd>3</kbd>), under Lerp</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None for setting the two vertices to begin with. <a href="../shortcuts.html#change">Give them keys</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The vertices to change</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>The active <a href="../panels/skin-layers.html">skin layer</a> of each mesh</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step for each drag</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/skin_lerp/clip.webp" alt="Skin Lerp" loading="lazy"></figure>
+<ol class="steps">
+    <li><span>Select a vertex, right-click the slider and choose <strong>Set First Vertex</strong>.</span></li>
+    <li><span>Select another, and choose <strong>Set Second Vertex</strong>.</span></li>
+    <li><span>Select the vertices to change.</span></li>
+    <li><span>Drag the slider up towards the first vertex, or down towards the second.</span></li>
+</ol>
+<p>The mesh follows while you drag. The right-click menu also clears each of the two.</p>
+<div class="callout tip"><strong>Quicker with keys</strong><p>If you use this a lot, give keys to setting the first and second vertex in the <a href="../shortcuts.html">Shortcuts panel</a>.</p></div>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/copy-paste-weights.html">Copy and Paste Weights</a> <a class="btn" href="../tools/gradient-stroke.html">Gradient Stroke</a> <a class="btn" href="../tools/smooth-selected.html">Smooth Selected</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

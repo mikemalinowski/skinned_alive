@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mirror_transforms · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>mirror_transforms</code></h1>
+    <p class="lead">Mirrors a pose across to the other side, or an item to its own mirror image.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>mirror_transforms</code></dd></div><div><dt>Class</dt><dd><code>MirrorTransformsTool</code></dd></div><div><dt>Label</dt><dd>Mirror Transforms</dd></div><div><dt>Reads</dt><dd>the selected items</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/mirror_transforms.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/mirror-transforms.html">Mirror Transforms</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>The other side is found by name, such as <code>arm_l</code> and <code>arm_r</code>. It works on the active transform layer, as one undo step.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Mirror Across</td><td>Gives the other side the mirror of the selected items</td></tr>
+<tr><td>Mirror Self</td><td>Moves the selected items to their own mirror image</td></tr>
+<tr><td>Mirror Space</td><td>Whether the plane is that of the world or of each item's parent</td></tr>
+<tr><td>Mirror Style</td><td><b>Behaviour</b> turns both sides alike, so the same rotation bends both the same way. <b>Orientation</b> keeps the axes pointing the same way in the world</td></tr>
+<tr><td>Mirror Plane</td><td>The plane to mirror across</td></tr>
+</table>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has the bones arm_l and arm_r
+app.selection().select_items([arm_l])
+app.tool("mirror_transforms").mirror_across()</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>MirrorTransformsTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/mirror_transforms.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:mirror_transforms -->
+<div class="member" id="MirrorTransformsTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Registers what the user can choose keys for.</div></div>
+<div class="member" id="MirrorTransformsTool.mirror_across"><span class="flags"></span><div class="sig"><span class="n">mirror_across</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Mirrors each selected item onto its counterpart. Where both are selected neither is changed, as which should win would be a guess.</div></div>
+<div class="member" id="MirrorTransformsTool.mirror_self"><span class="flags"></span><div class="sig"><span class="n">mirror_self</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Moves each selected item to its own mirror image.</div></div>
+<div class="member" id="MirrorTransformsTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/transform.html">transform trait</a> <a class="btn" href="mirror-weights.html">mirror_weights</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>transparent · Skin layer plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-layer">Skin layer plugin</div>
+    <h1><code>transparent</code></h1>
+    <p class="lead">Uses each vertex's total weight on the layer as its opacity, capped at 1. A vertex painted to 0.3 is 30% this layer and 70% the layers below.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>transparent</code></dd></div><div><dt>Class</dt><dd><code>TransparentLayer</code></dd></div><div><dt>Used with</dt><dd><code>skin.add_layer(name, "transparent")</code></dd></div></div>
+
+<figure class="diagram">
+<svg viewBox="0 0 900 210" width="900">
+    <line x1="60" y1="170" x2="470" y2="170" stroke="#3b4757"/><line x1="60" y1="30" x2="60" y2="170" stroke="#3b4757"/>
+    <text x="60" y="190" fill="#5d6879" font-size="11" text-anchor="middle">0</text><text x="320" y="190" fill="#5d6879" font-size="11" text-anchor="middle">1</text><text x="460" y="190" fill="#5d6879" font-size="11" text-anchor="middle">1.5</text>
+    <text x="50" y="44" fill="#5d6879" font-size="11" text-anchor="end">1</text><text x="50" y="174" fill="#5d6879" font-size="11" text-anchor="end">0</text>
+    <path d="M60 170 L320 40 L460 40" stroke="#a3e635" stroke-width="3" fill="none"/>
+    <text x="265" y="206" fill="#8b97a9" font-size="11.5" text-anchor="middle">total weight of a vertex on the layer</text>
+    <text x="540" y="70" fill="#bef264" font-size="14" class="mono" font-weight="700">opacity(totals)</text>
+    <text x="540" y="96" fill="#d9dfe8" font-size="13" class="mono">= np.minimum(totals, 1.0)</text>
+    <text x="540" y="130" fill="#8b97a9" font-size="12">then scaled by the layer's alpha</text>
+</svg>
+<figcaption>Opacity, before alpha, against a vertex's total weight on the layer. Compare both types on the <a href="../../factories/skin-layers.html#types">skin layers page</a>.</figcaption>
+</figure>
+
+
+<h2 id="overview">Overview</h2>
+<p>The layer for <strong>soft blends</strong>: painting more weight makes the layer show through more, like painting with a soft brush on a transparent paint layer.</p>
+<pre class="plain"><code>opacity(total) = min(total, 1)                   then × alpha
+combined       = below × (1 − opacity) + normalised(layer) × opacity</code></pre>
+<div class="callout warn"><strong>Do not normalise it</strong><p>Normalising a transparent layer makes every painted vertex total 1, which makes it fully opaque wherever it has weight: an override layer in effect.</p></div>
+
+
+<h2 id="example">Example</h2>
+<pre><code>import skinned_alive
+
+scene = skinned_alive.Scene()
+body = scene.add_item(&quot;mesh&quot;)
+body.set_faces(vertex_positions=[[0, 0, 0], [1, 0, 0], [1, 1, 0]], faces=[[0, 1, 2]])
+a = scene.add_item(&quot;bone&quot;); b = scene.add_item(&quot;bone&quot;)
+stack = scene.add_item(&quot;deformer_stack&quot;); body.add_child(stack)
+skin = scene.add_item(&quot;skin&quot;); stack.add_deformer(skin)
+skin.add_bone(a); skin.add_bone(b)
+skin.set_weights([[1, 0], [1, 0], [1, 0]])
+
+skin.add_layer(&quot;soften&quot;, &quot;transparent&quot;)
+skin.set_vertex_weights(2, [0, 0.3], layer_name=&quot;soften&quot;)
+skin.resolved_weights_array()[2]                         # [0.7, 0.3]</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-layer">
+    <header>
+        <h3>TransparentLayer <span class="badge layer">SkinLayer</span></h3>
+        <div class="path">skinned_alive/extensions/traits/plugins/skin/layers/transparent.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/skin-layers.html#contract">SkinLayer</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:skin_layers:transparent -->
+<div class="member" id="TransparentLayer.opacity"><span class="flags"></span><div class="sig"><span class="n">opacity</span>(<span class="p">totals</span>: <span class="t">NDArray[float32]</span>) → <span class="r">NDArray</span></div><div class="desc">Returns the total weight of each vertex as its opacity, capped at 1.0. <span class="returns">Returns: An array of the same shape holding the opacity of each vertex.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../factories/skin-layers.html">Skin layers factory</a> <a class="btn" href="../traits/skin.html">skin trait</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

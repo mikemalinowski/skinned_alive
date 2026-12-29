@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forward Flood · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-skinning">Skinning tool</div>
+    <h1>Forward Flood</h1>
+    <p class="lead">Gives each selected vertex to one of the selected bones. It is a quick start for a spine or a tail.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Skinning domain (<kbd>3</kbd>), under Forward</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The bones of the chain, and the vertices</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>The active <a href="../panels/skin-layers.html">skin layer</a> of each mesh</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/forward_flood/clip.webp" alt="Forward Flood" loading="lazy"></figure>
+<ol class="steps">
+    <li><span>Select the bones of the chain, and the vertices round them.</span></li>
+    <li><span>Choose the <strong>Forward Axis</strong>, which is the axis of the bones that points down the chain.</span></li>
+    <li><span>Press <strong>Forward Flood</strong>.</span></li>
+    <li><span><a href="../tools/smooth-selected.html">Smooth</a> the result, to blend where the bones meet.</span></li>
+</ol>
+<p>Each bone has a plane through it, facing along the forward axis. A vertex goes to the last bone it is in front of.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Forward Axis</td><td>The axis which points from each bone to the next</td></tr>
+<tr><td>Forward Offset</td><td>Moves the planes along that axis, in the units of the scene. Above 0 is down the chain, and below 0 is back up. While you drag, a plane at each bone shows where. Double-click for 0</td></tr>
+</tbody>
+</table></div>
+<div class="clips">
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/forward_flood_axis/clip.webp" alt="Forward Axis" loading="lazy"><figcaption><strong>Forward Axis</strong>. It has to point down the chain.</figcaption></figure>
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/forward_flood_offset/clip.webp" alt="Forward Offset" loading="lazy"><figcaption><strong>Forward Offset</strong>. Where the mesh is divided.</figcaption></figure>
+</div>
+<div class="callout warn"><strong>If nearly everything goes to one bone</strong><p>The axis points the wrong way. Try its opposite, such as -Y in place of +Y.</p></div>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/smooth-selected.html">Smooth Selected</a> <a class="btn" href="../tools/tube-skin.html">Tube Skin</a> <a class="btn" href="../tools/flood-line.html">Flood Line</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

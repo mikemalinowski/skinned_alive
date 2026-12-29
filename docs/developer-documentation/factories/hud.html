@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hud elements factory · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow">Factories</div>
+    <h1>Hud elements</h1>
+    <p class="lead">The controls and readouts drawn over a viewport, such as the one which turns the camera. Each says which side it belongs to, and the viewport lines them up.</p>
+</div>
+
+<div class="facts">
+    <div><dt>Base class</dt><dd><code>skinned_alive.HudElement</code></dd></div>
+    <div><dt>Factory</dt><dd><code>HudElementFactory</code> · <code>hud_element_factory()</code></dd></div>
+    <div><dt>Folder</dt><dd><code>extensions/hud/plugins</code></dd></div>
+    <div><dt>Versioning</dt><dd>same identifier → highest <code>priority</code> wins</dd></div>
+    <div><dt>Built in</dt><dd>2</dd></div>
+</div>
+
+<h2 id="camera-control">The camera control</h2>
+<p><code>camera_control</code> is in the bottom left. Its source is <code>extensions/hud/plugins/camera_control.py</code>.</p>
+<ul>
+    <li><strong>Axis buttons</strong>, with labels and borders in red for X, green for Y and blue for Z, look along their axis in orthographic. <code>+X</code> looks from +X. From above, -Z is up on the screen, and from below, +Z.</li>
+    <li>A button starts to light up within 45° of its axis. Its body blends into its colour, the more the nearer the camera is, and has all of it when the camera looks right along the axis.</li>
+    <li><strong>Persp / Ortho</strong> changes between the two without turning the camera.</li>
+    <li><strong>The globe</strong> turns with the world. Drag it, or drag from the buttons, to orbit. Clicking a dot looks along that axis.</li>
+</ul>
+<p>Orbiting always goes back to perspective, also with <kbd>alt</kbd> held. The moves themselves are in <a href="../concepts/viewport.html#camera"><code>viewport.navigation</code></a>.</p>
+
+<h2 id="messages">Messages</h2>
+<p><code>messages</code> is at the bottom in the middle. It shows the last thing a tool said with <code>send_message</code>, then fades away. Its source is <code>extensions/hud/plugins/messages.py</code>.</p>
+<table>
+<thead><tr><th>Kind</th><th>Colour</th><th>Stays for</th></tr></thead>
+<tbody>
+<tr><td><code>MessageKind.REFUSAL</code></td><td><code>#f0a050</code></td><td>5 seconds</td></tr>
+<tr><td><code>MessageKind.PARTIAL</code></td><td><code>#e8d27a</code></td><td>5 seconds</td></tr>
+<tr><td><code>MessageKind.SUCCESS</code></td><td><code>#d8d8d8</code></td><td>2.5 seconds</td></tr>
+</tbody>
+</table>
+<p>Every message is also in the log, and the element never takes the mouse.</p>
+
+<h2 id="contract">The HudElement contract</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Default</th><th>What it is for</th></tr></thead>
+<tbody>
+<tr><td><code>identifier</code></td><td><code>""</code></td><td>The name of the element, for <code>viewport.hud.element()</code>.</td></tr>
+<tr><td><code>priority</code></td><td><code>0</code></td><td>Replaces an element of the same identifier: highest wins.</td></tr>
+<tr><td><code>location</code></td><td><code>"bottom"</code></td><td>The side it is on: <code>"top"</code>, <code>"bottom"</code>, <code>"left"</code> or <code>"right"</code>.</td></tr>
+<tr><td><code>alignment</code></td><td><code>"left"</code></td><td>Which end of that side: <code>"left"</code>, <code>"centre"</code> or <code>"right"</code> along the top and bottom, and <code>"top"</code>, <code>"centre"</code> or <code>"bottom"</code> down the sides.</td></tr>
+<tr><td><code>order</code></td><td><code>100</code></td><td>Elements in the same place go from the lowest to the highest, left to right or top to bottom.</td></tr>
+<tr><td><code>size()</code></td><td>must be written</td><td>The width and height it needs, in logical pixels.</td></tr>
+<tr><td><code>build()</code></td><td>must be written</td><td>Creates and returns its pygfx objects, in pixels from its own top left with y going down.</td></tr>
+<tr><td><code>update()</code></td><td>does nothing</td><td>Changes them before a frame, when the camera moved or <code>request_update()</code> was called.</td></tr>
+<tr><td><code>is_visible()</code></td><td><code>True</code></td><td>What is not visible takes up no room.</td></tr>
+<tr><td><code>contains(x, y)</code></td><td>all of <code>size()</code></td><td>Where it takes the mouse.</td></tr>
+<tr><td><code>pointer_event(event)</code></td><td><code>False</code></td><td>What the mouse does. Return True to keep a press.</td></tr>
+<tr><td><code>destroy()</code></td><td>does nothing</td><td>Lets go of any signals when the viewport closes.</td></tr>
+</tbody></table></div>
+<p>The rows along the top and bottom have the corners, and the columns down the sides fit between them. An element which fails is logged and left out, and the rest still work.</p>
+
+<h2 id="writing">Writing a hud element</h2>
+<p>This adds a button to the top right, which frames the whole scene:</p>
+<pre><code>import skinned_alive
+from skinned_alive.viewport import hud_shapes
+
+
+class FrameButton(skinned_alive.HudElement):
+    identifier = "frame_button"
+    location = "top"
+    alignment = "right"
+
+    def size(self):
+        return 50, 18
+
+    def build(self):
+        self.buttons = hud_shapes.Buttons(
+            rectangles=[(0, 0, 50, 18)],
+            labels=["Frame"],
+        )
+        return self.buttons.world_objects()
+
+    def pointer_event(self, event):
+        if event.type == "pointer_down" and event.button == 1:
+            self.viewport().frame_all(keep_direction=True)
+            return True
+        return False</code></pre>
+<p><code>skinned_alive.viewport.hud_shapes</code> has buttons and text which match the rest of the interface. For a material of your own, pass it <code>**hud_shapes.ON_TOP</code>, or the scene may hide it.</p>
+
+<h2 id="mouse">The mouse</h2>
+<p>Elements get the mouse before the tools and the camera. One which returns True for a <code>pointer_down</code> is given everything up to the release, and none of that reaches a tool, so clicking a button never selects what is behind it. A press with <kbd>alt</kbd> held is always for the camera, and so is the wheel.</p>
+
+<h2 id="why">Why not Qt widgets?</h2>
+<p>A canvas can draw straight to the screen, which is a lot faster than giving each frame to Qt. Nothing from Qt can be on top of it then, so elements are drawn with pygfx, which works either way.</p>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../api/extensions.html#HudElement">HudElement reference</a> <a class="btn" href="../concepts/viewport.html">The viewport</a> <a class="btn" href="drawables.html">Drawables factory</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

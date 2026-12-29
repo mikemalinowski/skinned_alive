@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>create_skin · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>create_skin</code></h1>
+    <p class="lead">Gives a mesh its first weights, or binds a skinned one again.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>create_skin</code></dd></div><div><dt>Class</dt><dd><code>CreateSkinTool</code></dd></div><div><dt>Label</dt><dd>Create Skin</dd></div><div><dt>Reads</dt><dd>the <code>bones</code> selection</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/create_skin/tool.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/create-skin.html">Create Skin</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>The mesh is bound to the selected bones, or to every bone when none are selected. It is solved in the background, and the scene is only touched once the weights are ready, as one undo step. Binding again replaces the base weights and empties the layers above, so it is refused when anything is locked. The mesh is bound at the bind pose, and the transform layers are left as they were, so a posed skeleton deforms it at once. While the voxels are shown the bind pose is shown too.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Create Skin</td><td>Opens the window, which has the mesh, the method and its settings</td></tr>
+<tr><td>Solve Again</td><td>Replaces the last solve, until something other than the selection changes</td></tr>
+<tr><td>Show Voxels</td><td>Shows the cells which Geodesic Voxel measures through, blue on the surface and red inside</td></tr>
+</table>
+
+<h2 id="methods">Methods</h2>
+<table>
+<tr><th>Method</th><th>How it works</th><th>Settings</th></tr>
+<tr><td>Geodesic Voxel</td><td>Measures from each bone through the inside of the mesh, so legs which nearly touch stay apart</td><td><b>Resolution</b>: cells along the longest side. Raise it when Show Voxels shows two limbs joined. <b>Alpha</b>: higher takes less from distant bones. Changing it after a solve solves again at once</td></tr>
+<tr><td>Linear Distance</td><td>Measures from each bone straight through the air</td><td><b>Falloff</b>: higher is stiffer</td></tr>
+<tr><td>Copy from Mesh</td><td>Takes the weights at the closest place on another mesh, and its bones</td><td><b>Max distance</b>: past this, the nearest vertex is used. <b>Skip back faces</b>: leaves out surfaces which face the other way</td></tr>
+</table>
+<p>Distances are measured against the diagonal of the mesh's bounds, so alpha does the same at any scale. Each vertex keeps its strongest bones, up to the influence limit.</p>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has a mesh, body, and some bones
+tool = app.tool("create_skin")
+tool.solve(mesh=body)
+
+# Only a script needs to wait. The app carries on while it solves.
+tool.wait()</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>CreateSkinTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/create_skin/tool.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:create_skin -->
+<div class="member" id="CreateSkinTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Starts with nothing solved.</div></div>
+<div class="member" id="CreateSkinTool.meshes"><span class="flags"></span><div class="sig"><span class="n">meshes</span>() → <span class="r">list</span></div><div class="desc">Gives the meshes which can be given a skin. <span class="returns">Returns: Every mesh, with the ones the user most likely means first: those with selected vertices, those which are selected, and those with no skin.</span></div></div>
+<div class="member" id="CreateSkinTool.joints"><span class="flags"></span><div class="sig"><span class="n">joints</span>() → <span class="r">list</span></div><div class="desc">Gives the bones which are given weight. <span class="returns">Returns: The selected bones, or every bone when there are none.</span></div></div>
+<div class="member" id="CreateSkinTool.source"><span class="flags"></span><div class="sig"><span class="n">source</span>() → <span class="r">Any</span></div><div class="desc">Gives the mesh to copy from. <span class="returns">Returns: The mesh item, or <code>None</code> when none has been chosen or it has been deleted.</span></div></div>
+<div class="member" id="CreateSkinTool.set_source"><span class="flags"></span><div class="sig"><span class="n">set_source</span>(<span class="p">mesh</span>: <span class="t">Any</span>) → <span class="r">None</span></div><div class="desc">Chooses the mesh to copy from.</div></div>
+<div class="member" id="CreateSkinTool.problem"><span class="flags"></span><div class="sig"><span class="n">problem</span>(<span class="p">mesh</span>: <span class="t">Any</span>) → <span class="r">str</span></div><div class="desc">Says why a mesh can not be solved with the settings as they are. <span class="returns">Returns: The reason, or empty when it can be.</span></div></div>
+<div class="member" id="CreateSkinTool.solve"><span class="flags"></span><div class="sig"><span class="n">solve</span>(<span class="p">mesh</span>: <span class="t">Any</span>, <span class="p">replaces</span>: <span class="t">bool</span> = <span class="d">False</span>) → <span class="r">bool</span></div><div class="desc">Starts to solve a mesh in the background. <span class="returns">Returns: <code>True</code> if it started.</span></div></div>
+<div class="member" id="CreateSkinTool.solve_again"><span class="flags"></span><div class="sig"><span class="n">solve_again</span>(<span class="p">*args</span>) → <span class="r">bool</span></div><div class="desc">Replaces the last solve, with the settings and the selected bones as they are now. <span class="returns">Returns: <code>True</code> if it started.</span></div></div>
+<div class="member" id="CreateSkinTool.can_solve_again"><span class="flags"></span><div class="sig"><span class="n">can_solve_again</span>() → <span class="r">bool</span></div><div class="desc">Says whether the last thing which was done to the scene was a solve. <span class="returns">Returns: <code>True</code> if it was. Selecting something else makes no difference.</span></div></div>
+<div class="member" id="CreateSkinTool.follow_alpha"><span class="flags"></span><div class="sig"><span class="n">follow_alpha</span>() → <span class="r">None</span></div><div class="desc">Solves again if alpha is not what the last voxel solve was given, which is quick as the slow part has been kept.</div></div>
+<div class="member" id="CreateSkinTool.is_solving"><span class="flags"></span><div class="sig"><span class="n">is_solving</span>() → <span class="r">bool</span></div><div class="desc">Says whether something is being solved. <span class="returns">Returns: <code>True</code> if it is.</span></div></div>
+<div class="member" id="CreateSkinTool.progress"><span class="flags"></span><div class="sig"><span class="n">progress</span>() → <span class="r">float</span></div><div class="desc">Gives how much of the solve is done. <span class="returns">Returns: From 0 to 1.</span></div></div>
+<div class="member" id="CreateSkinTool.cancel"><span class="flags"></span><div class="sig"><span class="n">cancel</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Stops solving. The scene has not been changed yet.</div></div>
+<div class="member" id="CreateSkinTool.wait"><span class="flags"></span><div class="sig"><span class="n">wait</span>() → <span class="r">None</span></div><div class="desc">Waits for the solve and then uses it, for a script which has nothing else to do.</div></div>
+<div class="member" id="CreateSkinTool.shows_voxels"><span class="flags"></span><div class="sig"><span class="n">shows_voxels</span>() → <span class="r">bool</span></div><div class="desc">Says whether the voxels are shown. <span class="returns">Returns: <code>True</code> if they are, or will be once they are ready.</span></div></div>
+<div class="member" id="CreateSkinTool.toggle_voxels"><span class="flags"></span><div class="sig"><span class="n">toggle_voxels</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Shows or hides the voxels of the last solve, or of the mesh which would be solved. The bind pose is shown along with them, as that is what they fill.</div></div>
+<div class="member" id="CreateSkinTool.show_window"><span class="flags"></span><div class="sig"><span class="n">show_window</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Opens the window with the settings.</div></div>
+<div class="member" id="CreateSkinTool.window_closed"><span class="flags"></span><div class="sig"><span class="n">window_closed</span>() → <span class="r">None</span></div><div class="desc">Stops solving, and drops what is kept to solve quickly unless it is shown. The window calls this.</div></div>
+<div class="member" id="CreateSkinTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<div class="member" id="CreateSkinTool.note_history"><span class="flags"></span><div class="sig"><span class="n">note_history</span>(<span class="p">stack</span>: <span class="t">Any</span>) → <span class="r">None</span></div><div class="desc">Notes that something was done, undone or redone, unless it only changed what is selected. Saving the scene tells this too, but is none of them.</div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="CreateSkinTool.changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/skin.html">skin trait</a> <a class="btn" href="build-chain.html">build_chain</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

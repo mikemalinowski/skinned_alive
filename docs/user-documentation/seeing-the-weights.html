@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seeing the weights · Skinned Alive</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">The interface</div>
+    <h1>Seeing the weights</h1>
+    <p class="lead">The same weights can be drawn in several ways, as each makes a different problem easy to spot. The buttons are above the viewport.</p>
+</div>
+
+
+<h2 id="which">Which one to use</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>To see</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>How far one bone reaches, and how smoothly it fades</td><td><strong>Stepped Bands</strong>, which is on to begin with, or <strong>Contours</strong></td></tr>
+<tr><td>Stray weights which are too small to see</td><td><strong>Any Weight</strong></td></tr>
+<tr><td>Which bone is in charge of each part</td><td><strong>Territories</strong></td></tr>
+<tr><td>How bones share a joint</td><td><strong>Share Dots</strong> or <strong>All Bones</strong></td></tr>
+<tr><td>The shape, and how it bends</td><td><strong>Shaded Untextured</strong></td></tr>
+<tr><td>Where a skin layer shows</td><td><strong>Layer Mask</strong></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="one-bone">One bone</h2>
+<p>These show the bone you selected last. Middle click another to change it.</p>
+<div class="clips">
+<figure class="clip"><img src="../../skinned_alive/extensions/help/plugins/mesh_weight_bands/clip.webp" alt="Stepped Bands" loading="lazy"><figcaption><strong>Stepped Bands</strong>. One flat colour for each step of the weight, with a bold line at half. Grey is no weight. Uneven edges show where the weights are not smooth.</figcaption></figure>
+<figure class="clip"><img src="../../skinned_alive/extensions/help/plugins/mesh_weight_contours/clip.webp" alt="Contours" loading="lazy"><figcaption><strong>Contours</strong>. The lines of a map. The bold line is at half, and the white line goes round everything the bone moves. The closer the lines, the faster the weight changes.</figcaption></figure>
+<figure class="clip"><img src="../../skinned_alive/extensions/help/plugins/mesh_selected_bone_weights/clip.webp" alt="Selected Bone" loading="lazy"><figcaption><strong>Selected Bone</strong>. How much the bone moves each vertex, along the heat ramp, with light on the shape.</figcaption></figure>
+<figure class="clip"><img src="../../skinned_alive/extensions/help/plugins/mesh_selected_bone_weights_constant/clip.webp" alt="Selected Bone (Constant)" loading="lazy"><figcaption><strong>Selected Bone (Constant)</strong>. The same with no light, so each colour is exactly that of the heat ramp.</figcaption></figure>
+<figure class="clip"><img src="../../skinned_alive/extensions/help/plugins/mesh_any_bone_weight/clip.webp" alt="Any Weight" loading="lazy"><figcaption><strong>Any Weight</strong>. Red for every vertex the bone has any weight on, however little, and navy for the rest.</figcaption></figure>
+</div>
+
+<h2 id="every-bone">Every bone</h2>
+<div class="clips">
+<figure class="clip"><img src="../../skinned_alive/extensions/help/plugins/mesh_bone_colours/clip.webp" alt="All Bones" loading="lazy"><figcaption><strong>All Bones</strong>. A colour for each bone, blended by weight. Shows the reach of all of them at once.</figcaption></figure>
+<figure class="clip"><img src="../../skinned_alive/extensions/help/plugins/mesh_bone_territories/clip.webp" alt="Territories" loading="lazy"><figcaption><strong>Territories</strong>. The bone with the most weight at each place, as the countries of a map. Paler where it has less.</figcaption></figure>
+<figure class="clip"><img src="../../skinned_alive/extensions/help/plugins/mesh_bone_share_dots/clip.webp" alt="Share Dots" loading="lazy"><figcaption><strong>Share Dots</strong>. The strongest bone is all around, and the others are dots on it. The size of a dot is the share of its bone.</figcaption></figure>
+<figure class="clip"><img src="../../skinned_alive/extensions/help/plugins/mesh_bone_patterns/clip.webp" alt="Bone Patterns" loading="lazy"><figcaption><strong>Bone Patterns</strong>. A pattern for each bone as well as a colour, for when colours alone are hard to tell apart.</figcaption></figure>
+</div>
+
+<h2 id="other">Other surfaces</h2>
+<div class="clips">
+<figure class="clip"><img src="../../skinned_alive/extensions/help/plugins/mesh_shaded/clip.webp" alt="Shaded Untextured" loading="lazy"><figcaption><strong>Shaded Untextured</strong>. One plain colour. The clearest for judging the shape and how it bends.</figcaption></figure>
+<figure class="clip"><img src="../../skinned_alive/extensions/help/plugins/mesh_shaded_textured/clip.webp" alt="Shaded Textured" loading="lazy"><figcaption><strong>Shaded Textured</strong>. The textures of the materials, when the files they point to can be found.</figcaption></figure>
+<figure class="clip"><img src="../../skinned_alive/extensions/help/plugins/mesh_wireframe/clip.webp" alt="Wireframe" loading="lazy"><figcaption><strong>Wireframe</strong>. Only the edges, including those at the back. It can still be clicked and painted on.</figcaption></figure>
+<figure class="clip"><img src="../../skinned_alive/extensions/help/plugins/mesh_layer_mask/clip.webp" alt="Layer Mask" loading="lazy"><figcaption><strong>Layer Mask</strong>. White where the active skin layer shows, and black where it is hidden.</figcaption></figure>
+</div>
+
+<h2 id="problems">Problems</h2>
+<figure class="shot"><img src="../assets/images/over-limit.webp" alt="Vertices over the bone limit marks the vertices which have too many bones" loading="lazy"><figcaption><strong>Vertices over the bone limit</strong> marks the vertices which have too many bones</figcaption></figure>
+<p>The <a href="tools/bone-limit.html">Bone Per Vertex Limit</a> tool puts them right. The colours of the heat ramp, the number of steps and the width of the lines are in the <a href="preferences.html">preferences</a>.</p>
+
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files · Skinned Alive</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">The interface</div>
+    <h1>Files</h1>
+    <p class="lead">Work in .sa files, which keep everything, and use .fbx to go to and from other applications.</p>
+</div>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Format</th><th>Open</th><th>Save</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.sa</code></td><td>Yes</td><td>Yes, with Save</td><td>Everything, including the layers and locks. Use this while you work</td></tr>
+<tr><td><code>.fbx</code></td><td>Yes</td><td>Yes, with Export</td><td>Skeletons, meshes, skins, blendshapes and basic materials. The layers are combined on the way out</td></tr>
+<tr><td><code>.weights</code></td><td>With <a href="tools/weight-files.html">Load Weights File</a></td><td>With <a href="tools/weight-files.html">Save Weights File</a></td><td>Only the weights</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="menu">The File menu</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Entry</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>New</td><td>Starts an empty scene</td></tr>
+<tr><td>Open</td><td>Opens a file in place of the scene</td></tr>
+<tr><td>Open Recent</td><td>The last five files</td></tr>
+<tr><td>Import</td><td>Adds what is in a file to the scene. The same file can be imported twice</td></tr>
+<tr><td>Save</td><td>Saves the scene to its <code>.sa</code> file, asking for one if it has none</td></tr>
+<tr><td>Save As</td><td>Saves to another <code>.sa</code> file, and carries on in that one</td></tr>
+<tr><td>Export All</td><td>Writes everything to a file, <code>.fbx</code> to begin with</td></tr>
+<tr><td>Export Selected</td><td>Writes only what is selected</td></tr>
+</tbody>
+</table></div>
+<p>New and Open ask first when you have unsaved changes. Exporting does not count as saving, so you are still asked about your changes afterwards.</p>
+
+<h2 id="fbx">FBX</h2>
+<p>An FBX opens in its bind pose, with Y up and in centimetres.</p>
+<div class="callout warn"><strong>Do not export over your original</strong><p>Animation, constraints, cameras, lights, vertex colours and smoothing groups are not carried through. Export suggests a new name for this reason. Use the exported file for its skeleton and weights.</p></div>
+<p>With Maya, <strong>Stream as New Scene</strong> and <strong>Pull Skin</strong> bring a character here and put the weights back without a file to look after. See <a href="tools/live-stream.html">Live Stream</a>.</p>
+
+<h2 id="textures">Textures</h2>
+<p>Textures are shown when the files they point to can be found. Choose <strong>Shaded Textured</strong> above the viewport.</p>
+<figure class="shot"><img src="../assets/images/textures.webp" alt="A textured giraffe with its skeleton drawn over it" loading="lazy"><figcaption>A textured giraffe with its skeleton drawn over it</figcaption></figure>
+
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>

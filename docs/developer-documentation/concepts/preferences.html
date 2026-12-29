@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preferences · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-runtime">Concepts</div>
+    <h1>Preferences</h1>
+    <p class="lead">Colours, sizes and tool settings that a user may want to change are preferences. Plugins declare them with a default; the user's changes are stored on disk with scribble and found again next session.</p>
+</div>
+
+<div class="facts">
+    <div><dt>Module</dt><dd><code>skinned_alive.preferences</code></dd></div>
+    <div><dt>Storage</dt><dd>scribble, id <code>skinned_alive_01</code></dd></div>
+    <div><dt>Declared by</dt><dd>a plugin's <code>preferences</code> list</dd></div>
+    <div><dt>Signal</dt><dd><code>Preferences.changed(identifier)</code></dd></div>
+</div>
+
+<h2 id="layers">Where a value comes from</h2>
+<figure class="diagram">
+<svg viewBox="0 0 960 260" width="960">
+    <defs><marker id="p1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <g font-size="12.5">
+        <rect x="20" y="30" width="260" height="70" rx="12" fill="rgba(251,146,60,0.12)" stroke="#fb923c" stroke-width="1.5"/>
+        <text x="40" y="58" fill="#fdba74" font-weight="700">1 · stored value</text>
+        <text x="40" y="80" fill="#8b97a9" font-size="11.5">set_preference(…) wrote it to disk</text>
+        <rect x="20" y="110" width="260" height="70" rx="12" fill="rgba(167,139,250,0.1)" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="40" y="138" fill="#c4b5fd" font-weight="700">2 · declared default</text>
+        <text x="40" y="160" fill="#8b97a9" font-size="11.5">a plugin's preferences = […]</text>
+        <rect x="20" y="190" width="260" height="56" rx="12" fill="#161b23" stroke="#3b4757" stroke-dasharray="4 3"/>
+        <text x="40" y="214" fill="#d9dfe8" font-weight="700">3 · fallback argument</text>
+        <text x="40" y="234" fill="#8b97a9" font-size="11.5">get_preference(id, fallback)</text>
+
+        <rect x="400" y="100" width="230" height="90" rx="12" fill="#161b23" stroke="#cbd5e1"/>
+        <text x="515" y="134" fill="#f3f6fa" font-weight="700" text-anchor="middle" class="mono">get_preference(id)</text>
+        <text x="515" y="158" fill="#8b97a9" text-anchor="middle" font-size="11.5">first one found wins</text>
+
+        <rect x="700" y="40" width="240" height="70" rx="12" fill="rgba(167,139,250,0.08)" stroke="#a78bfa"/>
+        <text x="820" y="68" fill="#c4b5fd" font-weight="700" text-anchor="middle">drawables</text>
+        <text x="820" y="88" fill="#8b97a9" text-anchor="middle" font-size="11.5">read in update(), watch changed</text>
+        <rect x="700" y="130" width="240" height="70" rx="12" fill="rgba(244,114,182,0.08)" stroke="#f472b6"/>
+        <text x="820" y="158" fill="#f9a8d4" font-weight="700" text-anchor="middle">tools</text>
+        <text x="820" y="178" fill="#8b97a9" text-anchor="middle" font-size="11.5">brush size, click distance…</text>
+    </g>
+    <g stroke="#5d6879" stroke-width="1.6" fill="none" marker-end="url(#p1)">
+        <path d="M280 65 C340 65, 340 130, 398 130"/><path d="M280 145 H398"/><path d="M280 218 C340 218, 340 160, 398 160"/>
+        <path d="M630 130 C665 130, 665 75, 698 75"/><path d="M630 160 C665 160, 665 165, 698 165"/>
+    </g>
+</svg>
+</figure>
+
+<h2 id="declaring">Declaring preferences in a plugin</h2>
+<p>Any plugin class can carry a list of <code>Preference</code> as its <code>preferences</code>, each with an id, a label, a default and the type of widget which edits it. When a factory loads, <code>declare_from_factory</code> collects them, so preference dialogs can list every setting with its default, even ones nothing has read yet.</p>
+<pre><code>import skinned_alive
+
+
+class HeatmapDrawable(skinned_alive.Drawable):
+    identifier = "mesh.heatmap"
+    slot = "mesh.surface"
+    preferences = [
+        skinned_alive.preferences.Preference(
+            preference_id="viewport.heatmap.low_colour",
+            label="Low Colour",
+            default_value=[0.11, 0.31, 0.85, 1.0],
+            ui_type="rgba",
+        ),
+        skinned_alive.preferences.Preference(
+            preference_id="viewport.heatmap.high_colour",
+            label="High Colour",
+            default_value=[0.94, 0.27, 0.27, 1.0],
+            ui_type="rgba",
+        ),
+    ]
+
+    def connect(self):
+        self.watch(skinned_alive.preferences.Preferences.changed)
+
+    def update(self):
+        low = skinned_alive.preferences.get_preference("viewport.heatmap.low_colour")
+        ...</code></pre>
+<div class="callout rule"><strong>Name by what and where</strong><p>Identifiers are dotted, from the area down to the setting: <code>viewport.mesh.colour</code>, <code>tools.select.click_distance</code>. Two plugins that declare one identifier with different defaults are a mistake; pick distinct names.</p></div>
+
+<h2 id="panel">The Preferences panel</h2>
+<p>Edit &gt; Preferences shows every declared preference which has a <code>ui_type</code>. The id says where: <code>viewport.bones.colour</code> is on the Viewport tab, in the Bones group. The <code>ui_type</code> names the <a href="plugin-system.html#preference-widgets">preference widget</a> which edits it. See <a href="../plugins/panels/preferences.html">its page</a>.</p>
+<p>An id which starts with <code>internal.</code> is stored in the same way, but never shown. Use it for what a tool remembers, such as the last mode of the brush.</p>
+
+<h2 id="api">Reading and writing</h2>
+<pre><code>from skinned_alive import preferences
+
+preferences.get_preference("viewport.bones.colour")              # [0.9098, 0.5098, 0.0235, 1.0]
+preferences.set_preference("viewport.bones.colour", [0.13, 0.83, 0.93, 1.0])   # stored, changed emitted
+preferences.reset_preference("viewport.bones.colour")            # back to the default
+preferences.default_preference("viewport.bones.colour")          # [0.9098, 0.5098, 0.0235, 1.0]
+
+preferences.declared_preferences()    # {identifier: default, ...}
+preferences.snapshot()                # a copy of the stored (changed) values only
+preferences.clear_stored_preferences()</code></pre>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Function</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>get_preference(identifier, fallback=None)</code></td><td>Stored value, else declared default, else <code>fallback</code>.</td></tr>
+<tr><td><code>set_preference(identifier, value)</code></td><td>Stores the value and emits <code>Preferences.changed</code>. Not undoable: preferences are not scene data.</td></tr>
+<tr><td><code>reset_preference(identifier)</code></td><td>Forgets the stored value, so the default applies again.</td></tr>
+<tr><td><code>default_preference(identifier, fallback=None)</code></td><td>The declared default, ignoring anything stored.</td></tr>
+<tr><td><code>declare_preference(preference_id, default_value, ui_type, …)</code></td><td>Declares one by hand, for code that is not a plugin.</td></tr>
+<tr><td><code>declare_from_factory(factory)</code></td><td>Records the defaults of every plugin in a factory, and again whenever its plugins change. Factories call it themselves in <code>as_singular()</code>.</td></tr>
+<tr><td><code>snapshot()</code></td><td>A copy of the stored values only; defaults never changed are left out.</td></tr>
+<tr><td><code>clear_stored_preferences()</code></td><td>Forgets every stored value, emitting <code>changed</code> for each.</td></tr>
+</tbody></table></div>
+
+<div class="callout warn"><strong>A broken preferences file</strong><p>If the stored file cannot be read it is moved aside with a <code>.broken</code> suffix and defaults are used, so a bad file never stops the application starting.</p></div>
+
+<h2 id="built-in">Built-in preferences</h2>
+<p>Everything the shipped plugins and the viewport declare. Click a row's plugin to see where it is used.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Identifier</th><th>Default</th><th>Declared by</th></tr></thead>
+<tbody>
+<tr><td><code>viewport.bones.colour</code></td><td><span class="swatch" style="background:#e88206"></span><code>[0.9098, 0.5098, 0.0235, 1.0]</code></td><td><a href="../plugins/drawables/bone.html"><span class="tag drawable">bone</span></a></td></tr>
+<tr><td><code>viewport.bones.selected_colour</code></td><td><span class="swatch" style="background:#fff"></span><code>[1, 1, 1, 1]</code></td><td><a href="../plugins/drawables/bone.html"><span class="tag drawable">bone</span></a></td></tr>
+<tr><td><code>viewport.mesh.colour</code></td><td><span class="swatch" style="background:#9a9a9a"></span><code>[0.604, 0.604, 0.604, 1.0]</code></td><td><a href="../plugins/drawables/mesh-shaded.html"><span class="tag drawable">mesh.shaded</span></a></td></tr>
+<tr><td><code>viewport.edges.colour</code></td><td><span class="swatch" style="background:#0a0a0d"></span><code>[0.04, 0.04, 0.05, 1.0]</code></td><td><a href="../plugins/drawables/mesh-polygon-edges.html"><span class="tag drawable">mesh.polygon_edges</span></a></td></tr>
+<tr><td><code>viewport.edges.thickness</code></td><td><code>1.0</code></td><td><a href="../plugins/drawables/mesh-polygon-edges.html"><span class="tag drawable">mesh.polygon_edges</span></a></td></tr>
+<tr><td><code>viewport.wireframe.colour</code></td><td><span class="swatch" style="background:#b3b8bf"></span><code>[0.7, 0.72, 0.75, 1.0]</code></td><td><a href="../plugins/drawables/mesh-wireframe.html"><span class="tag drawable">mesh.wireframe</span></a></td></tr>
+<tr><td><code>viewport.wireframe.thickness</code></td><td><code>1.5</code></td><td><a href="../plugins/drawables/mesh-wireframe.html"><span class="tag drawable">mesh.wireframe</span></a></td></tr>
+<tr><td><code>viewport.vertices.colour</code></td><td><span class="swatch" style="background:#0a0a0d"></span><code>[0.04, 0.04, 0.05, 1]</code></td><td><a href="../plugins/drawables/mesh-vertices.html"><span class="tag drawable">mesh.vertices</span></a></td></tr>
+<tr><td><code>viewport.vertices.selected_colour</code></td><td><span class="swatch" style="background:#fff"></span><code>[1, 1, 1, 1]</code></td><td><a href="../plugins/drawables/mesh-vertices.html"><span class="tag drawable">mesh.vertices</span></a></td></tr>
+<tr><td><code>viewport.vertices.size</code></td><td><code>3.0</code></td><td><a href="../plugins/drawables/mesh-vertices.html"><span class="tag drawable">mesh.vertices</span></a></td></tr>
+<tr><td><code>skin.influences.max</code></td><td><code>4</code></td><td><a href="../plugins/traits/skin.html#four-rules"><span class="tag trait">skin</span></a></td></tr>
+<tr><td><code>skin.heat_ramp.colour_1</code></td><td><span class="swatch" style="background:#080f47"></span><code>[0.03, 0.06, 0.28, 1.0]</code> (no weight)</td><td><code>skinning</code> library, used by <a href="../plugins/drawables/mesh-selected-bone-weights.html"><span class="tag drawable">mesh.selected_bone_weights</span></a> and the <a href="../plugins/panels/weight-editor.html">Weight Editor</a></td></tr>
+<tr><td><code>skin.heat_ramp.colour_2</code></td><td><span class="swatch" style="background:#ffdb1a"></span><code>[1.0, 0.86, 0.1, 1.0]</code> (a third)</td><td><code>skinning</code> library, used by <a href="../plugins/drawables/mesh-selected-bone-weights.html"><span class="tag drawable">mesh.selected_bone_weights</span></a> and the <a href="../plugins/panels/weight-editor.html">Weight Editor</a></td></tr>
+<tr><td><code>skin.heat_ramp.colour_3</code></td><td><span class="swatch" style="background:#ff7a0a"></span><code>[1.0, 0.48, 0.04, 1.0]</code> (two thirds)</td><td><code>skinning</code> library, used by <a href="../plugins/drawables/mesh-selected-bone-weights.html"><span class="tag drawable">mesh.selected_bone_weights</span></a> and the <a href="../plugins/panels/weight-editor.html">Weight Editor</a></td></tr>
+<tr><td><code>skin.heat_ramp.colour_4</code></td><td><span class="swatch" style="background:#d90d0d"></span><code>[0.85, 0.05, 0.05, 1.0]</code> (all of it)</td><td><code>skinning</code> library, used by <a href="../plugins/drawables/mesh-selected-bone-weights.html"><span class="tag drawable">mesh.selected_bone_weights</span></a> and the <a href="../plugins/panels/weight-editor.html">Weight Editor</a></td></tr>
+<tr><td><code>viewport.weights.line_width</code></td><td><code>1.0</code></td><td><code>weight_shading</code> library, used by <a href="../plugins/drawables/mesh-weight-contours.html"><span class="tag drawable">mesh.weight_contours</span></a> <a href="../plugins/drawables/mesh-weight-bands.html"><span class="tag drawable">mesh.weight_bands</span></a> <a href="../plugins/drawables/mesh-bone-territories.html"><span class="tag drawable">mesh.bone_territories</span></a></td></tr>
+<tr><td><code>viewport.weights.steps</code></td><td><code>10</code></td><td><code>weight_shading</code> library, used by <a href="../plugins/drawables/mesh-weight-contours.html"><span class="tag drawable">mesh.weight_contours</span></a> <a href="../plugins/drawables/mesh-weight-bands.html"><span class="tag drawable">mesh.weight_bands</span></a></td></tr>
+<tr><td><code>viewport.weights.pattern_size</code></td><td><code>10.0</code></td><td><code>weight_shading</code> library, used by <a href="../plugins/drawables/mesh-bone-share-dots.html"><span class="tag drawable">mesh.bone_share_dots</span></a> <a href="../plugins/drawables/mesh-bone-patterns.html"><span class="tag drawable">mesh.bone_patterns</span></a></td></tr>
+<tr><td><code>viewport.influences.colour</code></td><td><span class="swatch" style="background:#ff3b30"></span><code>[1.0, 0.231, 0.188, 1.0]</code></td><td><a href="../plugins/drawables/mesh-bones-per-vertex.html"><span class="tag drawable">mesh.bones_per_vertex</span></a></td></tr>
+<tr><td><code>viewport.locked_vertices.colour</code></td><td><span class="swatch" style="background:#4aa8ff"></span><code>[0.29, 0.659, 1.0, 1.0]</code></td><td><a href="../plugins/drawables/mesh-locked-vertices.html"><span class="tag drawable">mesh.locked_vertices</span></a></td></tr>
+<tr><td><code>viewport.locked_vertices.size</code></td><td><code>11.0</code></td><td><a href="../plugins/drawables/mesh-locked-vertices.html"><span class="tag drawable">mesh.locked_vertices</span></a></td></tr>
+<tr><td><code>viewport.label.size</code></td><td><code>0.1</code></td><td><a href="../plugins/drawables/label.html"><span class="tag drawable">label_draw</span></a></td></tr>
+<tr><td><code>viewport.label.color</code></td><td><span class="swatch" style="background:rgba(255,255,255,0.5)"></span><code>[1.0, 1.0, 1.0, 0.5]</code></td><td><a href="../plugins/drawables/label.html"><span class="tag drawable">label_draw</span></a></td></tr>
+<tr><td><code>viewport.grid.size</code></td><td><code>0.0</code> (endless)</td><td><code>skinned_alive/viewport/grid.py</code></td></tr>
+<tr><td><code>viewport.grid.spacing</code></td><td><code>100.0</code></td><td><code>skinned_alive/viewport/grid.py</code></td></tr>
+<tr><td><code>viewport.grid.opacity</code></td><td><code>0.5</code>, while the grid button over the viewport is on</td><td><code>skinned_alive/viewport/grid.py</code></td></tr>
+<tr><td><code>viewport.camera.lag</code></td><td><code>3.0</code></td><td><code>skinned_alive/viewport/navigation.py</code></td></tr>
+<tr><td><code>tools.select.click_distance</code></td><td><code>4.0</code> pixels</td><td><a href="../plugins/tools/select.html"><span class="tag tool">select</span></a></td></tr>
+<tr><td><code>tools.select.region_colour</code></td><td><span class="swatch" style="background:#fff"></span><code>[1.0, 1.0, 1.0, 1.0]</code></td><td><a href="../plugins/tools/select.html"><span class="tag tool">select</span></a></td></tr>
+<tr><td><code>tools.brush.show_settings</code></td><td><code>True</code></td><td><a href="../plugins/tools/weight-brush.html"><span class="tag tool">weight_brush</span></a></td></tr>
+<tr><td><code>tools.move.snap_step</code></td><td><code>0.1</code></td><td><a href="../plugins/tools/move.html"><span class="tag tool">move</span></a></td></tr>
+<tr><td><code>tools.rotate.snap_step</code></td><td><code>15.0</code> degrees</td><td><a href="../plugins/tools/rotate.html"><span class="tag tool">rotate</span></a></td></tr>
+<tr><td><code>tools.scale.snap_step</code></td><td><code>0.1</code></td><td><a href="../plugins/tools/scale.html"><span class="tag tool">scale</span></a></td></tr>
+<tr><td><code>tools.transform.selection_type</code></td><td><code>"objects"</code></td><td><a href="../plugins/tools/move.html"><span class="tag tool">move</span></a> <a href="../plugins/tools/rotate.html"><span class="tag tool">rotate</span></a> <a href="../plugins/tools/scale.html"><span class="tag tool">scale</span></a></td></tr>
+<tr><td><code>tools.transform.space</code></td><td><code>"layer"</code></td><td><a href="../plugins/tools/move.html"><span class="tag tool">move</span></a> <a href="../plugins/tools/rotate.html"><span class="tag tool">rotate</span></a> <a href="../plugins/tools/scale.html"><span class="tag tool">scale</span></a></td></tr>
+<tr><td><code>tools.transform.pivot</code></td><td><code>"individual"</code></td><td><a href="../plugins/tools/move.html"><span class="tag tool">move</span></a> <a href="../plugins/tools/rotate.html"><span class="tag tool">rotate</span></a> <a href="../plugins/tools/scale.html"><span class="tag tool">scale</span></a></td></tr>
+<tr><td><code>tools.transform.child_compensation</code></td><td><code>False</code></td><td><a href="../plugins/tools/move.html"><span class="tag tool">move</span></a> <a href="../plugins/tools/rotate.html"><span class="tag tool">rotate</span></a> <a href="../plugins/tools/scale.html"><span class="tag tool">scale</span></a></td></tr>
+<tr><td><code>tools.transform.gizmo_size</code></td><td><code>110.0</code> pixels</td><td><a href="../plugins/tools/move.html"><span class="tag tool">move</span></a> <a href="../plugins/tools/rotate.html"><span class="tag tool">rotate</span></a> <a href="../plugins/tools/scale.html"><span class="tag tool">scale</span></a></td></tr>
+<tr><td><code>tools.transform.gizmo_x_colour</code></td><td><span class="swatch" style="background:#e2534b"></span><code>[0.886, 0.325, 0.294, 1.0]</code></td><td><a href="../plugins/tools/move.html"><span class="tag tool">move</span></a> <a href="../plugins/tools/rotate.html"><span class="tag tool">rotate</span></a> <a href="../plugins/tools/scale.html"><span class="tag tool">scale</span></a></td></tr>
+<tr><td><code>tools.transform.gizmo_y_colour</code></td><td><span class="swatch" style="background:#6cc04a"></span><code>[0.424, 0.753, 0.29, 1.0]</code></td><td><a href="../plugins/tools/move.html"><span class="tag tool">move</span></a> <a href="../plugins/tools/rotate.html"><span class="tag tool">rotate</span></a> <a href="../plugins/tools/scale.html"><span class="tag tool">scale</span></a></td></tr>
+<tr><td><code>tools.transform.gizmo_z_colour</code></td><td><span class="swatch" style="background:#4a8be2"></span><code>[0.29, 0.545, 0.886, 1.0]</code></td><td><a href="../plugins/tools/move.html"><span class="tag tool">move</span></a> <a href="../plugins/tools/rotate.html"><span class="tag tool">rotate</span></a> <a href="../plugins/tools/scale.html"><span class="tag tool">scale</span></a></td></tr>
+<tr><td><code>tools.transform.gizmo_view_colour</code></td><td><span class="swatch" style="background:#d8d8d8"></span><code>[0.847, 0.847, 0.847, 1.0]</code></td><td><a href="../plugins/tools/move.html"><span class="tag tool">move</span></a> <a href="../plugins/tools/rotate.html"><span class="tag tool">rotate</span></a> <a href="../plugins/tools/scale.html"><span class="tag tool">scale</span></a></td></tr>
+<tr><td><code>tools.transform.gizmo_highlight_colour</code></td><td><span class="swatch" style="background:#ffd23f"></span><code>[1.0, 0.824, 0.247, 1.0]</code></td><td><a href="../plugins/tools/move.html"><span class="tag tool">move</span></a> <a href="../plugins/tools/rotate.html"><span class="tag tool">rotate</span></a> <a href="../plugins/tools/scale.html"><span class="tag tool">scale</span></a></td></tr>
+<tr><td><code>transforms.names.sides</code></td><td><code>"_l _r, _L _R, _LF _RT, L_ R_, l_ r_"</code></td><td><code>transforms</code> library, for telling left from right by name</td></tr>
+<tr><td><code>ui.layout</code></td><td>where the panels start</td><td><code>skinned_alive/ui/widgets/panel_host.py</code></td></tr>
+<tr><td><code>ui.viewport_settings</code></td><td>what is drawn to begin with</td><td><code>skinned_alive/ui/widgets/viewport_bar.py</code></td></tr>
+</tbody></table></div>
+<p>Colours are RGBA lists of floats from 0 to 1. For the exact list in your build, with your own plugins included:</p>
+<pre><code>import skinned_alive
+from skinned_alive.extensions.drawables.base import DrawableFactory
+from skinned_alive.extensions.tools.base import ToolFactory
+
+DrawableFactory.as_singular()   # creating a factory declares its plugins' preferences
+ToolFactory.as_singular()
+for identifier, default in sorted(skinned_alive.preferences.declared_preferences().items()):
+    print(identifier, default)</code></pre>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

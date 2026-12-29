@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library · API · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-core">API</div>
+    <h1>Library</h1>
+    <p class="lead">Maths value types and mesh data, free of scenes and plugins. Safe to use in any pipeline code.</p>
+</div>
+
+<div class="facts">
+    <div><dt>Matrices</dt><dd>row-major, column vectors</dd></div>
+    <div><dt>Euler</dt><dd>XYZ, degrees · R = Rz·Ry·Rx</dd></div>
+    <div><dt>Quaternions</dt><dd>[x, y, z, w]</dd></div>
+    <div><dt>Mutability</dt><dd>value types never change</dd></div>
+</div>
+<pre><code>from skinned_alive.lib import Vector3, Quaternion, Matrix3, Matrix4, MeshData
+
+m = Matrix4.compose(position=[0, 1, 0], rotation=Quaternion.from_euler([0, 0, 90]))
+m.transform_point([1, 0, 0])            # Vector3(~0.0, 2.0, 0.0)
+m.decompose()                           # (position, Matrix3 rotation, scale)
+(m @ m.inverse()).is_close(Matrix4.identity())   # True</code></pre>
+
+<section class="api-class k-core" id="Vector3">
+    <header>
+        <h3>Vector3 <span class="badge core">class</span></h3>
+        <div class="path">skinned_alive.lib.Vector3 · skinned_alive/lib/types/transform.py</div>
+        <p>An immutable 3D vector: <code>x</code>, <code>y</code>, <code>z</code>, arithmetic, <code>dot</code>, <code>cross</code>, <code>length</code>, <code>normalised</code>.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.lib.types.transform:Vector3 operators -->
+<div class="member" id="Vector3.x"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">x</span>() → <span class="r">float</span></div><div class="desc">The x value. <span class="returns">Returns: The x value.</span></div></div>
+<div class="member" id="Vector3.y"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">y</span>() → <span class="r">float</span></div><div class="desc">The y value. <span class="returns">Returns: The y value.</span></div></div>
+<div class="member" id="Vector3.z"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">z</span>() → <span class="r">float</span></div><div class="desc">The z value. <span class="returns">Returns: The z value.</span></div></div>
+<div class="member" id="Vector3.length"><span class="flags"></span><div class="sig"><span class="n">length</span>() → <span class="r">float</span></div><div class="desc">Returns the length of the vector. <span class="returns">Returns: The length.</span></div></div>
+<div class="member" id="Vector3.normalised"><span class="flags"></span><div class="sig"><span class="n">normalised</span>() → <span class="r">Vector3</span></div><div class="desc">Returns this with a length of one, or as it is if it has no length. <span class="returns">Returns: The normalised vector.</span></div></div>
+<div class="member" id="Vector3.dot"><span class="flags"></span><div class="sig"><span class="n">dot</span>(<span class="p">other</span>: <span class="t">Vector3 | Sequence[float]</span>) → <span class="r">float</span></div><div class="desc">Returns the dot product with another vector. <span class="returns">Returns: The dot product.</span></div></div>
+<div class="member" id="Vector3.cross"><span class="flags"></span><div class="sig"><span class="n">cross</span>(<span class="p">other</span>: <span class="t">Vector3 | Sequence[float]</span>) → <span class="r">Vector3</span></div><div class="desc">Returns the cross product with another vector, this one on the left. <span class="returns">Returns: The cross product.</span></div></div>
+<div class="member" id="Vector3.scaled"><span class="flags"></span><div class="sig"><span class="n">scaled</span>(<span class="p">other</span>: <span class="t">Vector3 | Sequence[float]</span>) → <span class="r">Vector3</span></div><div class="desc">Returns each axis multiplied by the same axis of the other. <span class="returns">Returns: The scaled vector.</span></div></div>
+<div class="member" id="Vector3.__add__"><span class="flags"></span><div class="sig"><span class="n">__add__</span>(<span class="p">other</span>: <span class="t">Vector3 | Sequence[float]</span>) → <span class="r">Vector3</span></div><div class="desc">Adds another vector. <span class="returns">Returns: The sum.</span></div></div>
+<div class="member" id="Vector3.__sub__"><span class="flags"></span><div class="sig"><span class="n">__sub__</span>(<span class="p">other</span>: <span class="t">Vector3 | Sequence[float]</span>) → <span class="r">Vector3</span></div><div class="desc">Subtracts another vector. <span class="returns">Returns: The difference.</span></div></div>
+<div class="member" id="Vector3.__mul__"><span class="flags"></span><div class="sig"><span class="n">__mul__</span>(<span class="p">scalar</span>: <span class="t">float</span>) → <span class="r">Vector3</span></div><div class="desc">Multiplies every axis by a number. <span class="returns">Returns: The scaled vector, or NotImplemented if not given a number.</span></div></div>
+<div class="member" id="Vector3.__rmul__"><span class="flags"></span><div class="sig"><span class="n">__rmul__</span>(<span class="p">scalar</span>: <span class="t">float</span>) → <span class="r">Vector3</span></div><div class="desc">Multiplies every axis by a number on the left, such as 2 * vector. <span class="returns">Returns: The scaled vector, or NotImplemented if not given a number.</span></div></div>
+<div class="member" id="Vector3.__truediv__"><span class="flags"></span><div class="sig"><span class="n">__truediv__</span>(<span class="p">scalar</span>: <span class="t">float</span>) → <span class="r">Vector3</span></div><div class="desc">Divides every axis by a number. <span class="returns">Returns: The divided vector, or NotImplemented if not given a number.</span></div></div>
+<div class="member" id="Vector3.__neg__"><span class="flags"></span><div class="sig"><span class="n">__neg__</span>() → <span class="r">Vector3</span></div><div class="desc">Returns the vector pointing the opposite way. <span class="returns">Returns: The negated vector.</span></div></div>
+<div class="member" id="Vector3.__repr__"><span class="flags"></span><div class="sig"><span class="n">__repr__</span>() → <span class="r">str</span></div><div class="desc">Shows the vector with its three numbers. <span class="returns">Returns: The representation, such as Vector3(1.0, 2.0, 3.0).</span></div></div>
+<!-- /members -->
+    </div>
+</section>
+<section class="api-class k-core" id="Quaternion">
+    <header>
+        <h3>Quaternion <span class="badge core">class</span></h3>
+        <div class="path">skinned_alive.lib.Quaternion · skinned_alive/lib/types/transform.py</div>
+        <p>An immutable rotation, stored [x, y, z, w]. Build from euler or a 3×3 matrix; multiply to combine; <code>rotate</code> vectors; <code>faded</code> towards identity.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.lib.types.transform:Quaternion operators -->
+<div class="member" id="Quaternion.from_euler"><span class="flags"><span class="badge muted">classmethod</span></span><div class="sig"><span class="n">from_euler</span>(<span class="p">euler</span>: <span class="t">Vector3 | Sequence[float]</span>, <span class="p">order</span>: <span class="t">str</span> = <span class="d">&#x27;xyz&#x27;</span>) → <span class="r">Quaternion</span></div><div class="desc">From [x, y, z] degrees, in the given rotation order. <span class="returns">Returns: The quaternion.</span></div></div>
+<div class="member" id="Quaternion.from_matrix3"><span class="flags"><span class="badge muted">classmethod</span></span><div class="sig"><span class="n">from_matrix3</span>(<span class="p">rotation</span>: <span class="t">Matrix3 | Sequence[Sequence[float]]</span>) → <span class="r">Quaternion</span></div><div class="desc">From a 3x3 rotation. <span class="returns">Returns: The quaternion.</span></div></div>
+<div class="member" id="Quaternion.x"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">x</span>() → <span class="r">float</span></div><div class="desc">The x value. <span class="returns">Returns: The x value.</span></div></div>
+<div class="member" id="Quaternion.y"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">y</span>() → <span class="r">float</span></div><div class="desc">The y value. <span class="returns">Returns: The y value.</span></div></div>
+<div class="member" id="Quaternion.z"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">z</span>() → <span class="r">float</span></div><div class="desc">The z value. <span class="returns">Returns: The z value.</span></div></div>
+<div class="member" id="Quaternion.w"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">w</span>() → <span class="r">float</span></div><div class="desc">The w value. <span class="returns">Returns: The w value.</span></div></div>
+<div class="member" id="Quaternion.length"><span class="flags"></span><div class="sig"><span class="n">length</span>() → <span class="r">float</span></div><div class="desc">Returns the length of the quaternion, which is one for a unit rotation. <span class="returns">Returns: The length.</span></div></div>
+<div class="member" id="Quaternion.normalised"><span class="flags"></span><div class="sig"><span class="n">normalised</span>() → <span class="r">Quaternion</span></div><div class="desc">Returns this with a length of one, or as it is if it has no length. <span class="returns">Returns: The normalised quaternion.</span></div></div>
+<div class="member" id="Quaternion.conjugate"><span class="flags"></span><div class="sig"><span class="n">conjugate</span>() → <span class="r">Quaternion</span></div><div class="desc">Returns the quaternion with x, y and z negated, which for a unit quaternion is the opposite rotation. <span class="returns">Returns: The conjugate.</span></div></div>
+<div class="member" id="Quaternion.inverse"><span class="flags"></span><div class="sig"><span class="n">inverse</span>() → <span class="r">Quaternion</span></div><div class="desc">Returns the opposite rotation. <span class="returns">Returns: The inverse quaternion.</span></div></div>
+<div class="member" id="Quaternion.to_matrix3"><span class="flags"></span><div class="sig"><span class="n">to_matrix3</span>() → <span class="r">Matrix3</span></div><div class="desc">Returns the rotation as a 3x3 matrix. <span class="returns">Returns: The 3x3 rotation.</span></div></div>
+<div class="member" id="Quaternion.to_euler"><span class="flags"></span><div class="sig"><span class="n">to_euler</span>(<span class="p">order</span>: <span class="t">str</span> = <span class="d">&#x27;xyz&#x27;</span>) → <span class="r">Vector3</span></div><div class="desc">Returns [x, y, z] degrees, in the given rotation order. <span class="returns">Returns: The rotation as euler degrees.</span></div></div>
+<div class="member" id="Quaternion.rotate"><span class="flags"></span><div class="sig"><span class="n">rotate</span>(<span class="p">vector</span>: <span class="t">Vector3 | Sequence[float]</span>) → <span class="r">Vector3</span></div><div class="desc">Returns the vector turned by this rotation. <span class="returns">Returns: The turned vector.</span></div></div>
+<div class="member" id="Quaternion.faded"><span class="flags"></span><div class="sig"><span class="n">faded</span>(<span class="p">alpha</span>: <span class="t">float</span>) → <span class="r">Quaternion</span></div><div class="desc">Returns the rotation part of the way from none, where an alpha of 1.0 is the whole rotation. It takes the shortest way round. <span class="returns">Returns: The faded rotation.</span></div></div>
+<div class="member" id="Quaternion.__mul__"><span class="flags"></span><div class="sig"><span class="n">__mul__</span>(<span class="p">other</span>: <span class="t">Quaternion</span>) → <span class="r">Quaternion</span></div><div class="desc">Combines two rotations. Like matrices, a * b applies b first, then a. <span class="returns">Returns: The combined rotation, or NotImplemented if not given a Quaternion.</span></div></div>
+<div class="member" id="Quaternion.__repr__"><span class="flags"></span><div class="sig"><span class="n">__repr__</span>() → <span class="r">str</span></div><div class="desc">Shows the quaternion with its four numbers. <span class="returns">Returns: The representation, such as Quaternion(0.0, 0.0, 0.0, 1.0).</span></div></div>
+<!-- /members -->
+    </div>
+</section>
+<section class="api-class k-core" id="Matrix3">
+    <header>
+        <h3>Matrix3 <span class="badge core">class</span></h3>
+        <div class="path">skinned_alive.lib.Matrix3 · skinned_alive/lib/types/transform.py</div>
+        <p>An immutable 3×3 rotation/scale matrix, convertible to and from euler and quaternions.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.lib.types.transform:Matrix3 operators -->
+<div class="member" id="Matrix3.from_euler"><span class="flags"><span class="badge muted">classmethod</span></span><div class="sig"><span class="n">from_euler</span>(<span class="p">euler</span>: <span class="t">Vector3 | Sequence[float]</span>, <span class="p">order</span>: <span class="t">str</span> = <span class="d">&#x27;xyz&#x27;</span>) → <span class="r">Matrix3</span></div><div class="desc">From [x, y, z] degrees, in the given rotation order. <span class="returns">Returns: The 3x3 rotation.</span></div></div>
+<div class="member" id="Matrix3.from_quaternion"><span class="flags"><span class="badge muted">classmethod</span></span><div class="sig"><span class="n">from_quaternion</span>(<span class="p">quaternion</span>: <span class="t">Quaternion | Sequence[float]</span>) → <span class="r">Matrix3</span></div><div class="desc">From a quaternion [x, y, z, w]. <span class="returns">Returns: The 3x3 rotation.</span></div></div>
+<div class="member" id="Matrix3.to_euler"><span class="flags"></span><div class="sig"><span class="n">to_euler</span>(<span class="p">order</span>: <span class="t">str</span> = <span class="d">&#x27;xyz&#x27;</span>) → <span class="r">Vector3</span></div><div class="desc">Returns [x, y, z] degrees, in the given rotation order. <span class="returns">Returns: The rotation as euler degrees.</span></div></div>
+<div class="member" id="Matrix3.to_quaternion"><span class="flags"></span><div class="sig"><span class="n">to_quaternion</span>() → <span class="r">Quaternion</span></div><div class="desc">Returns the rotation as a quaternion. <span class="returns">Returns: The quaternion.</span></div></div>
+<div class="member" id="Matrix3.determinant"><span class="flags"></span><div class="sig"><span class="n">determinant</span>() → <span class="r">float</span></div><div class="desc">Returns the determinant, which is negative when the matrix is mirrored. <span class="returns">Returns: The determinant.</span></div></div>
+<div class="member" id="Matrix3.transposed"><span class="flags"></span><div class="sig"><span class="n">transposed</span>() → <span class="r">Matrix3</span></div><div class="desc">Returns the matrix flipped along its diagonal, which for a rotation is the opposite rotation. <span class="returns">Returns: The transposed matrix.</span></div></div>
+<div class="member" id="Matrix3.__matmul__"><span class="flags"></span><div class="sig"><span class="n">__matmul__</span>(<span class="p">other</span>: <span class="t">Any</span>) → <span class="r">Any</span></div><div class="desc">Matrix3 @ Matrix3 combines rotations, applying the right one first. Matrix3 @ Vector3 turns the vector. <span class="returns">Returns: The combined Matrix3 or the turned Vector3, or NotImplemented for anything else.</span></div></div>
+<div class="member" id="Matrix3.__repr__"><span class="flags"></span><div class="sig"><span class="n">__repr__</span>() → <span class="r">str</span></div><div class="desc">Shows the matrix with its rows. <span class="returns">Returns: The representation, such as Matrix3([[1.0, 0.0, 0.0], ...]).</span></div></div>
+<!-- /members -->
+    </div>
+</section>
+<section class="api-class k-core" id="Matrix4">
+    <header>
+        <h3>Matrix4 <span class="badge core">class</span></h3>
+        <div class="path">skinned_alive.lib.Matrix4 · skinned_alive/lib/types/transform.py</div>
+        <p>An immutable 4×4 transform. <code>compose</code>/<code>decompose</code>, <code>inverse</code>, <code>@</code>, <code>transform_point</code>, <code>transform_direction</code>, <code>translation</code>, <code>faded</code>.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.lib.types.transform:Matrix4 operators -->
+<div class="member" id="Matrix4.identity"><span class="flags"><span class="badge muted">classmethod</span></span><div class="sig"><span class="n">identity</span>() → <span class="r">Matrix4</span></div><div class="desc">Returns the identity matrix. <span class="returns">Returns: The identity matrix.</span></div></div>
+<div class="member" id="Matrix4.compose"><span class="flags"><span class="badge muted">classmethod</span></span><div class="sig"><span class="n">compose</span>(<span class="p">position</span>: <span class="t">Vector3 | Sequence[float]</span> = <span class="d">(0.0, 0.0, 0.0)</span>, <span class="p">rotation</span>: <span class="t">Matrix3 | Quaternion | Sequence[Sequence[float]]</span> = <span class="d">None</span>, <span class="p">scale</span>: <span class="t">Vector3 | Sequence[float]</span> = <span class="d">(1.0, 1.0, 1.0)</span>) → <span class="r">Matrix4</span></div><div class="desc">Builds a matrix from a position, a rotation (a Matrix3 or a Quaternion) and a scale. <span class="returns">Returns: The composed matrix.</span></div></div>
+<div class="member" id="Matrix4.decompose"><span class="flags"></span><div class="sig"><span class="n">decompose</span>() → <span class="r">tuple[Vector3, Matrix3, Vector3]</span></div><div class="desc">Splits the matrix into a position, a rotation and a scale. It must not have shear. A mirrored matrix gives a negative X scale. <span class="returns">Returns: A tuple of the position, the rotation and the scale.</span></div></div>
+<div class="member" id="Matrix4.translation"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">translation</span>() → <span class="r">Vector3</span></div><div class="desc">The translation, from the last column. <span class="returns">Returns: The translation as a Vector3.</span></div></div>
+<div class="member" id="Matrix4.with_translation"><span class="flags"></span><div class="sig"><span class="n">with_translation</span>(<span class="p">position</span>: <span class="t">Vector3 | Sequence[float]</span>) → <span class="r">Matrix4</span></div><div class="desc">Returns this matrix moved to a different position. <span class="returns">Returns: The moved matrix.</span></div></div>
+<div class="member" id="Matrix4.inverse"><span class="flags"></span><div class="sig"><span class="n">inverse</span>() → <span class="r">Matrix4</span></div><div class="desc">Returns the inverse of the matrix. Shear is fine, a zero scale is not. <span class="returns">Returns: The inverted matrix.</span></div></div>
+<div class="member" id="Matrix4.determinant3"><span class="flags"></span><div class="sig"><span class="n">determinant3</span>() → <span class="r">float</span></div><div class="desc">The determinant of the upper 3x3, negative when the matrix is mirrored. <span class="returns">Returns: The determinant of the upper 3x3.</span></div></div>
+<div class="member" id="Matrix4.faded"><span class="flags"></span><div class="sig"><span class="n">faded</span>(<span class="p">alpha</span>: <span class="t">float</span>) → <span class="r">Matrix4</span></div><div class="desc">Returns the matrix part of the way from identity, where an alpha of 1.0 is the whole matrix. <span class="returns">Returns: The faded matrix.</span></div></div>
+<div class="member" id="Matrix4.transform_point"><span class="flags"></span><div class="sig"><span class="n">transform_point</span>(<span class="p">point</span>: <span class="t">Vector3 | Sequence[float]</span>) → <span class="r">Vector3</span></div><div class="desc">Returns the point moved by this matrix, translation included. <span class="returns">Returns: The moved point.</span></div></div>
+<div class="member" id="Matrix4.transform_direction"><span class="flags"></span><div class="sig"><span class="n">transform_direction</span>(<span class="p">direction</span>: <span class="t">Vector3 | Sequence[float]</span>) → <span class="r">Vector3</span></div><div class="desc">Returns the direction turned and scaled by this matrix, without the translation. <span class="returns">Returns: The turned direction.</span></div></div>
+<div class="member" id="Matrix4.__matmul__"><span class="flags"></span><div class="sig"><span class="n">__matmul__</span>(<span class="p">other</span>: <span class="t">Any</span>) → <span class="r">Any</span></div><div class="desc">Matrix4 @ Matrix4 combines them, applying the right one first. Matrix4 @ Vector3 moves the point, the same as <code>transform_point</code>. <span class="returns">Returns: The combined Matrix4 or the moved Vector3, or NotImplemented for anything else.</span></div></div>
+<div class="member" id="Matrix4.__repr__"><span class="flags"></span><div class="sig"><span class="n">__repr__</span>() → <span class="r">str</span></div><div class="desc">Shows the matrix with its rows. <span class="returns">Returns: The representation, such as Matrix4([[1.0, 0.0, 0.0, 0.0], ...]).</span></div></div>
+<!-- /members -->
+    </div>
+</section>
+<section class="api-class k-trait" id="MeshData">
+    <header>
+        <h3>MeshData <span class="badge trait">class</span></h3>
+        <div class="path">skinned_alive.lib.MeshData · skinned_alive/lib/types/mesh.py</div>
+        <p>Plain arrays describing a mesh: <code>positions</code>, <code>face_vertex_counts</code>, <code>face_offsets</code>, <code>face_material_indices</code>, <code>face_vertex_indices</code>, <code>corner_normals</code>, <code>uv_sets</code>. Unset normals and uvs are NaN. Deformers receive one and change it in place.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.lib.types.mesh:MeshData -->
+<div class="member" id="MeshData.unset"><span class="flags"><span class="badge muted">staticmethod</span></span><div class="sig"><span class="n">unset</span>(<span class="p">count</span>: <span class="t">int</span>, <span class="p">size</span>: <span class="t">int</span>) → <span class="r">NDArray[float64]</span></div><div class="desc">Returns an array of count vectors which have not been given a value. <span class="returns">Returns: A (count, size) float64 array filled with NaN.</span></div></div>
+<div class="member" id="MeshData.deformable_copy"><span class="flags"></span><div class="sig"><span class="n">deformable_copy</span>() → <span class="r">MeshData</span></div><div class="desc">Returns data which a deformer can safely change. The positions and corner normals are copies. Everything else is shared with this mesh to avoid the cost of copying it, and is read-only. <span class="returns">Returns: A new MeshData.</span></div></div>
+<!-- /members -->
+    </div>
+</section>
+<section class="api-class k-trait" id="mesh-functions"><header><h3>skinned_alive.lib.types.mesh <span class="badge trait">functions</span></h3><div class="path">skinned_alive/lib/types/mesh.py</div><p>Pure functions over <code>MeshData</code> arrays.</p></header><div class="body">
+<!-- members:functions:skinned_alive.lib.types.mesh:triangulate,following_corners,polygon_edges,face_normals label=mesh. -->
+<div class="member" id="triangulate"><span class="flags"></span><div class="sig"><span class="t">mesh.</span><span class="n">triangulate</span>(<span class="p">mesh_data</span>: <span class="t">MeshData</span>) → <span class="r">NDArray[uint32]</span></div><div class="desc">Splits each face of the mesh data into a fan of triangles. <span class="returns">Returns: A (triangles, 3) array of corner ids.</span></div></div>
+<div class="member" id="following_corners"><span class="flags"></span><div class="sig"><span class="t">mesh.</span><span class="n">following_corners</span>(<span class="p">mesh_data</span>: <span class="t">MeshData</span>) → <span class="r">NDArray[int64]</span></div><div class="desc">Gives the next corner round the face of every corner, wrapping the last corner of each face back to its first. <span class="returns">Returns: A (corners,) array of corner ids.</span></div></div>
+<div class="member" id="polygon_edges"><span class="flags"></span><div class="sig"><span class="t">mesh.</span><span class="n">polygon_edges</span>(<span class="p">mesh_data</span>: <span class="t">MeshData</span>, <span class="p">face_visibility</span>: <span class="t">NDArray[bool_] | None</span> = <span class="d">None</span>) → <span class="r">NDArray[int64]</span></div><div class="desc">Gives every edge of the polygons once, as the topology was built rather than as it is triangulated, so a quad has four edges and not five. <span class="returns">Returns: An (edges, 2) array of vertex ids, the lower id first.</span></div></div>
+<div class="member" id="face_normals"><span class="flags"></span><div class="sig"><span class="t">mesh.</span><span class="n">face_normals</span>(<span class="p">mesh_data</span>: <span class="t">MeshData</span>, <span class="p">positions</span>: <span class="t">NDArray[float64]</span>) → <span class="r">NDArray[float64]</span></div><div class="desc">Works out a unit normal for every face, using Newell&#x27;s method so that faces which are not flat still get a sensible normal. <span class="returns">Returns: A (faces, 3) array of unit normals.</span></div></div>
+<!-- /members -->
+</div></section>
+<section class="api-class k-core" id="transformation"><header><h3>skinned_alive.lib.transformation <span class="badge core">functions</span></h3><div class="path">skinned_alive/lib/transformation.py</div><p>The numpy functions the value types are built on, for code that works on many matrices at once.</p></header><div class="body">
+<!-- members:functions:skinned_alive.lib.transformation:identity,multiply,determinant3,inverse,translation,decompose,compose,faded,euler_to_rotation,rotation_to_euler,quaternion_to_rotation,rotation_to_quaternion,faded_quaternion label=transformation. -->
+<div class="member" id="identity"><span class="flags"></span><div class="sig"><span class="t">transformation.</span><span class="n">identity</span>() → <span class="r">ndarray</span></div><div class="desc">Returns a new 4x4 identity matrix. <span class="returns">Returns: A float64 4x4 identity matrix.</span></div></div>
+<div class="member" id="multiply"><span class="flags"></span><div class="sig"><span class="t">transformation.</span><span class="n">multiply</span>(<span class="p">a</span>: <span class="t">ndarray</span>, <span class="p">b</span>: <span class="t">ndarray</span>) → <span class="r">ndarray</span></div><div class="desc">Returns a * b. With column vectors this applies b first, then a. <span class="returns">Returns: The combined 4x4 matrix.</span></div></div>
+<div class="member" id="determinant3"><span class="flags"></span><div class="sig"><span class="t">transformation.</span><span class="n">determinant3</span>(<span class="p">matrix</span>: <span class="t">ndarray</span>) → <span class="r">float</span></div><div class="desc">Returns the determinant of the upper 3x3, which is negative when the matrix is mirrored and zero when it has a zero scale. <span class="returns">Returns: The determinant of the upper 3x3.</span></div></div>
+<div class="member" id="inverse"><span class="flags"></span><div class="sig"><span class="t">transformation.</span><span class="n">inverse</span>(<span class="p">matrix</span>: <span class="t">ndarray</span>) → <span class="r">ndarray</span></div><div class="desc">Returns the inverse of an affine matrix. Shear is fine, a zero scale is not. <span class="returns">Returns: The inverted 4x4 matrix.</span></div></div>
+<div class="member" id="translation"><span class="flags"></span><div class="sig"><span class="t">transformation.</span><span class="n">translation</span>(<span class="p">matrix</span>: <span class="t">ndarray</span>) → <span class="r">ndarray</span></div><div class="desc">Returns the translation of a matrix as [x, y, z], such as the world position of an item from its world matrix. <span class="returns">Returns: A copy of the translation as [x, y, z].</span></div></div>
+<div class="member" id="decompose"><span class="flags"></span><div class="sig"><span class="t">transformation.</span><span class="n">decompose</span>(<span class="p">matrix</span>: <span class="t">ndarray</span>) → <span class="r">tuple[ndarray, ndarray, ndarray]</span></div><div class="desc">Splits a matrix into a position, a 3x3 rotation and a scale. The matrix must not have shear. <span class="returns">Returns: A tuple of the position [x, y, z], the 3x3 rotation and the scale [x, y, z].</span></div></div>
+<div class="member" id="compose"><span class="flags"></span><div class="sig"><span class="t">transformation.</span><span class="n">compose</span>(<span class="p">position</span>: <span class="t">ndarray</span>, <span class="p">rotation</span>: <span class="t">ndarray</span>, <span class="p">scale</span>: <span class="t">ndarray</span>) → <span class="r">ndarray</span></div><div class="desc">Builds a matrix from a position, a 3x3 rotation and a scale. <span class="returns">Returns: The composed 4x4 matrix.</span></div></div>
+<div class="member" id="faded"><span class="flags"></span><div class="sig"><span class="t">transformation.</span><span class="n">faded</span>(<span class="p">matrix</span>: <span class="t">ndarray</span>, <span class="p">alpha</span>: <span class="t">float</span>) → <span class="r">ndarray</span></div><div class="desc">Returns the matrix part of the way from identity, where an alpha of 0.0 is identity and 1.0 is the whole matrix. The rotation takes the shortest way round. <span class="returns">Returns: The faded 4x4 matrix.</span></div></div>
+<div class="member" id="euler_to_rotation"><span class="flags"></span><div class="sig"><span class="t">transformation.</span><span class="n">euler_to_rotation</span>(<span class="p">euler</span>: <span class="t">ndarray</span>, <span class="p">order</span>: <span class="t">str</span> = <span class="d">&#x27;xyz&#x27;</span>) → <span class="r">ndarray</span></div><div class="desc">Converts [x, y, z] degrees to a 3x3 rotation. The values are always given by axis; the order says which axis is applied first. <span class="returns">Returns: The 3x3 rotation.</span></div></div>
+<div class="member" id="rotation_to_euler"><span class="flags"></span><div class="sig"><span class="t">transformation.</span><span class="n">rotation_to_euler</span>(<span class="p">rotation</span>: <span class="t">ndarray</span>, <span class="p">order</span>: <span class="t">str</span> = <span class="d">&#x27;xyz&#x27;</span>) → <span class="r">ndarray</span></div><div class="desc">Converts a 3x3 rotation to [x, y, z] degrees in the given order. <span class="returns">Returns: The rotation as [x, y, z] degrees.</span></div></div>
+<div class="member" id="quaternion_to_rotation"><span class="flags"></span><div class="sig"><span class="t">transformation.</span><span class="n">quaternion_to_rotation</span>(<span class="p">quaternion</span>: <span class="t">ndarray</span>) → <span class="r">ndarray</span></div><div class="desc">Converts a quaternion [x, y, z, w] to a 3x3 rotation. It does not need to be unit length. <span class="returns">Returns: The 3x3 rotation.</span></div></div>
+<div class="member" id="rotation_to_quaternion"><span class="flags"></span><div class="sig"><span class="t">transformation.</span><span class="n">rotation_to_quaternion</span>(<span class="p">rotation</span>: <span class="t">ndarray</span>) → <span class="r">ndarray</span></div><div class="desc">Converts a 3x3 rotation to a quaternion [x, y, z, w]. <span class="returns">Returns: The rotation as [x, y, z, w].</span></div></div>
+<div class="member" id="faded_quaternion"><span class="flags"></span><div class="sig"><span class="t">transformation.</span><span class="n">faded_quaternion</span>(<span class="p">quaternion</span>: <span class="t">ndarray</span>, <span class="p">alpha</span>: <span class="t">float</span>) → <span class="r">ndarray</span></div><div class="desc">Returns the rotation part of the way from none, where an alpha of 1.0 is the whole rotation. It takes the shortest way round. <span class="returns">Returns: The faded rotation as [x, y, z, w].</span></div></div>
+<!-- /members -->
+</div></section>
+<section class="api-class k-core" id="vector"><header><h3>skinned_alive.lib.vector <span class="badge core">functions</span></h3><div class="path">skinned_alive/lib/vector.py</div><p>Small vector helpers.</p></header><div class="body">
+<!-- members:functions:skinned_alive.lib.vector:normalised label=vector. -->
+<div class="member" id="normalised"><span class="flags"></span><div class="sig"><span class="t">vector.</span><span class="n">normalised</span>(<span class="p">vectors</span>: <span class="t">ndarray</span>) → <span class="r">NDArray[float64]</span></div><div class="desc">Returns the vectors scaled to a length of one. Vectors with no length are returned as they are, rather than dividing by zero. <span class="returns">Returns: The normalised vectors as a float64 array of the same shape.</span></div></div>
+<!-- /members -->
+</div></section>
+
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mesh.bone_share_dots · Drawable plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-drawable">Drawable plugin</div>
+    <h1><code>mesh.bone_share_dots</code></h1>
+    <p class="lead">Shows how the weight is shared between bones with dots, so that no colours are mixed.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>mesh.bone_share_dots</code></dd></div><div><dt>Class</dt><dd><code>BoneShareDotsSurface</code></dd></div><div><dt>Slot</dt><dd><code>mesh.surface</code></dd></div><div><dt>Default</dt><dd><code>False</code></dd></div><div><dt>Needs</dt><dd><a class="tag drawable" href="mesh.html">mesh</a></dd></div></div>
+
+<h2 id="overview">Overview</h2>
+<p>It is <strong>Share Dots</strong> among the surface buttons over the viewport.</p>
+<p>The bone with the most weight is all around, and the others are dots on it. The area of a dot is the share of its bone. With more than two bones the dots are rings, with the smallest share in the middle.</p>
+<p>The dots are on the mesh as it is at rest, so they stay in place when it is posed. They double or halve in number to stay about the same size on the screen, which is the <code>viewport.weights.pattern_size</code> <a href="../../concepts/preferences.html#built-in">preference</a>. Up to 11 bones are shown in one place, and any more are one grey share.</p>
+
+<h2 id="example">Example</h2>
+<pre><code># viewport: a Viewport showing a skinned mesh
+viewport.display_settings.set(key="mesh.surface", value="mesh.bone_share_dots")</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-drawable">
+    <header>
+        <h3>BoneShareDotsSurface <span class="badge drawable">Drawable</span></h3>
+        <div class="path">skinned_alive/extensions/drawables/plugins/mesh_skin_value_surfaces.py</div>
+        <p>It has no methods of its own, only another style. The rest is from <a href="mesh-bone-territories.html">mesh.bone_territories</a>.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:drawables:mesh.bone_share_dots -->
+
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="mesh-weight-contours.html">mesh.weight_contours</a> <a class="btn" href="mesh-weight-bands.html">mesh.weight_bands</a> <a class="btn" href="mesh-bone-territories.html">mesh.bone_territories</a> <a class="btn" href="mesh-bone-patterns.html">mesh.bone_patterns</a> <a class="btn" href="../../api/extensions.html#WeightShadingLibrary">weight_shading library</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

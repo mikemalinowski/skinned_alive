@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smooth Selected · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-skinning">Skinning tool</div>
+    <h1>Smooth Selected</h1>
+    <p class="lead">Moves the weights of the selected vertices towards those of their neighbours.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Skinning domain (<kbd>3</kbd>), under Smooth</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None</span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The vertices to smooth</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>The active <a href="../panels/skin-layers.html">skin layer</a> of each mesh</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step for each press</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/smooth_selected/clip.webp" alt="Smooth Selected" loading="lazy"></figure>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Smooth Selected</td><td>Smooths once. Press it again to smooth further</td></tr>
+<tr><td>Smooth Strength</td><td>How far the weights move each time. It is 0.5 to begin with. Drag to change it</td></tr>
+</tbody>
+</table></div>
+<p>Every bone on the vertices is smoothed, not only the selected one. Locked bones and vertices are left alone.</p>
+<div class="callout tip"><strong>By hand</strong><p>To smooth with strokes, hold <kbd>Shift</kbd> while you use the <a href="../tools/weight-brush.html">brush</a>.</p></div>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/weight-brush.html">Brush</a> <a class="btn" href="../tools/forward-flood.html">Forward Flood</a> <a class="btn" href="../tools/resize-selection.html">Resize Selection</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

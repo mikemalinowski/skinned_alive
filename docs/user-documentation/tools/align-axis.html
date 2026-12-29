@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Align Axis · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-transformation">Transformation tool</div>
+    <h1>Align Axis</h1>
+    <p class="lead">Turns bones so that one axis points at the next bone, without moving any of them or the mesh.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Transformation domain (<kbd>4</kbd>), under Align</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The bones to align</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>How the bones are at rest</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/align_axis/clip.webp" alt="Align Axis" loading="lazy"></figure>
+<ol class="steps">
+    <li><span>Select the bones.</span></li>
+    <li><span>Choose the axes.</span></li>
+    <li><span>Press <strong>Align Axis</strong>.</span></li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Bone Forward Axis</td><td>The axis which points at the next bone. +X to begin with</td></tr>
+<tr><td>Bone Up Axis</td><td>The axis which leans up. +Y to begin with</td></tr>
+</tbody>
+</table></div>
+<div class="clips">
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/bone_axes/clip.webp" alt="The two axes" loading="lazy"><figcaption><strong>The two axes</strong>. Build Chain uses the same two, so changing one here changes it there.</figcaption></figure>
+</div>
+<p>It always changes the bind pose, whichever transform layer is active, and poses on the layers above turn about the new axes. A bone at the end of a chain is turned the same way as its parent.</p>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/build-chain.html">Build Chain</a> <a class="btn" href="../tools/aim.html">Aim</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

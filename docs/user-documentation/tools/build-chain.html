@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Chain · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-creation">Creation tool</div>
+    <h1>Build Chain</h1>
+    <p class="lead">Lays out a chain of bones by clicking in the viewport, each below the one before.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Creation domain (<kbd>5</kbd>), under Chain</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The bone to carry on from, if there is one</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step for each bone, and one for aligning them</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/build_chain/clip.webp" alt="Build Chain" loading="lazy"></figure>
+<ol class="steps">
+    <li><span>Select the bone to start below, or nothing.</span></li>
+    <li><span>Press <strong>Build Chain</strong>.</span></li>
+    <li><span>Click to place each bone. Drag as you click to move it.</span></li>
+    <li><span>Right-click to finish, which also aligns the bones.</span></li>
+</ol>
+<p>Undo takes the last bone off. <kbd>Esc</kbd> or the button also finishes. The bind pose is shown until you do, so a posed character goes back to it for the moment.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Chain Placement</td><td>How far from the camera each bone goes. <strong>View Plane</strong> goes through the middle of the view. <strong>Center of Geometry</strong> goes half way through the mesh under the mouse, which suits arms, legs and tails</td></tr>
+<tr><td>Bone Forward Axis</td><td>The axis which points at the next bone. Shared with <a href="../tools/align-axis.html">Align Axis</a></td></tr>
+<tr><td>Bone Up Axis</td><td>The axis which leans up</td></tr>
+</tbody>
+</table></div>
+<div class="clips">
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/build_chain_placement/clip.webp" alt="Chain Placement" loading="lazy"><figcaption><strong>Chain Placement</strong>. Through the view, or through the mesh.</figcaption></figure>
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/bone_axes/clip.webp" alt="The two axes" loading="lazy"><figcaption><strong>The two axes</strong>. Used when the chain is aligned.</figcaption></figure>
+</div>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/align-axis.html">Align Axis</a> <a class="btn" href="../tools/duplicate-bones.html">Duplicate Bones</a> <a class="btn" href="../tools/create-skin.html">Create Skin</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

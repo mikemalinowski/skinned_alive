@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture map · Skinned Alive</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">Start here</div>
+    <h1>Architecture map</h1>
+    <p class="lead">How the packages depend on each other, what happens when one value changes, and how a frame gets drawn.</p>
+</div>
+
+<h2 id="packages">Packages and their dependencies</h2>
+<p>Dependencies only point downwards. <code>lib</code> imports nothing else from Skinned Alive, the <code>core</code> never imports pygfx, and the only places that know about the GPU are <code>viewport</code> and the plugins which draw: drawables, hud elements, some tools and the libraries they share.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 960 470" width="960">
+    <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5d6879"/></marker></defs>
+    <!-- tier labels -->
+    <g font-size="11" fill="#5d6879" letter-spacing="1.5">
+        <text x="20" y="64">APPLICATION</text>
+        <text x="20" y="164">PRESENTATION</text>
+        <text x="20" y="274">MODEL</text>
+        <text x="20" y="410">FOUNDATION</text>
+    </g>
+    <line x1="20" y1="100" x2="940" y2="100" stroke="#202733"/>
+    <line x1="20" y1="210" x2="940" y2="210" stroke="#202733"/>
+    <line x1="20" y1="350" x2="940" y2="350" stroke="#202733"/>
+
+    <!-- application -->
+    <rect x="390" y="30" width="250" height="56" rx="10" fill="rgba(251,146,60,0.08)" stroke="#fb923c" stroke-width="1.5"/>
+    <text x="515" y="55" fill="#fb923c" font-weight="700" font-size="14" text-anchor="middle" class="mono">application</text>
+    <text x="515" y="74" fill="#8b97a9" font-size="11.5" text-anchor="middle">App · Shortcuts · files · ui</text>
+
+    <!-- presentation -->
+    <rect x="160" y="122" width="250" height="70" rx="10" fill="rgba(251,146,60,0.06)" stroke="#fb923c"/>
+    <text x="285" y="148" fill="#fb923c" font-weight="700" font-size="14" text-anchor="middle" class="mono">viewport</text>
+    <text x="285" y="168" fill="#8b97a9" font-size="11.5" text-anchor="middle">Viewport · drawable resolution</text>
+    <text x="285" y="183" fill="#8b97a9" font-size="11.5" text-anchor="middle">layers · queries · conversion</text>
+
+    <rect x="440" y="122" width="200" height="70" rx="10" fill="rgba(167,139,250,0.08)" stroke="#a78bfa"/>
+    <text x="540" y="148" fill="#a78bfa" font-weight="700" font-size="13" text-anchor="middle" class="mono">drawables/plugins</text>
+    <text x="540" y="168" fill="#8b97a9" font-size="11.5" text-anchor="middle">pygfx objects</text>
+
+    <rect x="670" y="122" width="200" height="70" rx="10" fill="rgba(244,114,182,0.08)" stroke="#f472b6"/>
+    <text x="770" y="148" fill="#f472b6" font-weight="700" font-size="13" text-anchor="middle" class="mono">tools/plugins</text>
+    <text x="770" y="168" fill="#8b97a9" font-size="11.5" text-anchor="middle">PySide6 widgets, brushes</text>
+
+    <!-- model -->
+    <rect x="160" y="232" width="250" height="100" rx="10" fill="rgba(203,213,225,0.05)" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="285" y="258" fill="#f3f6fa" font-weight="700" font-size="14" text-anchor="middle" class="mono">core</text>
+    <text x="285" y="278" fill="#8b97a9" font-size="11.5" text-anchor="middle">Scene · Item · Selection</text>
+    <text x="285" y="294" fill="#8b97a9" font-size="11.5" text-anchor="middle">history (undo) · guids</text>
+
+    <rect x="440" y="232" width="430" height="100" rx="10" fill="rgba(45,212,191,0.05)" stroke="#2dd4bf" stroke-width="1.5"/>
+    <text x="655" y="256" fill="#2dd4bf" font-weight="700" font-size="14" text-anchor="middle" class="mono">extensions — base classes + factories</text>
+    <g font-size="11.5" class="mono" text-anchor="middle">
+        <rect x="456" y="270" width="96" height="24" rx="5" fill="#1c222c" stroke="#2dd4bf"/><text x="504" y="286" fill="#2dd4bf">traits</text>
+        <rect x="558" y="270" width="96" height="24" rx="5" fill="#1c222c" stroke="#a3e635"/><text x="606" y="286" fill="#a3e635">skin layers</text>
+        <rect x="660" y="270" width="96" height="24" rx="5" fill="#1c222c" stroke="#a78bfa"/><text x="708" y="286" fill="#a78bfa">drawables</text>
+        <rect x="762" y="270" width="96" height="24" rx="5" fill="#1c222c" stroke="#fbbf24"/><text x="810" y="286" fill="#fbbf24">selectors</text>
+        <rect x="507" y="300" width="96" height="24" rx="5" fill="#1c222c" stroke="#f472b6"/><text x="555" y="316" fill="#f472b6">tools</text>
+        <rect x="609" y="300" width="96" height="24" rx="5" fill="#1c222c" stroke="#60a5fa"/><text x="657" y="316" fill="#60a5fa">translators</text>
+        <rect x="711" y="300" width="96" height="24" rx="5" fill="#1c222c" stroke="#3b4757"/><text x="759" y="316" fill="#d9dfe8">display</text>
+    </g>
+
+    <!-- foundation -->
+    <rect x="160" y="370" width="250" height="70" rx="10" fill="rgba(203,213,225,0.05)" stroke="#94a3b8"/>
+    <text x="285" y="396" fill="#f3f6fa" font-weight="700" font-size="14" text-anchor="middle" class="mono">lib</text>
+    <text x="285" y="416" fill="#8b97a9" font-size="11.5" text-anchor="middle">Vector3 · Quaternion · Matrix3/4</text>
+    <text x="285" y="431" fill="#8b97a9" font-size="11.5" text-anchor="middle">MeshData · transformation</text>
+    <rect x="440" y="370" width="200" height="70" rx="10" fill="rgba(203,213,225,0.05)" stroke="#94a3b8"/>
+    <text x="540" y="396" fill="#f3f6fa" font-weight="700" font-size="14" text-anchor="middle" class="mono">preferences</text>
+    <text x="540" y="416" fill="#8b97a9" font-size="11.5" text-anchor="middle">declared defaults + scribble</text>
+    <rect x="670" y="370" width="200" height="70" rx="10" fill="rgba(203,213,225,0.03)" stroke="#3b4757" stroke-dasharray="4 3"/>
+    <text x="770" y="396" fill="#8b97a9" font-weight="700" font-size="13" text-anchor="middle" class="mono">third party</text>
+    <text x="770" y="416" fill="#5d6879" font-size="11" text-anchor="middle">numpy · factories · signalling</text>
+    <text x="770" y="431" fill="#5d6879" font-size="11" text-anchor="middle">scribble · undostack · pygfx</text>
+
+    <!-- arrows -->
+    <g stroke="#5d6879" stroke-width="1.5" fill="none" marker-end="url(#a1)">
+        <path d="M450 86 L330 120"/>
+        <path d="M515 86 V230"/>
+        <path d="M600 86 L740 120"/>
+        <path d="M285 192 V230"/>
+        <path d="M540 192 V230"/>
+        <path d="M770 192 V230"/>
+        <path d="M285 332 V368"/>
+        <path d="M600 332 L560 368"/>
+        <path d="M412 282 H438"/>
+    </g>
+</svg>
+<figcaption>Arrows mean “imports”. Plugins import <code>skinned_alive</code> by name, never each other: what a feature's plugins share is a library plugin.</figcaption>
+</figure>
+
+<div class="callout rule"><strong>Plugins do not import each other</strong>
+<p>If two drawables both need to find the skins of a mesh, that lookup lives in the <code>skinning</code> <a href="concepts/plugin-system.html#libraries">library</a>, which is a plugin too. If the maths would be of use to any feature, it lives in <code>skinned_alive.lib</code>. The one exception is subclassing a plugin base that lives next to its plugins, such as <code>SkinLayer</code>, which is imported by its full path.</p></div>
+
+<h2 id="life-of-a-change">The life of one change</h2>
+<p>A script rotates a bone that a skinned mesh follows. Nothing is evaluated eagerly: signals only mark things out of date, and the work happens once, just before the next frame.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 980 560" width="980">
+    <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <!-- lanes -->
+    <g font-size="12.5" font-weight="700" text-anchor="middle">
+        <rect x="20" y="14" width="130" height="38" rx="8" fill="#1c222c" stroke="#3b4757"/><text x="85" y="38" fill="#d9dfe8">your code</text>
+        <rect x="170" y="14" width="140" height="38" rx="8" fill="rgba(45,212,191,0.10)" stroke="#2dd4bf"/><text x="240" y="38" fill="#2dd4bf">bone transform</text>
+        <rect x="330" y="14" width="120" height="38" rx="8" fill="rgba(248,113,113,0.10)" stroke="#f87171"/><text x="390" y="38" fill="#f87171">undo history</text>
+        <rect x="470" y="14" width="150" height="38" rx="8" fill="rgba(45,212,191,0.10)" stroke="#2dd4bf"/><text x="545" y="38" fill="#2dd4bf">deformer_stack</text>
+        <rect x="640" y="14" width="150" height="38" rx="8" fill="rgba(167,139,250,0.10)" stroke="#a78bfa"/><text x="715" y="38" fill="#a78bfa">drawables</text>
+        <rect x="810" y="14" width="150" height="38" rx="8" fill="rgba(251,146,60,0.10)" stroke="#fb923c"/><text x="885" y="38" fill="#fb923c">viewport</text>
+    </g>
+    <g stroke="#2a3240" stroke-dasharray="3 5">
+        <line x1="85" y1="52" x2="85" y2="545"/><line x1="240" y1="52" x2="240" y2="545"/><line x1="390" y1="52" x2="390" y2="545"/>
+        <line x1="545" y1="52" x2="545" y2="545"/><line x1="715" y1="52" x2="715" y2="545"/><line x1="885" y1="52" x2="885" y2="545"/>
+    </g>
+
+    <g font-size="11.5" class="mono" stroke-width="1.6" fill="none">
+        <path d="M85 80 H236" stroke="#d9dfe8" marker-end="url(#a2)"/>
+        <text x="92" y="74" fill="#d9dfe8" stroke="none">bone.set_euler_rotation([0,0,30])</text>
+
+        <path d="M240 104 H386" stroke="#f87171" marker-end="url(#a2)"/>
+        <text x="246" y="98" fill="#fca5a5" stroke="none">record (matrix, old)</text>
+
+        <path d="M240 128 q22 10 0 20" stroke="#2dd4bf" marker-end="url(#a2)"/>
+        <text x="250" y="142" fill="#5eead4" stroke="none">changed · clear_world_matrix()</text>
+
+        <path d="M240 172 H541" stroke="#2dd4bf" marker-end="url(#a2)"/>
+        <text x="246" y="166" fill="#5eead4" stroke="none">world_changed (bone + every child)</text>
+
+        <path d="M545 196 q22 10 0 20" stroke="#2dd4bf" marker-end="url(#a2)"/>
+        <text x="556" y="210" fill="#5eead4" stroke="none">_invalidate → dirty</text>
+
+        <path d="M545 240 H711" stroke="#2dd4bf" marker-end="url(#a2)"/>
+        <text x="552" y="234" fill="#5eead4" stroke="none">invalidated (once)</text>
+
+        <path d="M715 264 q22 10 0 20" stroke="#a78bfa" marker-end="url(#a2)"/>
+        <text x="724" y="278" fill="#c4b5fd" stroke="none">mesh: mark_dirty()</text>
+
+        <path d="M715 304 H881" stroke="#a78bfa" marker-end="url(#a2)"/>
+        <text x="722" y="298" fill="#c4b5fd" stroke="none">request_draw()</text>
+    </g>
+
+    <rect x="20" y="326" width="940" height="2" fill="#2a3240"/>
+    <text x="490" y="346" fill="#5d6879" font-size="11" text-anchor="middle" letter-spacing="1.5">…MORE CHANGES CAN HAPPEN HERE AND COST NOTHING… THEN THE CANVAS DRAWS A FRAME</text>
+
+    <g font-size="11.5" class="mono" stroke-width="1.6" fill="none">
+        <path d="M885 370 q22 10 0 20" stroke="#fb923c" marker-end="url(#a2)"/>
+        <text x="806" y="366" fill="#fdba74" stroke="none" text-anchor="end">before_draw · sync()</text>
+
+        <path d="M881 410 H719" stroke="#fb923c" marker-end="url(#a2)"/>
+        <text x="875" y="404" fill="#fdba74" stroke="none" text-anchor="end">update() dirty drawables</text>
+
+        <path d="M711 440 H549" stroke="#a78bfa" marker-end="url(#a2)"/>
+        <text x="705" y="434" fill="#c4b5fd" stroke="none" text-anchor="end">mesh.get_deformed_data()</text>
+
+        <path d="M545 460 q22 10 0 20" stroke="#2dd4bf" marker-end="url(#a2)"/>
+        <text x="556" y="474" fill="#5eead4" stroke="none">ensure_evaluated → skin.evaluate()</text>
+
+        <path d="M549 504 H711" stroke="#2dd4bf" marker-end="url(#a2)"/>
+        <text x="555" y="498" fill="#5eead4" stroke="none">deformed MeshData</text>
+
+        <path d="M719 528 H881" stroke="#a78bfa" marker-end="url(#a2)"/>
+        <text x="725" y="522" fill="#c4b5fd" stroke="none">updated → overlays</text>
+    </g>
+    <text x="885" y="550" fill="#fb923c" font-size="12" font-weight="700" text-anchor="middle">render</text>
+</svg>
+<figcaption>Moving fifty bones before a frame still evaluates the skin once: the stack emits <code>invalidated</code> only on the first change and stays quiet until it has been evaluated.</figcaption>
+</figure>
+
+<h2 id="frame">What one frame does</h2>
+<ol class="steps k-runtime">
+    <li><strong><code>before_draw.emit(seconds)</code></strong> Listeners can animate things, such as a script swaying its bones. With <code>set_animating(True)</code> frames keep coming; otherwise frames are drawn only on request.</li>
+    <li><strong>Sync items</strong> If an item joined or left the scene, or a hierarchy changed, every item is gathered again: new items get an empty record, gone items have their drawables destroyed.</li>
+    <li><strong>Rebind</strong> Items whose traits changed, whose display settings changed, or whose drawables asked (<code>request_rebind</code>) have their drawables chosen again. Drawables still wanted are kept and reconnected; the rest are destroyed, dependents first.</li>
+    <li><strong>Update</strong> Every dirty drawable's <code>update()</code> runs, in dependency order, so <span class="tag drawable">mesh</span> updates before the surface and overlays that read it.</li>
+    <li><strong>Render</strong> pygfx draws <code>gfx_scene</code> with the orbit camera.</li>
+</ol>
+
+<h2 id="signals">Signals you will meet</h2>
+<div class="table-wrap"><table>
+    <thead><tr><th>Owner</th><th>Signal</th><th>Emitted when</th></tr></thead>
+    <tbody>
+        <tr><td><span class="badge core">Scene</span></td><td><code>item_added(item)</code> · <code>item_removed(item)</code></td><td>An item joins (with all traits bound) or leaves the scene, including through undo and redo.</td></tr>
+        <tr><td><span class="badge core">Item</span></td><td><code>traits_changed(item)</code> · <code>deleted(item)</code></td><td>A trait is bound · <code>delete()</code> is called.</td></tr>
+        <tr><td><span class="badge core">Selection</span></td><td><code>changed(type_identifier)</code></td><td>What one selection type gives back changes.</td></tr>
+        <tr><td><span class="badge trait">every trait</span></td><td><code>changed()</code></td><td>The trait's own data changes. A weak signal.</td></tr>
+        <tr><td><span class="badge trait">hierarchical</span></td><td><code>parent_changed()</code> · <code>child_added(child)</code></td><td>The item is reparented · an item is added anywhere below it.</td></tr>
+        <tr><td><span class="badge trait">transform</span></td><td><code>world_changed()</code></td><td>The world matrix goes out of date, because this item <em>or anything above it</em> moved.</td></tr>
+        <tr><td><span class="badge trait">mesh</span></td><td><code>shape_changed()</code></td><td>The rest positions, normals or topology change (not the deformed data).</td></tr>
+        <tr><td><span class="badge trait">deformer_stack</span></td><td><code>invalidated()</code></td><td>Its result goes out of date; once, until evaluated again.</td></tr>
+        <tr><td><span class="badge drawable">mesh drawable</span></td><td><code>updated()</code> · <code>topology_changed()</code></td><td>After every update · when the faces change.</td></tr>
+        <tr><td><span class="badge runtime">Viewport</span></td><td><code>before_draw(seconds)</code> · <code>display.changed(key, item)</code></td><td>Start of a frame · a display value changes.</td></tr>
+        <tr><td><span class="badge runtime">App</span></td><td><code>scene_changed(scene)</code> · <code>active_viewport_changed(viewport)</code></td><td><code>open()</code> or <code>new()</code> replaces the scene · focus moves.</td></tr>
+        <tr><td><span class="badge core">Preferences</span></td><td><code>Preferences.changed(preference_id)</code></td><td>A stored value is set, reset or cleared.</td></tr>
+    </tbody>
+</table></div>
+
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>

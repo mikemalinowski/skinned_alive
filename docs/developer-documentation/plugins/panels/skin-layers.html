@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>skin_layers · Panel plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow">Panel plugin</div>
+    <h1><code>skin_layers</code></h1>
+    <p class="lead">Shows the weight layers of several skins at once. Each skin has its own layers, and an edit goes to the active layer of each.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>skin_layers</code></dd></div><div><dt>Class</dt><dd><code>SkinLayersPanel</code></dd></div><div><dt>Menu</dt><dd>Window &gt; Panels</dd></div><div><dt>Needs</dt><dd>the <code>skinning</code> library</dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/panels/skin-layers.html">Skin Layers</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>There is a group for each skin of the selected vertices, or for every skin when none are selected. The highest layer is at the top and the base layer at the bottom.</p>
+<ul>
+    <li>Click a layer to make it active on that skin. Click it with <kbd>Ctrl</kbd> to make the layer of that name active on every skin shown which has one, as one undo step.</li>
+    <li>The title says <strong>mixed</strong> when the active layers have different names, as a stroke across the meshes then goes to different layers.</li>
+    <li><strong>+</strong> in the heading of a mesh asks for the type of the new layer, adds it at the top, makes it active and lets you type its name. <strong>−</strong> removes the active layer of that mesh.</li>
+    <li><strong>+</strong> beside <strong>All meshes</strong> asks for a name and a type, and adds that layer to every mesh shown. It becomes active on them. A mesh which has a layer of that name is left as it is.</li>
+    <li><strong>−</strong> beside <strong>All meshes</strong> lists the name of every layer shown once. Choosing one removes it from every mesh shown, as one undo step.</li>
+    <li>Click the heading of a mesh to collapse it. It then shows the name of its active layer.</li>
+    <li>Double-click a layer to rename it, and drag it to move it. Drag the number on the right to change its alpha, or click it to mute.</li>
+</ul>
+<p>Each group is what <code>SkinTrait.ui()</code> gives, so the panel does not know how layers work. A trait which takes the place of <code>skin</code> must give a widget with an <code>activated_everywhere</code> signal and <code>take_buttons()</code>.</p>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class">
+    <header>
+        <h3>SkinLayersPanel <span class="badge muted">Panel</span></h3>
+        <div class="path">skinned_alive/extensions/panels/plugins/skin_layers.py</div>
+        <p>Everything a <a href="../../factories/panels.html#contract">Panel</a> has is available.</p>
+    </header>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/skin.html">skin trait</a> <a class="btn" href="../../factories/skin-layers.html">Skin layers factory</a> <a class="btn" href="bone-list.html">bone_list panel</a> <a class="btn" href="../../factories/panels.html">Panels factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

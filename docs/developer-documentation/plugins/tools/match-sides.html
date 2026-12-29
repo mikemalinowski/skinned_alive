@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>match_sides · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>match_sides</code></h1>
+    <p class="lead">Gives both sides of something thick the same weights, so that they move together.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>match_sides</code></dd></div><div><dt>Class</dt><dd><code>MatchSidesTool</code></dd></div><div><dt>Label</dt><dd>Match Sides</dd></div><div><dt>Reads</dt><dd>the selected vertices</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/match_sides.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/match-sides.html">Match Sides</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>The <code>thickness</code> library divides the selected polygons into two sides. One side leads, and every other selected vertex takes what is at its place on that side, so the two match even when their polygons differ. The rim takes the closest place. It writes to the active layer, in one undo step.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Match Sides</td><td>Matches the selected vertices of every skinned mesh</td></tr>
+<tr><td>Match Direction</td><td>Average, Outer To Inner or Inner To Outer. The outer side is the one with the larger area</td></tr>
+<tr><td>Thickness Depth</td><td>How far through to look, as a number of times the usual thickness. Dragging it shows what each polygon finds</td></tr>
+</table>
+<p>If the selection does not divide into two sides, nothing is changed and it says why.</p>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App with both sides of a skinned sleeve selected
+app.tool("match_sides").match()</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>MatchSidesTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/match_sides.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:match_sides -->
+<div class="member" id="MatchSidesTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Offers its shortcut.</div></div>
+<div class="member" id="MatchSidesTool.match"><span class="flags"></span><div class="sig"><span class="n">match</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Matches the two sides of the selected vertices, on the active layer of their skins.</div></div>
+<div class="member" id="MatchSidesTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../api/extensions.html#ThicknessLibrary">thickness library</a> <a class="btn" href="mid-surface.html">mid_surface</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

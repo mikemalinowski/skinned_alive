@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core · API · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-core">API</div>
+    <h1>Core</h1>
+    <p class="lead">Scenes, items, selection, files and undo: the <code>skinned_alive</code> package itself. These are the names you import first.</p>
+</div>
+
+<figure class="diagram">
+<svg viewBox="0 0 960 200" width="960">
+    <defs><marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <rect x="20" y="70" width="190" height="60" rx="12" fill="rgba(203,213,225,0.06)" stroke="#cbd5e1"/>
+    <text x="115" y="106" fill="#f3f6fa" font-weight="700" font-size="15" text-anchor="middle" class="mono">skinned_alive</text>
+    <g font-size="12" class="mono">
+        <a href="#Scene"><rect x="300" y="14" width="200" height="32" rx="8" fill="#161b23" stroke="#cbd5e1"/><text x="316" y="35" fill="#d9dfe8">Scene · Item</text></a>
+        <a href="#Selection"><rect x="300" y="56" width="200" height="32" rx="8" fill="#161b23" stroke="#fbbf24"/><text x="316" y="77" fill="#fcd34d">Selection · Modifier</text></a>
+        <a href="#io"><rect x="300" y="98" width="200" height="32" rx="8" fill="#161b23" stroke="#60a5fa"/><text x="316" y="119" fill="#93c5fd">App.open · save</text></a>
+        <a href="#undoable"><rect x="300" y="140" width="200" height="32" rx="8" fill="#161b23" stroke="#f87171"/><text x="316" y="161" fill="#fca5a5">undo · redo · …</text></a>
+        <text x="540" y="35" fill="#5d6879">core/scene.py · core/item.py</text>
+        <text x="540" y="77" fill="#5d6879">core/selection.py</text>
+        <text x="540" y="119" fill="#5d6879">App.open / save → translators</text>
+        <text x="540" y="161" fill="#5d6879">core/history.py → undostack</text>
+    </g>
+    <g stroke="#5d6879" stroke-width="1.4" fill="none" marker-end="url(#ac)"><path d="M210 90 C250 90, 260 30, 298 30"/><path d="M210 96 C255 96, 260 72, 298 72"/><path d="M210 104 C255 104, 260 114, 298 114"/><path d="M210 110 C250 110, 260 156, 298 156"/></g>
+</svg>
+<figcaption>Everything on this page is importable straight from <code>skinned_alive</code>, except <code>guids</code> and <code>testing</code>, which are submodules.</figcaption>
+</figure>
+<h2 id="scene-model">Scene model</h2>
+<section class="api-class k-core" id="Scene">
+    <header>
+        <h3>Scene <span class="badge core">class</span></h3>
+        <div class="path">skinned_alive.Scene · skinned_alive/core/scene.py</div>
+        <p>The registry of items. Adding and removing items is undoable; items are found by guid or by the traits they have. Each scene owns one <a href="#Selection">Selection</a>.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.core.scene:Scene -->
+<div class="member" id="Scene.camera_view"><span class="flags"></span><div class="sig"><span class="n">camera_view</span>() → <span class="r">CameraView | None</span></div><div class="desc">Gives where the scene was looked at from when it was last saved. It does not follow the camera of a viewport in between. <span class="returns">Returns: The view, or <code>None</code> if the scene has none.</span></div></div>
+<div class="member" id="Scene.set_camera_view"><span class="flags"></span><div class="sig"><span class="n">set_camera_view</span>(<span class="p">camera_view</span>: <span class="t">CameraView | None</span>) → <span class="r">None</span></div><div class="desc">Sets where the scene is to be looked at from the next time it is opened. This is not a change to the scene, so it can not be undone.</div></div>
+<div class="member" id="Scene.selection"><span class="flags"></span><div class="sig"><span class="n">selection</span>() → <span class="r">Selection</span></div><div class="desc">Gives the selection of this scene, which holds one selection for each selection type, such as &quot;transforms&quot; or &quot;vertices&quot;. <span class="returns">Returns: The Selection.</span></div></div>
+<div class="member" id="Scene.add_item"><span class="flags"><span class="badge undo" title="One undo step">undo · Add item</span></span><div class="sig"><span class="n">add_item</span>(<span class="p">trait_types</span>, <span class="p">guid</span>: <span class="t">str | None</span> = <span class="d">None</span>)</div><div class="desc">Creates a new item and binds the default trait to it, followed by the given traits along with any traits those require. Undoing takes the item back out of the scene, and redoing puts the same item back. <span class="returns">Returns: The new Item for the caller, and the item as the undo data.</span></div></div>
+<div class="member" id="Scene.remove_item"><span class="flags"><span class="badge undo" title="One undo step">undo · Remove item</span></span><div class="sig"><span class="n">remove_item</span>(<span class="p">item</span>: <span class="t">Item | str</span>)</div><div class="desc">Takes an item out of the scene. Nothing happens if it is not in it.</div></div>
+<div class="member" id="Scene.find_item"><span class="flags"></span><div class="sig"><span class="n">find_item</span>(<span class="p">guid</span>: <span class="t">str</span>) → <span class="r">Item | None</span></div><div class="desc">Returns the item with the given guid, or <code>None</code> if the scene has none.</div></div>
+<div class="member" id="Scene.all_items"><span class="flags"></span><div class="sig"><span class="n">all_items</span>() → <span class="r">list[Item]</span></div><div class="desc">Returns every item in the scene, in the order they were added.</div></div>
+<div class="member" id="Scene.all_with_trait"><span class="flags"></span><div class="sig"><span class="n">all_with_trait</span>(<span class="p">trait_type</span>: <span class="t">str</span>) → <span class="r">list[Item]</span></div><div class="desc">Returns every item in the scene which has the given trait, in the order they were added. <span class="returns">Returns: The matching items.</span></div></div>
+<div class="member" id="Scene.items_with_traits"><span class="flags"></span><div class="sig"><span class="n">items_with_traits</span>(<span class="p">traits</span>) → <span class="r">list[Item]</span></div><div class="desc">Returns every item in the scene which has all of the given traits. <span class="returns">Returns: The matching items, in the order they were added.</span></div></div>
+<div class="member" id="Scene.root_items"><span class="flags"></span><div class="sig"><span class="n">root_items</span>() → <span class="r">list[Item]</span></div><div class="desc">Returns every item in the scene which has no parent. Items which are not hierarchical are roots.</div></div>
+<div class="member" id="Scene.describe"><span class="flags"></span><div class="sig"><span class="n">describe</span>() → <span class="r">None</span></div><div class="desc">Prints an ascii tree of every hierarchy in the scene, one per root item.</div></div>
+<div class="member" id="Scene.set_item_guid"><span class="flags"></span><div class="sig"><span class="n">set_item_guid</span>(<span class="p">item</span>: <span class="t">Item</span>, <span class="p">guid</span>: <span class="t">str</span>) → <span class="r">None</span></div><div class="desc">Gives an item a new guid. Use with caution, as items may refer to one another by guid.</div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="Scene.item_added"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">item_added</span></div></div>
+<div class="member" id="Scene.item_removed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">item_removed</span></div></div>
+<!-- /members -->
+    </div>
+</section>
+<section class="api-class k-core" id="Item">
+    <header>
+        <h3>Item <span class="badge core">class</span></h3>
+        <div class="path">skinned_alive.Item · skinned_alive/core/item.py</div>
+        <p>A blank object that traits are bound to. Attribute lookups it cannot answer itself go to its traits, highest priority first, so <code>bone.set_position(...)</code> calls the transform trait. Create items with <code>scene.add_item</code>, never directly.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.core.item:Item -->
+<div class="member" id="Item.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">scene</span>, <span class="p">guid</span>: <span class="t">str | None</span> = <span class="d">None</span>)</div><div class="desc">Creates an item with no traits bound to it.</div></div>
+<div class="member" id="Item.scene"><span class="flags"></span><div class="sig"><span class="n">scene</span>()</div><div class="desc">Returns the scene this item belongs to.</div></div>
+<div class="member" id="Item.trait"><span class="flags"></span><div class="sig"><span class="n">trait</span>(<span class="p">identifier</span>)</div><div class="desc">Returns the trait bound to this item with the given identifier. <span class="returns">Returns: The bound trait. A KeyError is raised if there is not one.</span></div></div>
+<div class="member" id="Item.has_trait"><span class="flags"></span><div class="sig"><span class="n">has_trait</span>(<span class="p">identifier</span>)</div><div class="desc">Returns <code>True</code> if this item has a trait with the given identifier. <span class="returns">Returns: <code>True</code> if the trait is bound, <code>False</code> otherwise.</span></div></div>
+<div class="member" id="Item.has_traits"><span class="flags"></span><div class="sig"><span class="n">has_traits</span>(<span class="p">identifiers</span>)</div><div class="desc">Returns <code>True</code> if this item has every one of the given traits. <span class="returns">Returns: <code>True</code> if every trait is bound, <code>False</code> otherwise.</span></div></div>
+<div class="member" id="Item.bind"><span class="flags"></span><div class="sig"><span class="n">bind</span>(<span class="p">trait</span>)</div><div class="desc">Binds a trait to this item, unless a trait with the same identifier is already bound, and emits <code>traits_changed</code>.</div></div>
+<div class="member" id="Item.traits"><span class="flags"></span><div class="sig"><span class="n">traits</span>()</div><div class="desc">Returns the traits bound to this item, lowest priority first.</div></div>
+<div class="member" id="Item.assigned_traits"><span class="flags"></span><div class="sig"><span class="n">assigned_traits</span>() → <span class="r">list[str]</span></div><div class="desc">This will return a list of the traits assigned to this item. <span class="returns">Returns: The class names of the bound traits.</span></div></div>
+<div class="member" id="Item.print_methods"><span class="flags"></span><div class="sig"><span class="n">print_methods</span>() → <span class="r">None</span></div><div class="desc">This is a help function which will log all the functions from all the traits bound to this object, leaving out those which can only be called on a trait.</div></div>
+<div class="member" id="Item.delete"><span class="flags"><span class="badge undo" title="One undo step">undo · Delete</span></span><div class="sig"><span class="n">delete</span>()</div><div class="desc">Takes the item out of the scene and emits deleted, recorded as one undo step. Everything below it in the hierarchy is deleted with it. Nothing happens if the item is no longer in the scene.</div></div>
+<div class="member" id="Item.guid"><span class="flags"></span><div class="sig"><span class="n">guid</span>() → <span class="r">str</span></div><div class="desc">Returns the guid assigned to the this item.</div></div>
+<div class="member" id="Item.set_guid"><span class="flags"></span><div class="sig"><span class="n">set_guid</span>(<span class="p">guid</span>)</div><div class="desc">Warning, this should be used with caution, as items may reference through guids.</div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="Item.deleted"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">deleted</span></div></div>
+<div class="member" id="Item.traits_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">traits_changed</span></div></div>
+<!-- /members -->
+    </div>
+</section><h2 id="selection">Selection</h2>
+<section class="api-class k-selector" id="Selection">
+    <header>
+        <h3>Selection <span class="badge selector">class</span></h3>
+        <div class="path">skinned_alive.core.selection.Selection · scene.selection()</div>
+        <p>One selection per selection type, each a dict of item → components (or None). Changes are undoable as <span class="badge undo">Change selection</span>; clearing everything is one <span class="badge undo">Clear selection</span> step.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.core.selection:Selection -->
+<div class="member" id="Selection.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">scene</span>: <span class="t">Any</span>) → <span class="r">None</span></div><div class="desc">Created by the scene. Only a weak reference to the scene is kept.</div></div>
+<div class="member" id="Selection.scene"><span class="flags"></span><div class="sig"><span class="n">scene</span>() → <span class="r">Any</span></div><div class="desc">Gives the scene this is the selection of. <span class="returns">Returns: The scene, or <code>None</code> if it no longer exists.</span></div></div>
+<div class="member" id="Selection.get"><span class="flags"></span><div class="sig"><span class="n">get</span>(<span class="p">type_identifier</span>: <span class="t">str</span>) → <span class="r">dict[Item, Any]</span></div><div class="desc">Gives the selection of one type, in the order it was selected. Items no longer in the scene, and components which no longer exist, are left out. <span class="returns">Returns: A new {item: components} dict. Components are an array of ids, or <code>None</code> for a type which selects whole items.</span></div></div>
+<div class="member" id="Selection.get_all"><span class="flags"></span><div class="sig"><span class="n">get_all</span>()</div><div class="desc">Gives the selected items of every selection type, type by type and in the order they were selected within each type. <span class="returns">Returns: The selected items.</span></div></div>
+<div class="member" id="Selection.items"><span class="flags"></span><div class="sig"><span class="n">items</span>(<span class="p">type_identifier</span>: <span class="t">str</span>) → <span class="r">list[Item]</span></div><div class="desc">Gives the selected items of one type, in the order they were selected. <span class="returns">Returns: The items, the last being the one selected most recently.</span></div></div>
+<div class="member" id="Selection.last_item"><span class="flags"></span><div class="sig"><span class="n">last_item</span>() → <span class="r">Item | None</span></div><div class="desc">Gives the item the user selected last, whichever type it was selected as. It is the last of <code>last_items</code>. <span class="returns">Returns: The item, or <code>None</code> if nothing is selected.</span></div></div>
+<div class="member" id="Selection.last_items"><span class="flags"></span><div class="sig"><span class="n">last_items</span>(<span class="p">include_components</span>: <span class="t">bool</span> = <span class="d">True</span>) → <span class="r">list[Item]</span></div><div class="desc">Gives the selected items of the type which was changed last. When that type has nothing selected any more, the type changed before it is used, and so on. <span class="returns">Returns: The items, the last being the one selected most recently.</span></div></div>
+<div class="member" id="Selection.last_type"><span class="flags"></span><div class="sig"><span class="n">last_type</span>(<span class="p">include_components</span>: <span class="t">bool</span> = <span class="d">True</span>) → <span class="r">str | None</span></div><div class="desc">Gives the type <code>last_items</code> reads: the one which was changed last, of those with something selected. Give it to get for the components as well. <span class="returns">Returns: The type identifier, or <code>None</code> if nothing is selected.</span></div></div>
+<div class="member" id="Selection.select"><span class="flags"></span><div class="sig"><span class="n">select</span>(<span class="p">type_identifier</span>: <span class="t">str</span>, <span class="p">entries</span>: <span class="t">Any</span>, <span class="p">modifier</span>: <span class="t">SelectionModifier</span> = <span class="d">SelectionModifier.REPLACE</span>) → <span class="r">None</span></div><div class="desc">Changes the selection of one type, as one undo step. Other types are left alone. Items the type cannot select are left out.</div></div>
+<div class="member" id="Selection.select_items"><span class="flags"></span><div class="sig"><span class="n">select_items</span>(<span class="p">items</span>: <span class="t">list[Item]</span>, <span class="p">modifier</span>: <span class="t">SelectionModifier</span> = <span class="d">SelectionModifier.REPLACE</span>) → <span class="r">None</span></div><div class="desc">Makes these items the selection of every type which selects whole items, as one undo step. Each type takes those it can select, so a bone goes in &quot;bones&quot; and &quot;transforms&quot; as well as &quot;items&quot;, and a type which can select none of them is left with nothing. Types which select components, such as &quot;vertices&quot;, are left alone.</div></div>
+<div class="member" id="Selection.components_from_pick"><span class="flags"></span><div class="sig"><span class="n">components_from_pick</span>(<span class="p">type_identifier</span>: <span class="t">str</span>, <span class="p">item</span>: <span class="t">Item</span>, <span class="p">pick_info</span>: <span class="t">dict</span>, <span class="p">drawable</span>: <span class="t">Drawable | None</span>) → <span class="r">Any</span></div><div class="desc">Gives the components a pick in the viewport landed on, without selecting them. <span class="returns">Returns: The component ids, or <code>None</code> if the pick was not on any.</span></div></div>
+<div class="member" id="Selection.select_from_pick"><span class="flags"></span><div class="sig"><span class="n">select_from_pick</span>(<span class="p">type_identifier</span>: <span class="t">str</span>, <span class="p">item</span>: <span class="t">Item</span>, <span class="p">pick_info</span>: <span class="t">dict</span>, <span class="p">drawable</span>: <span class="t">Drawable | None</span>, <span class="p">modifier</span>: <span class="t">SelectionModifier</span> = <span class="d">SelectionModifier.REPLACE</span>) → <span class="r">bool</span></div><div class="desc">Selects what a pick in the viewport landed on, as the given type. A type which selects whole items selects the item. A type which selects components asks its plugin which components the pick means. <span class="returns">Returns: <code>True</code> if the pick gave something to select, <code>False</code> if it did not, in which case nothing changed.</span></div></div>
+<div class="member" id="Selection.clear"><span class="flags"></span><div class="sig"><span class="n">clear</span>(<span class="p">type_identifier</span>: <span class="t">str | None</span> = <span class="d">None</span>) → <span class="r">None</span></div><div class="desc">Deselects everything of one type, or of every type, as one undo step.</div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="Selection.changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">changed</span></div></div>
+<!-- /members -->
+    </div>
+</section>
+<section class="api-class k-selector" id="SelectionModifier">
+    <header>
+        <h3>SelectionModifier <span class="badge selector">enum</span></h3>
+        <div class="path">skinned_alive.SelectionModifier · skinned_alive/core/selection.py</div>
+        <p>How a new selection combines with the current one. Pass as <code>modifier=</code> to <code>select</code> and <code>select_from_pick</code>.</p>
+    </header>
+    <div class="body">
+        <div class="member"><div class="sig"><span class="n">REPLACE</span> = <span class="d">"replace"</span></div><div class="desc">The new entries become the selection. The default.</div></div>
+        <div class="member"><div class="sig"><span class="n">ADD</span> = <span class="d">"add"</span></div><div class="desc">Union with the current selection.</div></div>
+        <div class="member"><div class="sig"><span class="n">REMOVE</span> = <span class="d">"remove"</span></div><div class="desc">Take the new entries out of the current selection.</div></div>
+        <div class="member"><div class="sig"><span class="n">TOGGLE</span> = <span class="d">"toggle"</span></div><div class="desc">Selected entries are deselected and the rest selected.</div></div>
+    </div>
+</section>
+<h2 id="io">Files</h2><section class="api-class k-translator" id="io"><header><h3>Opening &amp; saving <span class="badge translator">App</span></h3><div class="path">skinned_alive/application/_app.py</div><p>Files are opened and saved only through the App: <a href="application.html#App.open"><code>App.open(filepath, merge=False)</code></a> and <a href="application.html#App.save"><code>App.save(filepath, save_only=None)</code></a>. The App owns the undo history along with the scene. See <a href="../concepts/file-io.html">saving &amp; loading</a>.</p></header></section><h2 id="undo">Undo</h2><section class="api-class k-undo" id="history"><header><h3>Undo functions <span class="badge undo">functions</span></h3><div class="path">skinned_alive/core/history.py</div><p>The shared undo history. See <a href="../concepts/undo.html">undo &amp; redo</a> for the rules.</p></header><div class="body">
+<!-- members:functions:skinned_alive.core.history:undoable,undo_chunk,undo_suspended,undo,redo,undo_stack label=skinned_alive. -->
+<div class="member" id="undoable"><span class="flags"></span><div class="sig"><span class="t">skinned_alive.</span><span class="n">undoable</span>(<span class="p">label</span> = <span class="d">&#x27;&#x27;</span>)</div><div class="desc">Decorates a method so that it can be undone. It must return a pair, (result for the caller, <code>undo_data</code>), and have an undoer attached with .undoer. See the top of this module for an example and the rules for undoers. <span class="returns">Returns: The decorator.</span></div></div>
+<div class="member" id="undo_chunk"><span class="flags"></span><div class="sig"><span class="t">skinned_alive.</span><span class="n">undo_chunk</span>(<span class="p">label</span> = <span class="d">&#x27;&#x27;</span>)</div><div class="desc">Groups everything recorded inside it into one undo step. It can be used as a context manager or as a decorator, and is for code which only calls other undoable methods and changes nothing directly: <span class="returns">Returns: The chunk, to use as a context manager or a decorator.</span></div></div>
+<div class="member" id="undo_suspended"><span class="flags"></span><div class="sig"><span class="t">skinned_alive.</span><span class="n">undo_suspended</span>()</div><div class="desc">Records nothing inside it. This is for changes which do not belong in the history, such as a bone being moved temporarily and then moved back, or data being calculated from other data. <span class="returns">Returns: A context manager which suspends recording while it is active.</span></div></div>
+<div class="member" id="undo"><span class="flags"></span><div class="sig"><span class="t">skinned_alive.</span><span class="n">undo</span>(<span class="p">count</span> = <span class="d">1</span>)</div><div class="desc">Undoes the given number of steps.</div></div>
+<div class="member" id="redo"><span class="flags"></span><div class="sig"><span class="t">skinned_alive.</span><span class="n">redo</span>(<span class="p">count</span> = <span class="d">1</span>)</div><div class="desc">Redoes the given number of steps.</div></div>
+<div class="member" id="undo_stack"><span class="flags"></span><div class="sig"><span class="t">skinned_alive.</span><span class="n">undo_stack</span>()</div><div class="desc">Returns the undo stack, for undo and redo buttons and the like. It gives the labels of the history (<code>undo_label</code>, <code>undo_labels</code>), whether there is anything to undo (<code>can_undo</code>, <code>can_redo</code>), listeners which are told about every change (<code>add_listener</code>), and whether there are unsaved changes (<code>mark_clean</code>, <code>is_dirty</code>). <span class="returns">Returns: The <code>skinned_alive</code> undo stack.</span></div></div>
+<!-- /members -->
+<div class="member" id="IgnoreUndo"><span class="flags"><span class="badge muted">sentinel</span></span><div class="sig"><span class="t">skinned_alive.</span><span class="n">IgnoreUndo</span></div><div class="desc">Return it as the undo data from an <code>@undoable</code> method to record nothing, such as when the value did not change.</div></div>
+<div class="member" id="UndoError"><span class="flags"><span class="badge muted">exception</span></span><div class="sig"><span class="t">skinned_alive.</span><span class="n">UndoError</span></div><div class="desc">Raised for misuse of the undo stack, such as an <code>@undoable</code> method with no undoer.</div></div>
+</div></section>
+<section class="api-class k-undo" id="UndoStack">
+    <header>
+        <h3>UndoStack <span class="badge undo">class</span></h3>
+        <div class="path">undostack.UndoStack · skinned_alive.undo_stack()</div>
+        <p>The object <code>undo_stack()</code> returns. Most code only needs the module functions above; this is for undo menus, dirty flags and listeners.</p>
+    </header>
+    <div class="body">
+<!-- members:undostack._stack:UndoStack -->
+<div class="member" id="UndoStack.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">max_depth</span>: <span class="t">int | None</span> = <span class="d">None</span>, <span class="p">name</span>: <span class="t">str</span> = <span class="d">&#x27;&#x27;</span>)</div><div class="desc"></div></div>
+<div class="member" id="UndoStack.register"><span class="flags"></span><div class="sig"><span class="n">register</span>(<span class="p">inverse</span>: <span class="t">Callable[..., Any]</span>, <span class="p">*args</span>, <span class="p">label</span>: <span class="t">str</span> = <span class="d">&#x27;&#x27;</span>, <span class="p">**kwargs</span>) → <span class="r">None</span></div><div class="desc">This will register the inverse of something you have just done.</div></div>
+<div class="member" id="UndoStack.chunk"><span class="flags"></span><div class="sig"><span class="n">chunk</span>(<span class="p">label</span>: <span class="t">str</span> = <span class="d">&#x27;&#x27;</span>) → <span class="r">_Chunk</span></div><div class="desc">This will group everything recorded inside it into one undo step. It can be used either as a context manager or as a decorator:</div></div>
+<div class="member" id="UndoStack.suspended"><span class="flags"></span><div class="sig"><span class="n">suspended</span>() → <span class="r">Iterator[None]</span></div><div class="desc">This allows you to run code without recording anything. Note, that the caller is responsible for the history still making sense afterwards.</div></div>
+<div class="member" id="UndoStack.undoable"><span class="flags"></span><div class="sig"><span class="n">undoable</span>(<span class="p">label</span>: <span class="t">str</span> = <span class="d">&#x27;&#x27;</span>, <span class="p">keep_alive</span>: <span class="t">Callable[[tuple], Any] | None</span> = <span class="d">None</span>)</div><div class="desc">This decorates a function whose undo you define with .undoer, recording onto this stack. See undostack.undoable for the full description.</div></div>
+<div class="member" id="UndoStack.undo"><span class="flags"></span><div class="sig"><span class="n">undo</span>(<span class="p">count</span>: <span class="t">int</span> = <span class="d">1</span>) → <span class="r">None</span></div><div class="desc">This will undo the given number of steps. If there are fewer steps than that available then it will undo everything it can.</div></div>
+<div class="member" id="UndoStack.redo"><span class="flags"></span><div class="sig"><span class="n">redo</span>(<span class="p">count</span>: <span class="t">int</span> = <span class="d">1</span>) → <span class="r">None</span></div><div class="desc">This will redo the given number of steps. If there are fewer steps than that available then it will redo everything it can.</div></div>
+<div class="member" id="UndoStack.clear"><span class="flags"></span><div class="sig"><span class="n">clear</span>() → <span class="r">None</span></div><div class="desc">This will remove all the undo and redo history.</div></div>
+<div class="member" id="UndoStack.can_undo"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">can_undo</span>() → <span class="r">bool</span></div><div class="desc">Returns <code>True</code> if there is at least one step that can be undone</div></div>
+<div class="member" id="UndoStack.can_redo"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">can_redo</span>() → <span class="r">bool</span></div><div class="desc">Returns <code>True</code> if there is at least one step that can be redone</div></div>
+<div class="member" id="UndoStack.undo_label"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">undo_label</span>() → <span class="r">str</span></div><div class="desc">Returns the label of the next step to be undone, or an empty string if there is nothing to undo. This is useful for menu items such as &quot;Undo Rename&quot;.</div></div>
+<div class="member" id="UndoStack.redo_label"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">redo_label</span>() → <span class="r">str</span></div><div class="desc">Returns the label of the next step to be redone, or an empty string if there is nothing to redo.</div></div>
+<div class="member" id="UndoStack.undo_labels"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">undo_labels</span>() → <span class="r">list[str]</span></div><div class="desc">Returns the labels of every step on the undo stack, most recent first.</div></div>
+<div class="member" id="UndoStack.redo_labels"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">redo_labels</span>() → <span class="r">list[str]</span></div><div class="desc">Returns the labels of every step on the redo stack, with the next step to be redone first.</div></div>
+<div class="member" id="UndoStack.is_undoing"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">is_undoing</span>() → <span class="r">bool</span></div><div class="desc">Returns <code>True</code> whilst an undo is running</div></div>
+<div class="member" id="UndoStack.is_redoing"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">is_redoing</span>() → <span class="r">bool</span></div><div class="desc">Returns <code>True</code> whilst a redo is running</div></div>
+<div class="member" id="UndoStack.is_recording"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">is_recording</span>() → <span class="r">bool</span></div><div class="desc">Returns <code>True</code> if calls will be recorded. This is <code>False</code> whilst undoing or suspended. It is also <code>False</code> whilst redoing, except when the redo is calling a function again, as the calls that makes are recorded afresh.</div></div>
+<div class="member" id="UndoStack.mark_clean"><span class="flags"></span><div class="sig"><span class="n">mark_clean</span>() → <span class="r">None</span></div><div class="desc">This will remember the current position in the history as the saved one. Undoing or redoing away from it will then make <code>is_dirty</code> return <code>True</code>.</div></div>
+<div class="member" id="UndoStack.is_dirty"><span class="flags"><span class="badge muted">property</span></span><div class="sig"><span class="n">is_dirty</span>() → <span class="r">bool</span></div><div class="desc">Returns <code>True</code> if the history is not at the position given to <code>mark_clean</code></div></div>
+<div class="member" id="UndoStack.add_listener"><span class="flags"></span><div class="sig"><span class="n">add_listener</span>(<span class="p">callback</span>: <span class="t">Callable[[UndoStack], None]</span>) → <span class="r">None</span></div><div class="desc">This will call callback(stack) whenever the history or its clean state changes. This is typically used to refresh the undo and redo buttons of a ui.</div></div>
+<div class="member" id="UndoStack.remove_listener"><span class="flags"></span><div class="sig"><span class="n">remove_listener</span>(<span class="p">callback</span>: <span class="t">Callable[[UndoStack], None]</span>) → <span class="r">None</span></div><div class="desc">This will stop the given callback from being told about changes.</div></div>
+<!-- /members -->
+    </div>
+</section><h2 id="guids">Guids</h2><section class="api-class k-core" id="guids-module"><header><h3>skinned_alive.core.guids <span class="badge core">module</span></h3><div class="path">skinned_alive/core/guids.py</div><p>Every item guid looks like <code>SA_GUID[&lt;uuid4&gt;]</code>, so it can be told apart from other uuids a trait stores, and found anywhere in saved data with <code>GUID_PATTERN</code>.</p></header><div class="body">
+<!-- members:functions:skinned_alive.core.guids:make_guid,is_guid label=guids. -->
+<div class="member" id="make_guid"><span class="flags"></span><div class="sig"><span class="t">guids.</span><span class="n">make_guid</span>() → <span class="r">str</span></div><div class="desc">Makes a new item guid. <span class="returns">Returns: A guid such as SA_GUID[1b4e28ba-2fa1-11d2-883f-0016d3cca427].</span></div></div>
+<div class="member" id="is_guid"><span class="flags"></span><div class="sig"><span class="t">guids.</span><span class="n">is_guid</span>(<span class="p">value</span>) → <span class="r">bool</span></div><div class="desc">Returns <code>True</code> if the value is an item guid, and nothing else. <span class="returns">Returns: <code>True</code> if it is a string in the item guid format, <code>False</code> otherwise.</span></div></div>
+<!-- /members -->
+<div class="member" id="GUID_PATTERN"><span class="flags"><span class="badge muted">constant</span></span><div class="sig"><span class="t">guids.</span><span class="n">GUID_PATTERN</span></div><div class="desc">A compiled regex matching one item guid anywhere in a string.</div></div>
+</div></section><h2 id="testing">Testing</h2><section class="api-class k-undo" id="testing-module"><header><h3>skinned_alive.testing <span class="badge undo">module</span></h3><div class="path">skinned_alive/testing.py</div><p>Helpers for testing plugins. See <a href="../concepts/undo.html#testing">testing undo</a>.</p></header><div class="body">
+<!-- members:functions:skinned_alive.testing:check_undo,snapshot label=testing. -->
+<div class="member" id="check_undo"><span class="flags"></span><div class="sig"><span class="t">testing.</span><span class="n">check_undo</span>(<span class="p">action</span>, <span class="p">*items</span>, <span class="p">repeats</span> = <span class="d">2</span>)</div><div class="desc">Runs the action, then undoes and redoes it the given number of times. After every undo, all of the given items (and everything below them) must be exactly as they were before the action, and after every redo exactly as they were after it. <span class="returns">Returns: The number of undo steps the action added.</span></div></div>
+<div class="member" id="snapshot"><span class="flags"></span><div class="sig"><span class="t">testing.</span><span class="n">snapshot</span>(<span class="p">*items</span>)</div><div class="desc">Returns the state of the given items, and of everything below them, in a form which can be compared. Derived data such as caches is left out. <span class="returns">Returns: {id(item): (repr(item), {trait identifier: frozen attributes})}.</span></div></div>
+<!-- /members -->
+</div></section>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

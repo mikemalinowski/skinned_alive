@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aim · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-transformation">Transformation tool</div>
+    <h1>Aim</h1>
+    <p class="lead">Turns the selected items until one of their axes points at a target. They stay where they are.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Transformation domain (<kbd>4</kbd>), under Aim</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The target, then the items to turn</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>The active <a href="../panels/transform-layers.html">transform layer</a></span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/aim/clip.webp" alt="Aim" loading="lazy"></figure>
+<ol class="steps">
+    <li><span>Select what to aim at, right-click <strong>Aim</strong> and set it as the aim target.</span></li>
+    <li><span>Select the items to turn.</span></li>
+    <li><span>Press <strong>Aim</strong>.</span></li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Aim</td><td>Turns what is selected. Its right-click menu sets and clears the targets</td></tr>
+<tr><td>Aim Axis</td><td>The axis which points at the target. +X to begin with</td></tr>
+<tr><td>Aim Up Axis</td><td>The axis which leans up. +Y to begin with</td></tr>
+</tbody>
+</table></div>
+<p>The menu can also set something for the up axis to lean towards. Without it, that is the way up of the world. What is below the items in the hierarchy turns with them.</p>
+<p>To turn bones to point down their chain, without changing the pose of the mesh, use <a href="../tools/align-axis.html">Align Axis</a>.</p>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/align-axis.html">Align Axis</a> <a class="btn" href="../tools/match.html">Match</a> <a class="btn" href="../tools/rotate.html">Rotate</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

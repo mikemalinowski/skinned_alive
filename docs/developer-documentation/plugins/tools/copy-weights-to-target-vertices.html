@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>copy_weights_to_target_vertices · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>copy_weights_to_target_vertices</code></h1>
+    <p class="lead">Gives the selected vertices the weights of the closest place on another mesh.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>copy_weights_to_target_vertices</code></dd></div><div><dt>Class</dt><dd><code>CopyWeightsToTargetVerticesTool</code></dd></div><div><dt>Label</dt><dd>Copy Weights To Target Vertices</dd></div><div><dt>Reads</dt><dd>the <code>vertices</code> selection</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/copy_weights_to_target_vertices.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/copy-weights-to-target-vertices.html">Copy From Mesh</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>Use it to fit something to what is below it, such as a sleeve to an arm. Both meshes are compared at rest. The weights go on the active layer, as one undo step, and any bones the other mesh uses are added.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Copy From</td><td>Opens a list of the skinned meshes to copy from</td></tr>
+<tr><td>Copy Method</td><td><b>Surface</b> blends the corners of the closest triangle, <b>Point Cloud</b> blends the closest vertices, and <b>Closest Vertex</b> takes one</td></tr>
+</table>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has two skinned meshes, body and sleeve
+app.selection().select("vertices", {sleeve: range(8)})
+app.tool("copy_weights_to_target_vertices").copy_from(body)</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>CopyWeightsToTargetVerticesTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/copy_weights_to_target_vertices.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:copy_weights_to_target_vertices -->
+<div class="member" id="CopyWeightsToTargetVerticesTool.sources"><span class="flags"></span><div class="sig"><span class="n">sources</span>() → <span class="r">list</span></div><div class="desc">Gives the meshes which can be copied from. <span class="returns">Returns: Every mesh with a skin and none of the selected vertices, in scene order.</span></div></div>
+<div class="member" id="CopyWeightsToTargetVerticesTool.source_menu"><span class="flags"></span><div class="sig"><span class="n">source_menu</span>() → <span class="r">library.ContextMenu</span></div><div class="desc">Lists the meshes to copy from. Choosing one copies. <span class="returns">Returns: The menu.</span></div></div>
+<div class="member" id="CopyWeightsToTargetVerticesTool.copy_from"><span class="flags"></span><div class="sig"><span class="n">copy_from</span>(<span class="p">mesh</span>: <span class="t">Any</span>) → <span class="r">None</span></div><div class="desc">Gives the selected vertices the weights of a mesh, with its layers combined, on the active layer of their skins. However far away they are, they take something.</div></div>
+<div class="member" id="CopyWeightsToTargetVerticesTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/skin.html#editing">Editing and locks</a> <a class="btn" href="mirror-weights.html">mirror_weights</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

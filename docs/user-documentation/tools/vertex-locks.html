@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vertex Locks · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-skinning">Skinning tool</div>
+    <h1>Vertex Locks</h1>
+    <p class="lead">Locks vertices, so that no weight tool changes them. Use it to protect a part which is finished.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Skinning domain (<kbd>3</kbd>), under Locks</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None for Lock Selected and Unlock Selected to begin with. <a href="../shortcuts.html#change">Give them keys</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The vertices to lock</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step for each button</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/vertex_locks/clip.webp" alt="Vertex Locks" loading="lazy"></figure>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Lock Selected</td><td>Locks the selected vertices as well as those which are locked already</td></tr>
+<tr><td>Unlock Selected</td><td>Lets them be edited again</td></tr>
+<tr><td>Unlock All</td><td>Lets every vertex be edited again</td></tr>
+<tr><td>Select Locked</td><td>Selects them</td></tr>
+</tbody>
+</table></div>
+<p>Locked vertices have a blue mark in the viewport. Locks count for every layer, and are saved in <code>.sa</code> files.</p>
+
+<h2 id="other-locks">Other locks</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>To lock</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>A bone, everywhere</td><td>The lock beside it in the <a href="../panels/bone-list.html">Bone List</a></td></tr>
+<tr><td>One bone on some vertices</td><td>The right-click menu of the <a href="../panels/weight-editor.html">Weight Editor</a></td></tr>
+</tbody>
+</table></div>
+<div class="callout rule"><strong>What locks do not stop</strong><p>A lock protects the weights of each layer. Changing how strongly a layer applies, or moving it, can still change how a locked vertex moves.</p></div>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/isolate.html">Isolate</a> <a class="btn" href="../tools/weight-brush.html">Brush</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

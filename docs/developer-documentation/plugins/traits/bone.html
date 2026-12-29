@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bone · Trait plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-trait">Trait plugin</div>
+    <h1><code>bone</code></h1>
+    <p class="lead">Marks an item as a bone: a transform in the hierarchy. It holds no data of its own; its value is in what it brings with it and what recognises it.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>bone</code></dd></div><div><dt>Class</dt><dd><code>BoneTrait</code></dd></div><div><dt>Requires</dt><dd><a class="tag trait" href="../../plugins/traits/hierarchical.html">hierarchical</a> <a class="tag trait" href="../../plugins/traits/transform.html">transform</a></dd></div><div><dt>Priority</dt><dd><code>0</code></dd></div><div><dt>Data version</dt><dd><code>1</code></dd></div></div>
+
+<figure class="diagram">
+<svg viewBox="0 0 676.0 180" width="676.0">
+    <text x="20" y="92" fill="#d9dfe8" font-size="13" class="mono">add_item("bone")</text>
+    <path d="M200 87 H240" stroke="#5d6879" stroke-width="1.6" marker-end="url(#ta)"/>
+    <defs><marker id="ta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <rect x="236" y="30" width="420" height="134" rx="14" fill="rgba(203,213,225,0.03)" stroke="#cbd5e1"/>
+    <text x="250" y="54" fill="#5d6879" font-size="11" letter-spacing="1.2">TRAITS BOUND, IN ORDER</text>
+    <rect x="250" y="70" width="68" height="34" rx="8" fill="#161b23" stroke="#3b4757" stroke-width="1"/><text x="284" y="92" fill="#8b97a9" font-size="13" text-anchor="middle" class="mono">default</text><rect x="327.8" y="70" width="127" height="34" rx="8" fill="#161b23" stroke="#3b4757" stroke-width="1"/><text x="391" y="92" fill="#8b97a9" font-size="13" text-anchor="middle" class="mono">hierarchical</text><rect x="464.8" y="70" width="102" height="34" rx="8" fill="#161b23" stroke="#3b4757" stroke-width="1"/><text x="516" y="92" fill="#8b97a9" font-size="13" text-anchor="middle" class="mono">transform</text><rect x="576.4" y="70" width="60" height="34" rx="8" fill="rgba(45,212,191,0.3)" stroke="#2dd4bf" stroke-width="1.8"/><text x="606" y="92" fill="#fff" font-size="13" text-anchor="middle" class="mono">bone</text>
+    <rect x="250" y="128" width="75" height="24" rx="12" fill="rgba(251,146,60,0.1)" stroke="#fb923c"/><text x="288" y="144" fill="#fdba74" font-size="11.5" text-anchor="middle" class="mono">changed</text>
+    
+</svg>
+<figcaption>Asking for <code>bone</code> binds <code>default</code>, <code>hierarchical</code>, <code>transform</code>, <code>bone</code>. Orange: signals the trait emits. Click a trait on the right for its page.</figcaption>
+</figure>
+
+
+<h2 id="overview">Overview</h2>
+<p>Everything a bone can do comes from the traits it requires: <a href="default.html">default</a>, <a href="hierarchical.html">hierarchical</a> and <a href="transform.html">transform</a>. The <code>bone</code> trait itself is a marker that other plugins look for:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Plugin</th><th>What it does with bones</th></tr></thead>
+<tbody>
+<tr><td><a class="tag drawable" href="../drawables/bone.html">bone</a> drawable</td><td>Wins the <code>body</code> slot over the plain transform axes, drawing a joint, and a shape to each bone below it.</td></tr>
+<tr><td><a class="tag selector" href="../selectors/bones.html">bones</a> selection type</td><td>Selects whole items with the <code>bone</code> trait (middle mouse button).</td></tr>
+<tr><td><a class="tag drawable" href="../drawables/transform-link.html">transform_link</a> drawable</td><td>Skips bones, which draw their own parent line.</td></tr>
+<tr><td><a class="tag trait" href="skin.html">skin</a> trait</td><td>Any item with a transform can be a skin influence; bones are the usual one.</td></tr>
+</tbody></table></div>
+
+
+<h2 id="example">Example</h2>
+<pre><code>import skinned_alive
+
+scene = skinned_alive.Scene()
+jaw = scene.add_item(&quot;bone&quot;)
+jaw                                   # &lt;Item [DefaultTrait, HierarchicalTrait, TransformTrait, BoneTrait]&gt;
+jaw.has_trait(&quot;bone&quot;)                 # True
+jaw.set_name(&quot;jaw&quot;)
+jaw.set_euler_rotation([20, 0, 0])    # from the transform trait
+
+scene.items_with_traits([&quot;bone&quot;])     # [&lt;jaw [...]&gt;]</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-trait">
+    <header>
+        <h3>BoneTrait <span class="badge trait">ItemTrait</span></h3>
+        <div class="path">skinned_alive/extensions/traits/plugins/bone.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/traits.html#contract">ItemTrait</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:traits:bone -->
+<div class="member-group">Signals</div>
+<div class="member" id="BoneTrait.changed"><span class="flags"><span class="badge runtime">WeakSignal</span></span><div class="sig"><span class="n">changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../drawables/bone.html">bone drawable</a> <a class="btn" href="../selectors/bones.html">bones selection</a> <a class="btn" href="skin.html">skin</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

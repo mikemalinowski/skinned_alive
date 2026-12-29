@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mesh.selected_bone_weights_constant · Drawable plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-drawable">Drawable plugin</div>
+    <h1><code>mesh.selected_bone_weights_constant</code></h1>
+    <p class="lead">Colours a skinned mesh by the weights of the last selected bone with no lighting, so every colour is exactly that of the heat ramp.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>mesh.selected_bone_weights_constant</code></dd></div><div><dt>Class</dt><dd><code>SelectedBoneWeightsConstantSurface</code></dd></div><div><dt>Slot</dt><dd><code>mesh.surface</code></dd></div><div><dt>Default</dt><dd><code>False</code></dd></div><div><dt>Needs</dt><dd><a class="tag drawable" href="mesh.html">mesh</a></dd></div></div>
+
+<h2 id="overview">Overview</h2>
+<p>It shows the same as <a href="mesh-selected-bone-weights.html">mesh.selected_bone_weights</a>, as <strong>Selected Bone (Constant)</strong> among the surface buttons over the viewport. Neither the lights nor the angle it is seen from change the colours, so two places which look the same have the same weight. The shape is harder to see without shading, which the edges help with.</p>
+<p>The <a href="../tools/weight-brush.html">weight_brush</a> keeps to this one if it is shown when painting weights.</p>
+
+<h2 id="example">Example</h2>
+<pre><code># viewport: a Viewport showing a skinned mesh
+viewport.display_settings.set(key="mesh.surface", value="mesh.selected_bone_weights_constant")</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-drawable">
+    <header>
+        <h3>SelectedBoneWeightsConstantSurface <span class="badge drawable">Drawable</span></h3>
+        <div class="path">skinned_alive/extensions/drawables/plugins/mesh_skin_value_surfaces.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/drawables.html#contract">Drawable</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:drawables:mesh.selected_bone_weights_constant -->
+
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="mesh-selected-bone-weights.html">mesh.selected_bone_weights</a> <a class="btn" href="mesh-bone-colours.html">mesh.bone_colours</a> <a class="btn" href="../../factories/drawables.html">Drawables factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

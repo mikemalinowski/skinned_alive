@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mesh.shaded_textured · Drawable plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-drawable">Drawable plugin</div>
+    <h1><code>mesh.shaded_textured</code></h1>
+    <p class="lead">Colours a mesh with the diffuse textures of its materials, lit by the scene.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>mesh.shaded_textured</code></dd></div><div><dt>Class</dt><dd><code>TexturedSurface</code></dd></div><div><dt>Slot</dt><dd><code>mesh.surface</code></dd></div><div><dt>Priority</dt><dd><code>0</code></dd></div><div><dt>Default</dt><dd><code>False</code></dd></div><div><dt>Needs</dt><dd><a class="tag drawable" href="../../plugins/drawables/mesh.html">mesh</a></dd></div></div>
+
+<h2 id="overview">Overview</h2>
+<p>It is <strong>Shaded Textured</strong> among the surface buttons over the viewport, and <a href="mesh-shaded.html">mesh.shaded</a> is <strong>Shaded Untextured</strong>. Each face shows the diffuse texture of the material in its slot, using the <code>map1</code> uv set, or the first there is. Faces with no material, no texture or no uvs have the plain <code>viewport.mesh.colour</code>, and so do those whose file is missing or can not be read, which is logged.</p>
+<p>Files are read when the surface is shown, or when a material is given another. To see one which was changed on disk, go to another surface and back. Meshes with the same images share them.</p>
+<p>The images of a mesh are the layers of one texture, so they are all scaled to the size of the largest, up to 4096 pixels, or less if together they would take more than 512 MB. Normal and specular textures and transparency are not shown.</p>
+
+<h2 id="example">Example</h2>
+<pre><code># mesh: a mesh with uvs, viewport: a Viewport showing it
+material = scene.add_item("material")
+mesh.add_material(material)
+material.set_diffuse_texture("textures/hero_albedo.png")
+viewport.display_settings.set(key="mesh.surface", value="mesh.shaded_textured")</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-drawable">
+    <header>
+        <h3>TexturedSurface <span class="badge drawable">Drawable</span></h3>
+        <div class="path">skinned_alive/extensions/drawables/plugins/mesh_textured_surface.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/drawables.html#contract">Drawable</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:drawables:mesh.shaded_textured -->
+<div class="member" id="TexturedSurface.connect"><span class="flags"></span><div class="sig"><span class="n">connect</span>() → <span class="r">None</span></div><div class="desc">Follows the faces, uvs and materials of the mesh, and the colour it has where there is no texture.</div></div>
+<div class="member" id="TexturedSurface.update"><span class="flags"></span><div class="sig"><span class="n">update</span>() → <span class="r">None</span></div><div class="desc">Shows the textures.</div></div>
+<div class="member" id="TexturedSurface.destroy"><span class="flags"></span><div class="sig"><span class="n">destroy</span>() → <span class="r">None</span></div><div class="desc">Leaves the mesh without a surface, for whichever surface comes next.</div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../concepts/viewport.html">The viewport</a> <a class="btn" href="../../factories/drawables.html">Drawables factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

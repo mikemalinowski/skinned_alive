@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bone_limit · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>bone_limit</code></h1>
+    <p class="lead">Takes the smallest weights off vertices which have too many bones, and holds the limit which every weight tool keeps to.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>bone_limit</code></dd></div><div><dt>Class</dt><dd><code>BoneLimitTool</code></dd></div><div><dt>Label</dt><dd>Bone Per Vertex Limit</dd></div><div><dt>Reads</dt><dd>the <code>vertices</code> selection, or every visible skin without one</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/bone_limit.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/bone-limit.html">Bone Per Vertex Limit</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Apply Bone Per Vertex Limit</td><td>Applies the limit to the active layer of each skin, as one <span class="badge undo">Apply bone limit</span> step</td></tr>
+<tr><td>Bone Per Vertex Limit</td><td>How many bones can have weight on a vertex. Drag to change it. This is the <code>skin.influences.max</code> preference</td></tr>
+</table>
+<p>A vertex over the limit loses its smallest weights, which are shared between the bones it keeps in proportion to what they had. What it adds up to does not change, and neither does any vertex which was within the limit.</p>
+<p>Changing the number changes no weights until the button is used, or until they are next edited. Painting and every other tool keep to it from then on.</p>
+<div class="callout rule"><strong>What can stay over the limit</strong><p>Locked weights are never taken off, so a vertex with too many of them stays over. Each layer is limited by itself, so a vertex can also be over once the layers are combined. The message says how many of each there are.</p></div>
+
+<h2 id="example">Example</h2>
+<pre><code>from skinned_alive import preferences
+
+preferences.set_preference(preference_id=&quot;skin.influences.max&quot;, value=4)
+app.tool(&quot;bone_limit&quot;).apply()
+
+# -- Or one skin, without the tool
+changed = skin.apply_influence_limit()</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>BoneLimitTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/bone_limit.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:bone_limit -->
+<div class="member" id="BoneLimitTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Registers what the user can choose keys for.</div></div>
+<div class="member" id="BoneLimitTool.apply"><span class="flags"></span><div class="sig"><span class="n">apply</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Applies the limit to the active layer of each skin, as one undo step. This is for the selected vertices, or for all of them on every visible skin when none are selected.</div></div>
+<div class="member" id="BoneLimitTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/skin.html">skin trait</a> <a class="btn" href="vertex-locks.html">vertex_locks tool</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

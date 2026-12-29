@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application · API · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-runtime">API</div>
+    <h1>Application</h1>
+    <p class="lead">The App object that ties a scene to tools, viewports and keyboard shortcuts. Every file is opened and saved through it, as it owns the undo history along with the scene.</p>
+</div>
+
+<figure class="diagram">
+<svg viewBox="0 0 960 180" width="960">
+    <defs><marker id="aa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <rect x="360" y="50" width="240" height="80" rx="14" fill="rgba(251,146,60,0.1)" stroke="#fb923c" stroke-width="1.6"/>
+    <text x="480" y="86" fill="#fdba74" font-size="16" font-weight="700" text-anchor="middle" class="mono">App</text>
+    <text x="480" y="108" fill="#8b97a9" font-size="12" text-anchor="middle">no window required</text>
+    <g font-size="12.5" class="mono" text-anchor="middle">
+        <rect x="20" y="20" width="220" height="40" rx="9" fill="#161b23" stroke="#cbd5e1"/><text x="130" y="45" fill="#d9dfe8">scene() · selection()</text>
+        <rect x="20" y="120" width="220" height="40" rx="9" fill="#161b23" stroke="#60a5fa"/><text x="130" y="145" fill="#93c5fd">new · open · save · filepath</text>
+        <rect x="720" y="20" width="220" height="40" rx="9" fill="#161b23" stroke="#f472b6"/><text x="830" y="45" fill="#f9a8d4">tool(id) · tools()</text>
+        <rect x="720" y="70" width="220" height="40" rx="9" fill="#161b23" stroke="#a78bfa"/><text x="830" y="95" fill="#c4b5fd">viewports · close()</text>
+        <rect x="720" y="120" width="220" height="40" rx="9" fill="#161b23" stroke="#fb923c"/><text x="830" y="145" fill="#fdba74">shortcuts · handle_key</text>
+    </g>
+    <g stroke="#5d6879" stroke-width="1.4" fill="none" marker-end="url(#aa)"><path d="M358 70 C300 70, 290 40, 242 40"/><path d="M358 110 C300 110, 290 140, 242 140"/><path d="M602 70 C650 70, 660 40, 718 40"/><path d="M602 90 H718"/><path d="M602 110 C650 110, 660 140, 718 140"/></g>
+</svg>
+</figure>
+<p>The App holds what a user session has: the scene, its tools and its viewports. The UI layer builds on it, but it runs without a window too, so scripts and tests use it the same way. It is the one entry point for files: there is no other way to open or save one.</p>
+<p>The undo history is shared by the whole process, and the App owns it, so there is <strong>one App per process</strong>. Creating the App, <code>new()</code> and <code>open()</code> each start an empty, clean history, as the old one belonged to the scene being replaced. A full <code>save()</code> to a <code>.sa</code> marks the history clean, so <code>is_dirty()</code> says whether there are unsaved changes. See <a href="../concepts/file-io.html">saving &amp; loading</a>.</p>
+<pre><code>import skinned_alive
+
+app = skinned_alive.App()                  # a new empty scene; every tool created
+app.open("C:/rigs/arm.sa")                 # True, or False with the scene kept
+app.open("C:/rigs/hand.sa", merge=True)    # into the current scene, one undo step
+app.is_dirty()                             # True: the merge is unsaved
+app.save("C:/rigs/arm_v2.sa")              # marks the history clean
+app.tool("weight_brush").start()
+app.scene_changed.connect(on_scene)        # new(), open() swap the scene
+app.close()                                # closes every viewport, as a window closes</code></pre>
+
+<section class="api-class k-runtime" id="App">
+    <header>
+        <h3>App <span class="badge runtime">class</span></h3>
+        <div class="path">skinned_alive.application.App · skinned_alive/application/_app.py</div>
+        <p>The application: scene, selection, tools, viewports and shortcuts. Signals: <code>scene_changed(scene)</code>, <code>active_viewport_changed(viewport)</code>, <code>translator_messages(messages)</code>.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.application._app:App -->
+<div class="member" id="App.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">scene</span>: <span class="t">Scene | None</span> = <span class="d">None</span>)</div><div class="desc">Creates the shortcuts first, so that tools can register with them when they are created, then creates each tool once. The history starts empty and clean, as it belongs to this App&#x27;s scene.</div></div>
+<div class="member" id="App.scene"><span class="flags"></span><div class="sig"><span class="n">scene</span>() → <span class="r">Scene</span></div><div class="desc">Gives the scene being worked on. <span class="returns">Returns: The current scene.</span></div></div>
+<div class="member" id="App.selection"><span class="flags"></span><div class="sig"><span class="n">selection</span>() → <span class="r">Selection</span></div><div class="desc">Gives the selection of the current scene. Tools ask for it here, so they never keep hold of a scene which open or new has replaced. <span class="returns">Returns: The current scene&#x27;s selection.</span></div></div>
+<div class="member" id="App.new"><span class="flags"></span><div class="sig"><span class="n">new</span>() → <span class="r">None</span></div><div class="desc">Replaces the scene with one which holds nothing but its transform layers: the bind transforms, and an empty Offset above them which is active. The history starts empty and clean.</div></div>
+<div class="member" id="App.filepath"><span class="flags"></span><div class="sig"><span class="n">filepath</span>() → <span class="r">str | None</span></div><div class="desc">Gives the scene&#x27;s own file, which is what saving again should write to. Only a file which holds the whole scene counts, so importing or exporting an FBX leaves this alone, and opening one gives a scene with no file. <span class="returns">Returns: The path, or <code>None</code> if the scene has no file yet.</span></div></div>
+<div class="member" id="App.open"><span class="flags"></span><div class="sig"><span class="n">open</span>(<span class="p">filepath</span>: <span class="t">str</span>, <span class="p">merge</span>: <span class="t">bool</span> = <span class="d">False</span>, <span class="p">**kwargs</span>) → <span class="r">bool</span></div><div class="desc">Loads a file using whichever translator reads its file type. <span class="returns">Returns: <code>True</code> if the file was loaded.</span></div></div>
+<div class="member" id="App.save"><span class="flags"></span><div class="sig"><span class="n">save</span>(<span class="p">filepath</span>: <span class="t">str</span>, <span class="p">save_only</span>: <span class="t">list[Item] | None</span> = <span class="d">None</span>, <span class="p">**kwargs</span>) → <span class="r">bool</span></div><div class="desc">Saves the scene using whichever translator writes the file type. <span class="returns">Returns: <code>True</code> if the file was written.</span></div></div>
+<div class="member" id="App.set_unsaved_changes_question"><span class="flags"></span><div class="sig"><span class="n">set_unsaved_changes_question</span>(<span class="p">question</span>: <span class="t">Callable[[], bool]</span>) → <span class="r">None</span></div><div class="desc">Sets what asks the user about unsaved changes, which the File menu does.</div></div>
+<div class="member" id="App.can_replace_scene"><span class="flags"></span><div class="sig"><span class="n">can_replace_scene</span>() → <span class="r">bool</span></div><div class="desc">Says whether the scene can be replaced, asking the user first if that would lose unsaved changes. Neither open nor new asks, so call this before them when the user did not choose to lose anything. <span class="returns">Returns: <code>True</code> if it can. With unsaved changes and nothing to ask the user with, it can not.</span></div></div>
+<div class="member" id="App.is_dirty"><span class="flags"></span><div class="sig"><span class="n">is_dirty</span>() → <span class="r">bool</span></div><div class="desc">Says whether the scene has changed since it was opened, created or last saved in full. <span class="returns">Returns: <code>True</code> if there are unsaved changes.</span></div></div>
+<div class="member" id="App.send_message"><span class="flags"></span><div class="sig"><span class="n">send_message</span>(<span class="p">text</span>: <span class="t">str</span>, <span class="p">kind</span>: <span class="t">MessageKind</span> = <span class="d">MessageKind.SUCCESS</span>, <span class="p">source</span>: <span class="t">str</span> = <span class="d">&#x27;&#x27;</span>, <span class="p">in_view</span>: <span class="t">bool</span> = <span class="d">True</span>) → <span class="r">None</span></div><div class="desc">Says something to the user, such as why a tool refused to do something. It is written to the log, and shown for a while over every viewport. A tool has a <code>send_message</code> of its own, which fills in the source.</div></div>
+<div class="member" id="App.log_path"><span class="flags"><span class="badge muted">staticmethod</span></span><div class="sig"><span class="n">log_path</span>() → <span class="r">str | None</span></div><div class="desc">Gives the log file of this session, which has every message along with any errors. <span class="returns">Returns: The path, or <code>None</code> if it could not be made.</span></div></div>
+<div class="member" id="App.domain"><span class="flags"></span><div class="sig"><span class="n">domain</span>(<span class="p">identifier</span>: <span class="t">str</span>) → <span class="r">Domain | None</span></div><div class="desc">Gives the domain with this identifier. <span class="returns">Returns: The domain, or <code>None</code> if there is no domain with that identifier.</span></div></div>
+<div class="member" id="App.domains"><span class="flags"></span><div class="sig"><span class="n">domains</span>() → <span class="r">list[Domain]</span></div><div class="desc">Gives every domain. <span class="returns">Returns: The domains, in the order to show them.</span></div></div>
+<div class="member" id="App.tool"><span class="flags"></span><div class="sig"><span class="n">tool</span>(<span class="p">identifier</span>: <span class="t">str</span>) → <span class="r">Tool | None</span></div><div class="desc">Gives the tool with this identifier. <span class="returns">Returns: The tool, or <code>None</code> if there is no tool with that identifier.</span></div></div>
+<div class="member" id="App.tools"><span class="flags"></span><div class="sig"><span class="n">tools</span>() → <span class="r">list[Tool]</span></div><div class="desc">Gives every tool, such as for the GUI to build its panels. <span class="returns">Returns: The tools, in the order they were created.</span></div></div>
+<div class="member" id="App.add_viewport"><span class="flags"></span><div class="sig"><span class="n">add_viewport</span>(<span class="p">canvas</span>: <span class="t">Any</span> = <span class="d">None</span>) → <span class="r">Viewport</span></div><div class="desc">Creates a viewport onto the current scene. The app never creates a window itself: the GUI makes the canvas and passes it in. The first viewport added becomes the active one. <span class="returns">Returns: The new viewport.</span></div></div>
+<div class="member" id="App.remove_viewport"><span class="flags"></span><div class="sig"><span class="n">remove_viewport</span>(<span class="p">viewport</span>: <span class="t">Viewport</span>) → <span class="r">None</span></div><div class="desc">Closes a viewport and stops tracking it. Closing ends any interaction running in it, destroys its drawables and disconnects it from the scene. The GUI still owns and destroys the canvas.</div></div>
+<div class="member" id="App.close"><span class="flags"></span><div class="sig"><span class="n">close</span>() → <span class="r">None</span></div><div class="desc">Closes every viewport, such as when the main window closes. The App can still be used afterwards, and new viewports added.</div></div>
+<div class="member" id="App.viewports"><span class="flags"></span><div class="sig"><span class="n">viewports</span>() → <span class="r">list[Viewport]</span></div><div class="desc">Gives every viewport. <span class="returns">Returns: The viewports, in the order they were added.</span></div></div>
+<div class="member" id="App.active_viewport"><span class="flags"></span><div class="sig"><span class="n">active_viewport</span>() → <span class="r">Viewport | None</span></div><div class="desc">Gives the viewport which tools and shortcuts act in: the one the user last worked in. <span class="returns">Returns: The active viewport, or <code>None</code> if there are none.</span></div></div>
+<div class="member" id="App.set_active_viewport"><span class="flags"></span><div class="sig"><span class="n">set_active_viewport</span>(<span class="p">viewport</span>: <span class="t">Viewport | None</span>) → <span class="r">None</span></div><div class="desc">Makes a viewport the active one. The GUI calls this when a viewport takes focus.</div></div>
+<div class="member" id="App.handle_key"><span class="flags"></span><div class="sig"><span class="n">handle_key</span>(<span class="p">key</span>: <span class="t">str</span>) → <span class="r">bool</span></div><div class="desc">Handles a key press. The interaction running in the active viewport sees the key first, such as Esc ending a brush. Only if it does not handle the key is the key looked up in the shortcuts. <span class="returns">Returns: <code>True</code> if something handled the key.</span></div></div>
+<div class="member" id="App.handle_key_up"><span class="flags"></span><div class="sig"><span class="n">handle_key_up</span>(<span class="p">key</span>: <span class="t">str</span>) → <span class="r">None</span></div><div class="desc">Tells the interaction running in each viewport that a key was let go of, as another viewport may have become the active one while it was held.</div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="App.scene_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">scene_changed</span></div></div>
+<div class="member" id="App.active_viewport_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">active_viewport_changed</span></div></div>
+<div class="member" id="App.viewport_added"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">viewport_added</span></div></div>
+<div class="member" id="App.save_started"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">save_started</span></div></div>
+<div class="member" id="App.save_finished"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">save_finished</span></div></div>
+<div class="member" id="App.translator_messages"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">translator_messages</span></div></div>
+<div class="member" id="App.message_sent"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">message_sent</span></div></div>
+<!-- /members -->
+    </div>
+</section>
+<section class="api-class k-runtime" id="Shortcuts">
+    <header>
+        <h3>Shortcuts <span class="badge runtime">class</span></h3>
+        <div class="path">app.shortcuts · skinned_alive/application/_shortcuts.py</div>
+        <p>What can be done with a key, and which keys do it. Tools register theirs in <code>__init__</code> with default keys; <code>App.handle_key</code> runs the one bound to a key. The user can choose others in the <a href="../plugins/panels/shortcuts.html">Shortcuts panel</a>, so always ask here for the keys.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.application._shortcuts:Shortcuts -->
+<div class="member" id="Shortcuts.register_shortcut"><span class="flags"></span><div class="sig"><span class="n">register_shortcut</span>(<span class="p">identifier</span>: <span class="t">str</span>, <span class="p">callable_object</span>: <span class="t">Callable</span>, <span class="p">default_keys</span>: <span class="t">Iterable[str]</span> = <span class="d">()</span>, <span class="p">label</span>: <span class="t">str</span> = <span class="d">&#x27;&#x27;</span>, <span class="p">is_fixed</span>: <span class="t">bool</span> = <span class="d">False</span>) → <span class="r">Shortcut</span></div><div class="desc">Registers a callable under an identifier, replacing anything which already has that identifier. <span class="returns">Returns: The shortcut, which <code>unregister_shortcut</code> takes.</span></div></div>
+<div class="member" id="Shortcuts.register_running_key"><span class="flags"></span><div class="sig"><span class="n">register_running_key</span>(<span class="p">identifier</span>: <span class="t">str</span>, <span class="p">tool</span>: <span class="t">str</span>, <span class="p">default_keys</span>: <span class="t">Iterable[str]</span>, <span class="p">label</span>: <span class="t">str</span>, <span class="p">action</span>: <span class="t">str</span> = <span class="d">&#x27;&#x27;</span>) → <span class="r">Shortcut</span></div><div class="desc">Registers something which a tool does with a key by itself while it runs. Pressing the key calls nothing from here: the tool asks matches. <span class="returns">Returns: The shortcut.</span></div></div>
+<div class="member" id="Shortcuts.declare_key"><span class="flags"></span><div class="sig"><span class="n">declare_key</span>(<span class="p">identifier</span>: <span class="t">str</span>, <span class="p">key</span>: <span class="t">str</span>, <span class="p">label</span>: <span class="t">str</span>, <span class="p">action</span>: <span class="t">str</span> = <span class="d">&#x27;&#x27;</span>) → <span class="r">Shortcut</span></div><div class="desc">Describes a key which can not be changed, such as one held during a drag, so that the user can be shown it. Pressing it does nothing here. <span class="returns">Returns: The description, which has nothing to call.</span></div></div>
+<div class="member" id="Shortcuts.unregister_shortcut"><span class="flags"></span><div class="sig"><span class="n">unregister_shortcut</span>(<span class="p">shortcut</span>: <span class="t">Shortcut</span>) → <span class="r">None</span></div><div class="desc">Takes a shortcut away, such as when the widget it acts on is gone. Does nothing if another has since been registered under its identifier.</div></div>
+<div class="member" id="Shortcuts.shortcut"><span class="flags"></span><div class="sig"><span class="n">shortcut</span>(<span class="p">identifier</span>: <span class="t">str</span>) → <span class="r">Shortcut | None</span></div><div class="desc">Gives a shortcut, or a key which was declared, to show to the user. <span class="returns">Returns: The shortcut, or <code>None</code> when there is none.</span></div></div>
+<div class="member" id="Shortcuts.shortcuts"><span class="flags"></span><div class="sig"><span class="n">shortcuts</span>() → <span class="r">list[Shortcut]</span></div><div class="desc">Gives everything which was registered or declared. <span class="returns">Returns: The shortcuts, in the order they were registered.</span></div></div>
+<div class="member" id="Shortcuts.keys"><span class="flags"></span><div class="sig"><span class="n">keys</span>(<span class="p">identifier</span>: <span class="t">str</span>) → <span class="r">list[str]</span></div><div class="desc">Gives the keys which do something now. One the user has given to something else is no longer a default. <span class="returns">Returns: The keys, such as [&quot;ctrl+shift+z&quot;, &quot;ctrl+y&quot;], with the one to show first. It is empty if there are none, or no such shortcut.</span></div></div>
+<div class="member" id="Shortcuts.key"><span class="flags"></span><div class="sig"><span class="n">key</span>(<span class="p">identifier</span>: <span class="t">str</span>) → <span class="r">str | None</span></div><div class="desc">Gives the key to show for a shortcut, which is the first it has. <span class="returns">Returns: The key, such as &quot;ctrl+z&quot;, or <code>None</code> if there is no such shortcut or it has no key.</span></div></div>
+<div class="member" id="Shortcuts.matches"><span class="flags"></span><div class="sig"><span class="n">matches</span>(<span class="p">identifier</span>: <span class="t">str</span>, <span class="p">key</span>: <span class="t">str</span>) → <span class="r">bool</span></div><div class="desc">Says whether a key is one of those of a shortcut. A tool asks this about each key it is given while it runs. <span class="returns">Returns: <code>True</code> if it is.</span></div></div>
+<div class="member" id="Shortcuts.get_registered_callable"><span class="flags"></span><div class="sig"><span class="n">get_registered_callable</span>(<span class="p">shortcut_key</span>: <span class="t">str</span>) → <span class="r">Callable | None</span></div><div class="desc">Finds the callable bound to a key. <span class="returns">Returns: The callable of the first shortcut bound to that key, or <code>None</code> if no shortcut is bound to it.</span></div></div>
+<div class="member" id="Shortcuts.is_customised"><span class="flags"></span><div class="sig"><span class="n">is_customised</span>(<span class="p">identifier</span>: <span class="t">str</span>) → <span class="r">bool</span></div><div class="desc">Says whether the user has chosen the keys of a shortcut. <span class="returns">Returns: <code>True</code> if they have, even if they are the same as the defaults.</span></div></div>
+<div class="member" id="Shortcuts.clashing"><span class="flags"></span><div class="sig"><span class="n">clashing</span>(<span class="p">identifier</span>: <span class="t">str</span>, <span class="p">key</span>: <span class="t">str</span>) → <span class="r">list[Shortcut]</span></div><div class="desc">Finds what else a key does at the same time, so that only one of them could ever happen. <span class="returns">Returns: The other shortcuts.</span></div></div>
+<div class="member" id="Shortcuts.overlapping"><span class="flags"></span><div class="sig"><span class="n">overlapping</span>(<span class="p">identifier</span>: <span class="t">str</span>, <span class="p">key</span>: <span class="t">str</span>) → <span class="r">list[Shortcut]</span></div><div class="desc">Finds what else a key does at another time: while a tool runs, its own keys are used before those which work at any time. That is allowed, but the user may want to know. The keys of one tool are left out, as it starts with a key which can also do something while it runs. <span class="returns">Returns: The other shortcuts.</span></div></div>
+<div class="member" id="Shortcuts.set_keys"><span class="flags"></span><div class="sig"><span class="n">set_keys</span>(<span class="p">identifier</span>: <span class="t">str</span>, <span class="p">keys</span>: <span class="t">Iterable[str]</span>) → <span class="r">None</span></div><div class="desc">Chooses the keys of a shortcut, and remembers them.</div></div>
+<div class="member" id="Shortcuts.give_key"><span class="flags"></span><div class="sig"><span class="n">give_key</span>(<span class="p">identifier</span>: <span class="t">str</span>, <span class="p">key</span>: <span class="t">str</span>, <span class="p">replaces</span>: <span class="t">str | None</span> = <span class="d">None</span>) → <span class="r">None</span></div><div class="desc">Gives a shortcut one more key, taking it from whatever it clashes with.</div></div>
+<div class="member" id="Shortcuts.reset_keys"><span class="flags"></span><div class="sig"><span class="n">reset_keys</span>(<span class="p">identifier</span>: <span class="t">str</span>) → <span class="r">None</span></div><div class="desc">Goes back to the default keys of a shortcut, apart from any which the user has given to something else.</div></div>
+<div class="member" id="Shortcuts.reset_all_keys"><span class="flags"></span><div class="sig"><span class="n">reset_all_keys</span>() → <span class="r">None</span></div><div class="desc">Goes back to the default keys of everything.</div></div>
+<!-- /members -->
+    </div>
+</section>
+<h2 id="keys">Built-in shortcuts</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Key</th><th>Identifier</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td><span class="tag tool">q</span></td><td><code>tool.select.start</code></td><td>Go back to <a href="../plugins/tools/select.html">selecting</a></td></tr>
+<tr><td><span class="tag tool">+</span> or <span class="tag tool">=</span></td><td><code>tool.resize_selection.expand</code></td><td><a href="../plugins/tools/resize-selection.html">Expand</a> the selected vertices. The plus key needs shift on some keyboards, so <code>shift++</code> does it too</td></tr>
+<tr><td><span class="tag tool">-</span></td><td><code>tool.resize_selection.contract</code></td><td><a href="../plugins/tools/resize-selection.html">Contract</a> the selected vertices</td></tr>
+<tr><td><span class="tag tool">a</span></td><td><code>tool.view_focus.all</code></td><td>Move the camera to <a href="../plugins/tools/focus.html">see everything</a></td></tr>
+<tr><td><span class="tag tool">f</span></td><td><code>tool.view_focus.selection</code></td><td>Move the camera to what is selected</td></tr>
+<tr><td><span class="tag tool">b</span></td><td><code>tool.weight_brush.toggle</code></td><td>Start or stop the <a href="../plugins/tools/weight-brush.html">weight brush</a>. While it runs, its other keys are <code>radius</code>, <code>strength</code>, <code>next_mode</code> and <code>previous_mode</code></td></tr>
+<tr><td><span class="tag tool">w</span> <span class="tag tool">e</span> <span class="tag tool">r</span></td><td><code>tool.move.toggle</code>, <code>tool.rotate.toggle</code>, <code>tool.scale.toggle</code></td><td>Start or stop moving, rotating or scaling</td></tr>
+<tr><td><span class="tag">1</span> to <span class="tag">9</span>, then <span class="tag">0</span></td><td><code>domain.&lt;identifier&gt;</code></td><td>Switch to a <a href="../factories/domains.html">domain</a>, by its place in the bar</td></tr>
+<tr><td><span class="tag">f11</span></td><td><code>window.full_screen</code></td><td>Fill the screen, or go back. Only in our own window, not inside another application. Also in the Window menu</td></tr>
+<tr><td><span class="tag">ctrl+z</span></td><td><code>app.undo</code></td><td>Undo one step</td></tr>
+<tr><td><span class="tag">ctrl+shift+z</span> or <span class="tag">ctrl+y</span></td><td><code>app.redo</code></td><td>Redo one step</td></tr>
+<tr><td><span class="tag">alt + drag</span></td><td>—</td><td>Camera: orbit (left), pan (middle), dolly (right)</td></tr>
+</tbody></table></div>
+<p>Keys reach the running interaction first (<kbd>Esc</kbd> ends a brush stroke), then shortcuts. Undo and redo are shortcuts like any other, so an interaction sees <kbd>Ctrl</kbd>+<kbd>Z</kbd> before it undoes anything.</p>
+
+<h3 id="chosen-keys">Keys the user has chosen</h3>
+<p>These are the defaults. What the user chooses is stored by identifier in the preference <code>internal.shortcuts</code>, so an identifier should never change. The forms are <code>tool.&lt;tool&gt;.&lt;action&gt;</code>, <code>domain.&lt;domain&gt;</code>, <code>app.&lt;action&gt;</code> and <code>window.&lt;action&gt;</code>. A choice goes before the default of anything else, such as a plugin which is added later.</p>
+<p>Leave out <code>default_keys</code> for something which few will want a key for. It is still listed in the panel, to be given one.</p>
+<p>The numbers on their own are kept for the domains. Choosing one for anything else raises <code>ValueError</code>, and a default is left out with a warning in the log. <code>is_fixed=True</code> registers a shortcut whose keys the user can not change.</p>
+<p>A tool which handles keys by itself while it runs calls <code>register_running_key</code>, and asks <code>matches</code> what a key does rather than comparing keys. The same key can do one thing while a tool runs and another at any other time. <code>declare_key</code> only describes a key which can not be changed.</p>
+<pre><code>shortcuts = self.application().shortcuts
+shortcuts.register_running_key(
+    identifier="tool.weight_brush.next_mode",
+    tool=self.identifier,
+    default_keys=["t"],
+    label="Next mode",
+)
+
+def on_key_down(self, key):
+    if shortcuts.matches(identifier="tool.weight_brush.next_mode", key=key):
+        self.next_mode()
+        return True
+    return False</code></pre>
+<p><code>changed</code> is emitted when any keys may have changed. <code>ColourButton.follow_shortcut</code> uses it to keep the key in a tool tip up to date.</p>
+
+<h2 id="key-form">The form of a key</h2>
+<p><code>App.handle_key</code>, the shortcuts and an interaction's <code>key_down</code> handler all take a key as one string. <code>canonical_key</code> is the one place that decides its form, whatever the key came from:</p>
+<ul>
+    <li>Modifiers first, in a fixed order and lower case: <code>ctrl</code>, <code>alt</code>, <code>shift</code>, <code>meta</code>, each followed by <code>+</code>, as in <code>ctrl+shift+z</code>.</li>
+    <li>Letters are lower case, and shift is a modifier: <code>shift+z</code>, never <code>Z</code>.</li>
+    <li>Keys without a character have names: <code>escape</code>, <code>enter</code>, <code>tab</code>, <code>space</code>, <code>backspace</code>, <code>delete</code>, <code>insert</code>, <code>up</code>, <code>down</code>, <code>left</code>, <code>right</code>, <code>home</code>, <code>end</code>, <code>pageup</code>, <code>pagedown</code> and <code>f1</code> to <code>f12</code>.</li>
+    <li>Punctuation is the character itself, such as <code>[</code> or <code>/</code>. A modifier pressed on its own gives no key.</li>
+</ul>
+<pre><code>from skinned_alive.application import canonical_key
+
+canonical_key("Z", ["Control", "Shift"])   # "ctrl+shift+z"
+canonical_key("Escape")                    # "escape"
+canonical_key("\x1a", ["Control"])         # "ctrl+z": a control character becomes its letter
+canonical_key("Shift", ["Shift"])          # None</code></pre>
+<section class="api-class k-runtime" id="key-function">
+    <header>
+        <h3>canonical_key <span class="badge runtime">function</span></h3>
+        <div class="path">skinned_alive.application.canonical_key · skinned_alive/application/_keys.py</div>
+    </header>
+    <div class="body">
+<!-- members:functions:skinned_alive.application._keys:canonical_key label=skinned_alive.application. -->
+<div class="member" id="canonical_key"><span class="flags"></span><div class="sig"><span class="t">skinned_alive.application.</span><span class="n">canonical_key</span>(<span class="p">key</span>: <span class="t">str</span>, <span class="p">modifiers</span>: <span class="t">Iterable[str]</span> = <span class="d">()</span>) → <span class="r">str | None</span></div><div class="desc">Turns a key and the modifiers held with it into the canonical form. <span class="returns">Returns: The key in canonical form, such as &quot;ctrl+shift+z&quot;, or <code>None</code> if the key was only a modifier or was empty.</span></div></div>
+<!-- /members -->
+    </div>
+</section>
+
+<h2 id="qt">Joining it to Qt</h2>
+<p><code>skinned_alive.ui</code> holds what joins the App to Qt widgets and events. <code>SkinnedAliveWidget</code>, and so <code>SkinnedAliveWindow</code>, does all of this itself. A window of your own passes the App its key presses by installing one filter on the <code>QApplication</code>:</p>
+<pre><code>from PySide6 import QtWidgets
+import skinned_alive
+from skinned_alive import ui
+
+qt_app = QtWidgets.QApplication([])
+ui.draw_to_screen()                        # faster, for when this is the whole application
+app = skinned_alive.App()
+window = MainWindow(app)                   # makes the canvases and calls app.add_viewport
+ui.install_key_filter(app=app, scope=window)</code></pre>
+<p>Only keys pressed in the <code>scope</code> are used, or in something which belongs to it, such as a floating panel. Without one, the keys of every window are, which inside another application would be the windows of that application too.</p>
+<p>The filter sees every key press before any widget does. That matters for the viewport: its canvas takes focus and handles keys itself without passing them on, so a main window's own key handling would never see them. Keys are read from the Qt key code rather than the text, as the text of a letter pressed with ctrl is a control character. A key typed into a text field (a line edit, text edit, spin box or editable combo box) is left to that field, held keys that repeat are ignored, an open menu has the keys until it closes, and nothing runs while a mouse button is down in a panel. A key the App used goes no further.</p>
+<h3 id="draw-to-screen">Drawing straight to the screen</h3>
+<p>After <code>ui.draw_to_screen()</code>, the viewport puts each frame straight on the screen instead of giving it to Qt to paint, which is about twice as fast. Call it once there is a <code>QApplication</code>, before creating a <code>SkinnedAliveWindow</code>. The scripts which open the window do.</p>
+<ul>
+    <li><strong>Leave it out inside another application</strong>, such as Maya. It changes how Qt makes the windows of everything, and the viewport works the same without it.</li>
+    <li>Nothing from Qt can be on top of the viewport, other than menus and windows. Use a <a href="../factories/hud.html">hud element</a>.</li>
+    <li>For a canvas in a window of your own use <code>ui.create_canvas(parent)</code>, which follows the choice.</li>
+</ul>
+<p>Either way, up to 240 frames a second are drawn while something changes, and none while nothing does.</p>
+<h3 id="splash-screen">The splash screen</h3>
+<p><code>ui.show_splash_screen()</code> shows <code>splash.png</code> while the window is being made. Call it once there is a <code>QApplication</code>, and tell it which window to wait for once that is shown. As with <code>draw_to_screen</code>, leave it out inside another application. <code>skinned_alive/__main__.py</code> does this.</p>
+<pre><code>splash_screen = ui.show_splash_screen()
+window = skinned_alive.SkinnedAliveWindow()
+window.show()
+splash_screen.finish(window)</code></pre>
+<div class="callout tip"><strong>When a canvas goes away</strong><p>Connect each canvas's <code>destroyed</code> signal to <code>app.remove_viewport</code>, and call <code>app.close()</code> when the main window closes, so no viewport is left drawing into a deleted canvas. See <a href="../concepts/viewport.html#closing">closing a viewport</a>.</p></div>
+<section class="api-class k-runtime" id="ui">
+    <header>
+        <h3>skinned_alive.ui <span class="badge runtime">functions</span></h3>
+        <div class="path">skinned_alive/ui/canvas.py · skinned_alive/ui/splash.py · skinned_alive/ui/keys.py</div>
+    </header>
+    <div class="body">
+<!-- members:functions:skinned_alive.ui.canvas:draw_to_screen,create_canvas label=ui. -->
+<div class="member" id="draw_to_screen"><span class="flags"></span><div class="sig"><span class="t">ui.</span><span class="n">draw_to_screen</span>() → <span class="r">None</span></div><div class="desc">Makes every canvas created from now on draw straight to the screen. Call it once there is a QApplication, before creating a SkinnedAliveWindow.</div></div>
+<div class="member" id="create_canvas"><span class="flags"></span><div class="sig"><span class="t">ui.</span><span class="n">create_canvas</span>(<span class="p">parent</span>: <span class="t">QtWidgets.QWidget | None</span> = <span class="d">None</span>) → <span class="r">QRenderWidget</span></div><div class="desc">Creates a canvas for a viewport. <span class="returns">Returns: The canvas, which is a widget.</span></div></div>
+<!-- /members -->
+<!-- members:functions:skinned_alive.ui.splash:show_splash_screen label=ui. -->
+<div class="member" id="show_splash_screen"><span class="flags"></span><div class="sig"><span class="t">ui.</span><span class="n">show_splash_screen</span>() → <span class="r">QtWidgets.QSplashScreen</span></div><div class="desc">Shows the splash screen, in the middle of the main screen. Call it once there is a QApplication, and before creating a SkinnedAliveWindow, as that is what takes the time. It closes when it is told which window it was waiting for: <span class="returns">Returns: The splash screen. Keep hold of it, as it goes when nothing does.</span></div></div>
+<!-- /members -->
+<!-- members:functions:skinned_alive.ui.keys:install_key_filter,from_qt_event,takes_text label=ui. -->
+<div class="member" id="install_key_filter"><span class="flags"></span><div class="sig"><span class="t">ui.</span><span class="n">install_key_filter</span>(<span class="p">app</span>: <span class="t">Any</span>, <span class="p">scope</span>: <span class="t">QtWidgets.QWidget | None</span> = <span class="d">None</span>) → <span class="r">KeyFilter</span></div><div class="desc">Installs a KeyFilter on the QApplication, which must already exist. The scope owns the filter, or the QApplication when there is none, and it goes when its owner does. <span class="returns">Returns: The filter, which can be removed again with QApplication.instance().removeEventFilter(filter).</span></div></div>
+<div class="member" id="from_qt_event"><span class="flags"></span><div class="sig"><span class="t">ui.</span><span class="n">from_qt_event</span>(<span class="p">event</span>: <span class="t">Any</span>) → <span class="r">str | None</span></div><div class="desc">Turns a Qt key event into the canonical form. <span class="returns">Returns: The key, such as &quot;ctrl+shift+z&quot;, or <code>None</code> if it was only a modifier or is a key with no canonical form.</span></div></div>
+<div class="member" id="takes_text"><span class="flags"></span><div class="sig"><span class="t">ui.</span><span class="n">takes_text</span>(<span class="p">widget</span>: <span class="t">Any</span>) → <span class="r">bool</span></div><div class="desc">Says whether a widget takes typed text, and so should keep its keys. One which wants them for something else has the property TAKES_KEYS. <span class="returns">Returns: <code>True</code> if keys typed into it should not become shortcuts.</span></div></div>
+<!-- /members -->
+    </div>
+</section>
+<section class="api-class k-runtime" id="KeyFilter">
+    <header>
+        <h3>KeyFilter <span class="badge runtime">class</span></h3>
+        <div class="path">skinned_alive.ui.KeyFilter · skinned_alive/ui/keys.py</div>
+        <p>The QObject <code>install_key_filter</code> makes. Holds the App weakly.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.ui.keys:KeyFilter -->
+<div class="member" id="KeyFilter.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">app</span>: <span class="t">Any</span>, <span class="p">scope</span>: <span class="t">QtWidgets.QWidget | None</span> = <span class="d">None</span>, <span class="p">parent</span>: <span class="t">QtCore.QObject | None</span> = <span class="d">None</span>)</div><div class="desc">Creates the filter. Only a weak reference to the App is kept.</div></div>
+<div class="member" id="KeyFilter.eventFilter"><span class="flags"></span><div class="sig"><span class="n">eventFilter</span>(<span class="p">watched</span>: <span class="t">QtCore.QObject</span>, <span class="p">event</span>: <span class="t">QtCore.QEvent</span>) → <span class="r">bool</span></div><div class="desc">Handles a key press the first time Qt delivers it. Qt passes a press to the window and then to the focus widget, and on to its parents if nobody accepts it, so only the delivery to the focus widget is used, or to the window when nothing has focus. <span class="returns">Returns: <code>True</code> if the App used the key, which stops it going any further.</span></div></div>
+<!-- /members -->
+    </div>
+</section>
+
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transform Layers · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">Panel</div>
+    <h1>Transform Layers</h1>
+    <p class="lead">Poses go on layers, so the bind pose is always there to go back to.</p>
+</div>
+
+<p>Open it from <strong>Window &gt; Panels</strong>.</p>
+<p>The base layer at the bottom is called <strong>Bind Transform</strong>. It is the pose the skins were bound in. A new scene has an empty <strong>Offset</strong> layer above it, which is active, so what you do with <a href="../tools/move.html">Move, Rotate and Scale</a> goes there.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Do this</th><th>To</th></tr></thead>
+<tbody>
+<tr><td>Click a layer</td><td>Make it active, which is where the tools put changes</td></tr>
+<tr><td>Double-click it</td><td>Rename it</td></tr>
+<tr><td>Drag it</td><td>Change the order</td></tr>
+<tr><td>Drag its alpha</td><td>Fade the pose in and out</td></tr>
+<tr><td>Click its alpha</td><td>Mute it, or bring it back</td></tr>
+<tr><td>Press <strong>+</strong></td><td>Add a layer at the top</td></tr>
+<tr><td>Right-click, <strong>Reset Transforms</strong></td><td>Clear the whole layer, whether or not it is active</td></tr>
+</tbody>
+</table></div>
+<p>The other buttons remove the active layer and move it up or down. Each change is one undo step.</p>
+<div class="callout warn"><strong>Bind Transform</strong><p>While it is active, moving a bone changes the bind pose. Make another layer active before you pose.</p></div>
+<p>The <a href="../tools/live-stream.html">Live Stream</a> adds a layer of its own directly above Bind Transform.</p>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/move.html">Move</a> <a class="btn" href="../tools/live-stream.html">Live Stream</a> <a class="btn" href="../panels/skin-layers.html">Skin Layers</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>copy_paste_weights · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>copy_paste_weights</code></h1>
+    <p class="lead">Copies the weights of one vertex, or the average of several, onto other vertices of any skinned mesh.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>copy_paste_weights</code></dd></div><div><dt>Class</dt><dd><code>CopyPasteWeightsTool</code></dd></div><div><dt>Label</dt><dd>Copy Paste Weights</dd></div><div><dt>Reads</dt><dd>the <code>vertices</code> selection</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/copy_paste_weights.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/copy-paste-weights.html">Copy and Paste Weights</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>Weights are copied by bone, as they are resolved from every layer, and pasted onto the active layer. The copy lasts until the next one, or until another scene is opened. A paste is one undo step.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Copy</td><td>Copies the selected vertices. The tool tip of both buttons names what is copied</td></tr>
+<tr><td>Paste</td><td>Pastes onto the selected vertices</td></tr>
+</table>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has a skinned mesh, body, and some bones
+tool = app.tool("copy_paste_weights")
+app.selection().select("vertices", {body: [0]})
+tool.copy()
+app.selection().select("vertices", {body: [1, 2]})
+tool.paste()</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>CopyPasteWeightsTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/copy_paste_weights.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:copy_paste_weights -->
+<div class="member" id="CopyPasteWeightsTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Starts with nothing copied.</div></div>
+<div class="member" id="CopyPasteWeightsTool.copy"><span class="flags"></span><div class="sig"><span class="n">copy</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Copies the average weights of the selected vertices, with every layer combined. This changes nothing in the scene.</div></div>
+<div class="member" id="CopyPasteWeightsTool.paste"><span class="flags"></span><div class="sig"><span class="n">paste</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Gives every selected vertex the copied weights, on the active layer of its skins.</div></div>
+<div class="member" id="CopyPasteWeightsTool.copied"><span class="flags"></span><div class="sig"><span class="n">copied</span>() → <span class="r">dict</span></div><div class="desc">Gives what was copied. <span class="returns">Returns: {bone: weight}, with the strongest first. It is empty when nothing is.</span></div></div>
+<div class="member" id="CopyPasteWeightsTool.copied_text"><span class="flags"></span><div class="sig"><span class="n">copied_text</span>() → <span class="r">str</span></div><div class="desc">Describes what was copied by its strongest bones. <span class="returns">Returns: Such as &quot;<code>upperarm_l</code> 0.62, <code>clavicle_l</code> 0.38&quot;, or empty when there is nothing.</span></div></div>
+<div class="member" id="CopyPasteWeightsTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="CopyPasteWeightsTool.copied_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">copied_changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/skin.html#editing">Editing and locks</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

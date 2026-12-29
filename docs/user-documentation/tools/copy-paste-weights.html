@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copy and Paste Weights · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-skinning">Skinning tool</div>
+    <h1>Copy and Paste Weights</h1>
+    <p class="lead">Copies the weights of one vertex, or the average of several, onto other vertices of any skinned mesh.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Skinning domain (<kbd>3</kbd>), under Copy</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The vertices to copy, then those to paste onto</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>The active <a href="../panels/skin-layers.html">skin layer</a> of each mesh</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step for each paste</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/copy_paste_weights/clip.webp" alt="Copy and Paste Weights" loading="lazy"></figure>
+<ol class="steps">
+    <li><span>Select a vertex and press <strong>Copy Weights</strong>. With several selected, it copies their average.</span></li>
+    <li><span>Select the vertices to change, on the same mesh or another.</span></li>
+    <li><span>Press <strong>Paste Weights</strong>.</span></li>
+</ol>
+<p>Every vertex you paste onto gets the same weights. That is what you want for something rigid, such as a buckle or an eye, which should move as one piece.</p>
+<p>The copy is of what moves the mesh, with every layer combined. It is kept until you copy again or open another scene. Rest the mouse on either button to see what is copied.</p>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/skin-lerp.html">Skin Lerp</a> <a class="btn" href="../tools/copy-weights-to-target-vertices.html">Copy From Mesh</a> <a class="btn" href="../tools/seam-copy.html">Copy Seam</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

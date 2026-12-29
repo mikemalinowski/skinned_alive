@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimise Skin · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-skinning">Skinning tool</div>
+    <h1>Optimise Skin</h1>
+    <p class="lead">Takes off the weights of bones which hardly move a vertex.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Skinning domain (<kbd>3</kbd>), under Optimise</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>Nothing, or the vertices to optimise</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>The active <a href="../panels/skin-layers.html">skin layer</a> of each mesh</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/optimise_skin/clip.webp" alt="Optimise Skin" loading="lazy"></figure>
+<p>It moves each bone, measures how far the vertices go with it, and takes off the weights which make next to no difference. What is taken off is shared between the bones which are left.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Optimise Skin</td><td>Works on the selected vertices, or on every visible skin when none are selected</td></tr>
+<tr><td>Threshold</td><td>How far a vertex has to go when a bone moves by 1, for the bone to keep its weight. It is 0.01125 to begin with. Drag to change it, or double-click to put it back</td></tr>
+</tbody>
+</table></div>
+<p>With one layer, a threshold of 0.01 is the same as removing weights under 0.01. With several, all of them count when measuring, but only the active one is changed.</p>
+<div class="callout tip"><strong>Finding stray weights</strong><p>The <a href="../seeing-the-weights.html">Any Weight</a> surface shows everything the selected bone touches, however little.</p></div>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/bone-limit.html">Bone Per Vertex Limit</a> <a class="btn" href="../tools/move-weights-to-bone.html">Move Weights To Bone</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

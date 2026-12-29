@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Translators factory · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-translator">Factories</div>
+    <h1>Translators</h1>
+    <p class="lead">Translators move scenes in and out of files. <code>App.open</code> and <code>App.save</code> pick one by file extension; the translator does the reading or writing and reports problems in its messages.</p>
+</div>
+
+<div class="facts">
+    <div><dt>Base class</dt><dd><code>skinned_alive.Translator</code></dd></div>
+    <div><dt>Factory</dt><dd><code>TranslatorFactory</code> · <code>translator_factory()</code></dd></div>
+    <div><dt>Folder</dt><dd><code>extensions/translators/plugins</code></dd></div>
+    <div><dt>Choosing</dt><dd><code>resolve_translator(path, "read"|"write")</code></dd></div>
+    <div><dt>Built in</dt><dd><a href="../plugins/translators/native.html">native</a> (<code>.sa</code>), <a href="../plugins/translators/fbx.html">fbx</a> (<code>.fbx</code>)</dd></div>
+</div>
+
+<h2 id="resolve">How a translator is chosen</h2>
+<figure class="diagram">
+<svg viewBox="0 0 960 250" width="960">
+    <defs><marker id="tl1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <g font-size="12.5">
+        <rect x="20" y="90" width="190" height="60" rx="10" fill="#161b23" stroke="#cbd5e1"/>
+        <text x="115" y="116" fill="#f3f6fa" font-weight="700" text-anchor="middle" class="mono">save("hero.obj")</text>
+        <text x="115" y="136" fill="#8b97a9" font-size="11" text-anchor="middle">extension ".obj", write</text>
+
+        <text x="300" y="30" fill="#5d6879" font-size="11" letter-spacing="1.2">BY PRIORITY, HIGHEST FIRST</text>
+        <rect x="300" y="44" width="330" height="48" rx="9" fill="rgba(96,165,250,0.06)" stroke="#3b4757"/>
+        <text x="316" y="66" fill="#93c5fd" class="mono">studio_fbx · p 10</text><text x="316" y="83" fill="#5d6879" font-size="11">write: .fbx</text><text x="612" y="72" fill="#5d6879" text-anchor="end">✗</text>
+        <rect x="300" y="100" width="330" height="48" rx="9" fill="rgba(96,165,250,0.2)" stroke="#60a5fa" stroke-width="1.6"/>
+        <text x="316" y="122" fill="#fff" class="mono">obj · p 0</text><text x="316" y="139" fill="#8b97a9" font-size="11">write: .obj</text><text x="612" y="128" fill="#bef264" text-anchor="end">✓ first match</text>
+        <rect x="300" y="156" width="330" height="48" rx="9" fill="rgba(96,165,250,0.06)" stroke="#3b4757"/>
+        <text x="316" y="178" fill="#93c5fd" class="mono">native · p 0</text><text x="316" y="195" fill="#5d6879" font-size="11">read / write: .sa</text><text x="612" y="184" fill="#5d6879" text-anchor="end">not reached</text>
+
+        <rect x="720" y="90" width="220" height="60" rx="10" fill="rgba(96,165,250,0.1)" stroke="#60a5fa"/>
+        <text x="830" y="116" fill="#93c5fd" font-weight="700" text-anchor="middle">a new instance</text>
+        <text x="830" y="136" fill="#8b97a9" font-size="11" text-anchor="middle">with empty messages</text>
+    </g>
+    <g stroke="#5d6879" stroke-width="1.6" fill="none" marker-end="url(#tl1)"><path d="M210 120 H298"/><path d="M630 124 H718" stroke="#60a5fa"/></g>
+    <text x="480" y="236" fill="#8b97a9" font-size="12" text-anchor="middle">No match → open and save return False, and "There is no translator which writes hero.obj" is printed.</text>
+</svg>
+</figure>
+
+<h2 id="contract">The Translator contract</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Kind</th><th>What it is for</th></tr></thead>
+<tbody>
+<tr><td><code>identifier</code></td><td>class attr</td><td>The translator's name.</td></tr>
+<tr><td><code>priority = 0</code></td><td>class attr</td><td>Higher is asked first when two handle one extension.</td></tr>
+<tr><td><code>supported_read_filetypes = []</code></td><td>class attr</td><td>Extensions with the dot, e.g. <code>[".sa"]</code>. Leave empty if it cannot read.</td></tr>
+<tr><td><code>supported_write_filetypes = []</code></td><td>class attr</td><td>As above, for writing.</td></tr>
+<tr><td><code>remove_scene_dirty_flag = False</code></td><td>class attr</td><td>Whether a full save leaves nothing unsaved. Set it to <code>True</code> only for a format which holds everything in the scene. Save in the File menu only offers those, and any other is an <a href="../concepts/file-io.html#dirty">export</a>.</td></tr>
+<tr><td><code>preferences = []</code></td><td>class attr</td><td>Preference defaults it reads.</td></tr>
+<tr><td><code>messages</code></td><td>instance attr</td><td>A list of strings for the user; printed by <code>load</code>/<code>save</code> when done.</td></tr>
+<tr><td><code>load(filepath, scene, **kwargs) → bool</code></td><td>override</td><td>Add items to <code>scene</code>. Return <code>False</code> (or raise) and every change is rolled back.</td></tr>
+<tr><td><code>save(filepath, scene, save_only=None, **kwargs) → bool</code></td><td>override</td><td>Write the scene, or only the items in <code>save_only</code>.</td></tr>
+</tbody></table></div>
+
+<div class="callout tip"><strong>Loading is safe by default</strong><p><code>load</code> runs inside an undo chunk: a translator that fails halfway leaves the scene as it found it. A merge that succeeds is one <code>"Merge File"</code> undo step. Check what you can before adding anything anyway, so failure is cheap. See <a href="../concepts/file-io.html">saving &amp; loading</a>.</p></div>
+
+<h2 id="writing">Writing a translator: OBJ export</h2>
+<pre><code>import skinned_alive
+
+
+class ObjTranslator(skinned_alive.Translator):
+    """Writes the deformed meshes of a scene as Wavefront OBJ."""
+
+    identifier = "obj"
+    supported_write_filetypes = [".obj"]
+
+    def save(self, filepath, scene, save_only=None, **kwargs):
+        lines, offset = [], 1
+        for item in scene.items_with_traits(["mesh"]):
+            if save_only is not None and item not in save_only:
+                continue
+            lines.append(f"o {item.name() or item.guid()}")
+            for x, y, z in item.get_deformed_positions():
+                lines.append(f"v {x} {y} {z}")
+            for face in range(item.face_count()):
+                ids = " ".join(str(v + offset) for v in item.face_vertices(face))
+                lines.append(f"f {ids}")
+            offset += item.vertex_count()
+
+        if len(lines) == 0:
+            self.messages.append("There are no meshes to write.")
+            return False
+
+        with open(filepath, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        return True</code></pre>
+<pre><code>app.save("C:/out/body.obj")     # True — the posed mesh, as drawn
+app.open("C:/out/body.obj")     # False: "There is no translator which reads ..." (write only)
+app.new()
+app.save("C:/out/empty.obj")
+# There are no meshes to write.
+# False</code></pre>
+<p>Tested against the current source. Because it writes <code>get_deformed_positions()</code>, posing the rig and saving bakes the current pose.</p>
+
+<h2 id="ideas">Pipeline notes</h2>
+<div class="grid c2">
+    <div class="card k-translator"><h3>Readers build with traits</h3><p>Use <code>scene.add_item("bone")</code>, <code>set_parent</code>, <code>set_matrix</code>, <code>set_mesh_data</code>, <code>add_bone</code>, <code>set_weights</code>. Each is undoable, so the load chunk catches everything.</p></div>
+    <div class="card k-translator"><h3>Keep guids when you can</h3><p>Formats with stable ids can pass them to <code>add_item(…, guid=…)</code>, so re-importing links to the same items.</p></div>
+    <div class="card k-translator"><h3>Report, don't print</h3><p>Append to <code>self.messages</code> so the caller decides how to show them.</p></div>
+    <div class="card k-translator"><h3>Pass options as kwargs</h3><p>Extra keyword arguments to <code>load</code>/<code>save</code> reach the translator, as <code>remap_guids</code> does for native.</p></div>
+</div>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

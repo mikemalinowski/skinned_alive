@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>view_focus · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugins</div>
+    <h1><code>view_focus</code></h1>
+    <p class="lead">Moves the camera to see the whole scene, or what is selected. It goes on looking the same way.</p>
+</div>
+
+<div class="facts"><div><dt>Class</dt><dd><code>FocusTool</code></dd></div><div><dt>Shortcuts</dt><dd><span class="tag tool">a</span> for everything, <span class="tag tool">f</span> for the selection</dd></div><div><dt>Domain</dt><dd><code>selection</code>, though the keys work in any</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/focus.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/focus.html">Focus</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p><strong>Everything</strong> is all that is drawn, so what is hidden is not counted.</p>
+<p><strong>The selection</strong> is what was selected last:</p>
+<ul>
+    <li>Vertices, where the deformers put them.</li>
+    <li>A mesh, all of it. Any other item with a transform, such as a bone, is looked at where it is.</li>
+    <li>A skin, or any other deformer, gives the mesh it deforms.</li>
+    <li>With nothing selected, everything is shown. With only things which are nowhere, such as a material, the camera stays where it is.</li>
+</ul>
+<p>A single point has no size, so it is seen from a distance which suits the size of the scene.</p>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App with a viewport, whose scene has a mesh, body
+app.selection().select("vertices", {body: [0, 1]})
+app.tool("view_focus").focus_selection()
+app.tool("view_focus").focus_all()
+
+# or without a tool
+app.active_viewport().frame_points([[0, 0, 0], [1, 2, 0]])
+app.active_viewport().frame_all(keep_direction=True)</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>FocusTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/focus.py</div>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:view_focus -->
+<div class="member" id="FocusTool.focus_all"><span class="flags"></span><div class="sig"><span class="n">focus_all</span>() → <span class="r">None</span></div><div class="desc">Moves the camera of the active viewport to see everything drawn. What is hidden is not counted.</div></div>
+<div class="member" id="FocusTool.focus_selection"><span class="flags"></span><div class="sig"><span class="n">focus_selection</span>() → <span class="r">None</span></div><div class="desc">Moves the camera of the active viewport to what was selected last: the vertices if those were, or else the items. With nothing selected it sees everything, and with only things which are nowhere, such as a material, it stays where it is.</div></div>
+<div class="member" id="FocusTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool, with a button for each operation. <span class="returns">Returns: The widget.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="select.html">select tool</a> <a class="btn" href="../../concepts/viewport.html">The viewport</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bone List · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">Panel</div>
+    <h1>Bone List</h1>
+    <p class="lead">Every bone in the scene, with how many vertices each one moves, and whether it is locked.</p>
+</div>
+
+<p>Open it from <strong>Window &gt; Panels</strong>.</p>
+<p>The numbers are for the selected vertices, so select some to see which bones move them. With none selected they are for every skin in the scene.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Do this</th><th>To</th></tr></thead>
+<tbody>
+<tr><td>Click a bone</td><td>Select it, ready to paint</td></tr>
+<tr><td>Click its lock</td><td>Lock it on <strong>every</strong> skin, so no weight tool changes it. A dimmed lock is on for only some of the skins</td></tr>
+<tr><td>Type in the search</td><td>Find a bone by parts of its name, in any order. <em>spine md</em> finds JNT_Spine_12_MD</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Aa</td><td>Makes the search tell capitals from small letters</td></tr>
+<tr><td>Sort</td><td>By hierarchy, name or influence</td></tr>
+<tr><td>Hide</td><td>Hides the bones with no influence, and says how many below the list</td></tr>
+<tr><td>Flame</td><td>Colours each name by how much its bone does. Click to switch it, or drag for how strong the colour is</td></tr>
+</tbody>
+</table></div>
+<div class="callout tip"><strong>Protecting neighbours</strong><p>Lock the bones you are happy with before you paint. The weight can then only come from the others.</p></div>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/vertex-locks.html">Vertex Locks</a> <a class="btn" href="../panels/weight-editor.html">Weight Editor</a> <a class="btn" href="../tools/weight-brush.html">Brush</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>transform_stack · Trait plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-trait">Trait plugin</div>
+    <h1><code>transform_stack</code></h1>
+    <p class="lead">Holds the transform layers for a whole scene. Every transform gets the same layers in the same order, with the same alphas and active layer; items added later are brought in step when they arrive.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>transform_stack</code></dd></div><div><dt>Class</dt><dd><code>TransformStackTrait</code></dd></div><div><dt>Requires</dt><dd><a class="tag trait" href="../../plugins/traits/hierarchical.html">hierarchical</a></dd></div><div><dt>Priority</dt><dd><code>0</code></dd></div><div><dt>Data version</dt><dd><code>1</code></dd></div></div>
+
+<figure class="diagram">
+<svg viewBox="0 0 656.8 180" width="656.8">
+    <text x="20" y="92" fill="#d9dfe8" font-size="13" class="mono">add_item("transform_stack")</text>
+    <path d="M200 87 H240" stroke="#5d6879" stroke-width="1.6" marker-end="url(#ta)"/>
+    <defs><marker id="ta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <rect x="236" y="30" width="401" height="134" rx="14" fill="rgba(203,213,225,0.03)" stroke="#cbd5e1"/>
+    <text x="250" y="54" fill="#5d6879" font-size="11" letter-spacing="1.2">TRAITS BOUND, IN ORDER</text>
+    <rect x="250" y="70" width="68" height="34" rx="8" fill="#161b23" stroke="#3b4757" stroke-width="1"/><text x="284" y="92" fill="#8b97a9" font-size="13" text-anchor="middle" class="mono">default</text><rect x="327.8" y="70" width="127" height="34" rx="8" fill="#161b23" stroke="#3b4757" stroke-width="1"/><text x="391" y="92" fill="#8b97a9" font-size="13" text-anchor="middle" class="mono">hierarchical</text><rect x="464.8" y="70" width="152" height="34" rx="8" fill="rgba(45,212,191,0.3)" stroke="#2dd4bf" stroke-width="1.8"/><text x="541" y="92" fill="#fff" font-size="13" text-anchor="middle" class="mono">transform_stack</text>
+    <rect x="250" y="128" width="75" height="24" rx="12" fill="rgba(251,146,60,0.1)" stroke="#fb923c"/><text x="288" y="144" fill="#fdba74" font-size="11.5" text-anchor="middle" class="mono">changed</text>
+    
+</svg>
+<figcaption>Asking for <code>transform_stack</code> binds <code>default</code>, <code>hierarchical</code>, <code>transform_stack</code>. Orange: signals the trait emits. Click a trait on the right for its page.</figcaption>
+</figure>
+
+
+<h2 id="overview">Overview</h2>
+<figure class="diagram">
+<svg viewBox="0 0 960 230" width="960">
+    <defs><marker id="ts" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <g font-size="12.5">
+        <rect x="20" y="60" width="240" height="110" rx="12" fill="rgba(45,212,191,0.12)" stroke="#2dd4bf" stroke-width="1.6"/>
+        <text x="140" y="90" fill="#fff" text-anchor="middle" font-weight="700" class="mono">transform_stack</text>
+        <text x="140" y="114" fill="#8b97a9" text-anchor="middle" font-size="11.5">layers: anim, offset</text>
+        <text x="140" y="132" fill="#8b97a9" text-anchor="middle" font-size="11.5">alphas, active layer</text>
+        <text x="140" y="152" fill="#fb923c" text-anchor="middle" font-size="11">one per scene</text>
+        <g class="mono">
+            <rect x="380" y="20" width="250" height="50" rx="9" fill="#161b23" stroke="#2dd4bf"/><text x="396" y="50" fill="#5eead4">root</text><text x="614" y="50" fill="#8b97a9" text-anchor="end" font-size="11">base · anim · offset</text>
+            <rect x="380" y="90" width="250" height="50" rx="9" fill="#161b23" stroke="#2dd4bf"/><text x="396" y="120" fill="#5eead4">spine</text><text x="614" y="120" fill="#8b97a9" text-anchor="end" font-size="11">base · anim · offset</text>
+            <rect x="380" y="160" width="250" height="50" rx="9" fill="#161b23" stroke="#2dd4bf" stroke-dasharray="4 3"/><text x="396" y="190" fill="#5eead4">added later</text><text x="614" y="190" fill="#8b97a9" text-anchor="end" font-size="11">given them on arrival</text>
+        </g>
+        <rect x="690" y="60" width="250" height="110" rx="12" fill="#161b23" stroke="#3b4757"/>
+        <text x="706" y="88" fill="#d9dfe8" font-weight="700">The stack owns</text><text x="706" y="108" fill="#8b97a9" font-size="11.5">which layers, order, alphas, active</text>
+        <text x="706" y="136" fill="#d9dfe8" font-weight="700">Each transform owns</text><text x="706" y="156" fill="#8b97a9" font-size="11.5">its matrices; its own extra layers</text>
+    </g>
+    <g stroke="#2dd4bf" stroke-width="1.5" fill="none" marker-end="url(#ts)"><path d="M260 100 C320 100, 320 45, 378 45"/><path d="M260 115 H378"/><path d="M260 130 C320 130, 320 185, 378 185" stroke-dasharray="4 3"/></g>
+</svg>
+</figure>
+<p>The scene of an App starts with a stack which has an empty <code>Offset</code> layer. See <a href="../../concepts/transforms.html#starting-layers">what a scene starts with</a>. A second <code>transform_stack</code> in one scene raises <code>ValueError</code>. A transform's own layers (added directly on it) stay above the stack's and are left alone; a transform leaving the scene keeps its layers.</p>
+<p><code>rename_layer(layer_name, new_name)</code> renames a layer on every transform in one undo step. The matrices, alpha, order and active layer stay as they are, and the alpha parameter moves to <code>layer.&lt;new&gt;.alpha</code> with its connections. It raises <code>ValueError</code> and changes nothing when the name is taken, also when only one transform has a layer of its own with that name.</p>
+<p><code>set_transforms_on_layer(layer_name, {name: matrix})</code> sets a whole pose at once by item name and returns the names it could not find, which makes it the natural target for animation importers. See <a href="../../concepts/transforms.html">transforms &amp; layers</a> for an interactive walkthrough.</p>
+
+
+<h2 id="example">Example</h2>
+<pre><code>import skinned_alive
+
+scene = skinned_alive.Scene()
+root = scene.add_item(&quot;bone&quot;); root.set_name(&quot;root&quot;)
+layers = scene.add_item(&quot;transform_stack&quot;); layers.set_name(&quot;layers&quot;)
+
+layers.add_layer(&quot;anim&quot;)
+layers.add_layer(&quot;offset&quot;)
+layers.layers()                            # [&#x27;anim&#x27;, &#x27;offset&#x27;]  (base is implied)
+root.layers()                              # [&#x27;base&#x27;, &#x27;anim&#x27;, &#x27;offset&#x27;]
+
+missing = layers.set_transforms_on_layer(&quot;anim&quot;, {
+    &quot;root&quot;: [[1, 0, 0, 0], [0, 1, 0, 2], [0, 0, 1, 0], [0, 0, 0, 1]],
+    &quot;tail&quot;: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]],
+})
+missing                                    # [&#x27;tail&#x27;]
+layers.set_layer_alpha(&quot;anim&quot;, 0.5)
+root.world_matrix().translation            # Vector3(0.0, 1.0, 0.0)
+
+late = scene.add_item(&quot;bone&quot;)
+late.layers()                              # [&#x27;base&#x27;, &#x27;anim&#x27;, &#x27;offset&#x27;]: brought in step</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-trait">
+    <header>
+        <h3>TransformStackTrait <span class="badge trait">ItemTrait</span></h3>
+        <div class="path">skinned_alive/extensions/traits/plugins/transform_stack.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/traits.html#contract">ItemTrait</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:traits:transform_stack -->
+<div class="member" id="TransformStackTrait.scene"><span class="flags"></span><div class="sig"><span class="n">scene</span>() → <span class="r">Scene</span></div><div class="desc">Returns the scene this stack drives. <span class="returns">Returns: The scene.</span></div></div>
+<div class="member" id="TransformStackTrait.transforms"><span class="flags"></span><div class="sig"><span class="n">transforms</span>() → <span class="r">list[Item]</span></div><div class="desc">Returns every item in the scene which has a transform. <span class="returns">Returns: The items with a transform trait, or an empty list when this stack has been removed from its scene.</span></div></div>
+<div class="member" id="TransformStackTrait.layers"><span class="flags"></span><div class="sig"><span class="n">layers</span>() → <span class="r">list[str]</span></div><div class="desc">Returns the name of every layer, lowest first. The base layer is not included. <span class="returns">Returns: The layer names, lowest first.</span></div></div>
+<div class="member" id="TransformStackTrait.add_layer"><span class="flags"><span class="badge undo" title="One undo step">undo · Add transform layer</span></span><div class="sig"><span class="n">add_layer</span>(<span class="p">layer_name</span>: <span class="t">str</span>) → <span class="r">None</span></div><div class="desc">Adds a layer to every transform in the scene, above the other layers of the stack. A transform which already has a layer with this name keeps its matrix.</div></div>
+<div class="member" id="TransformStackTrait.remove_layer"><span class="flags"><span class="badge undo" title="One undo step">undo · Remove transform layer</span></span><div class="sig"><span class="n">remove_layer</span>(<span class="p">layer_name</span>: <span class="t">str</span>) → <span class="r">None</span></div><div class="desc">Removes a layer from every transform in the scene, along with the matrices which are on it.</div></div>
+<div class="member" id="TransformStackTrait.rename_layer"><span class="flags"><span class="badge undo" title="One undo step">undo · Rename transform layer</span></span><div class="sig"><span class="n">rename_layer</span>(<span class="p">layer_name</span>: <span class="t">str</span>, <span class="p">new_name</span>: <span class="t">str</span>) → <span class="r">None</span></div><div class="desc">Renames a layer on every transform in the scene. It keeps its matrices, its place, its alpha and whether it is active.</div></div>
+<div class="member" id="TransformStackTrait.set_layer_index"><span class="flags"><span class="badge undo" title="One undo step">undo · Move transform layer</span></span><div class="sig"><span class="n">set_layer_index</span>(<span class="p">layer_name</span>: <span class="t">str</span>, <span class="p">idx</span>: <span class="t">int</span>) → <span class="r">None</span></div><div class="desc">Moves a layer, where 0 is the lowest and sits directly above the base layer.</div></div>
+<div class="member" id="TransformStackTrait.get_layer_alpha"><span class="flags"></span><div class="sig"><span class="n">get_layer_alpha</span>(<span class="p">layer_name</span>: <span class="t">str</span>) → <span class="r">float</span></div><div class="desc">Returns how much of a layer is used, from 0.0 to 1.0. <span class="returns">Returns: The alpha of the layer.</span></div></div>
+<div class="member" id="TransformStackTrait.set_layer_alpha"><span class="flags"><span class="badge undo" title="One undo step">undo · Set transform layer alpha</span></span><div class="sig"><span class="n">set_layer_alpha</span>(<span class="p">layer_name</span>: <span class="t">str</span>, <span class="p">alpha</span>: <span class="t">float</span>) → <span class="r">None</span></div><div class="desc">Sets how much of a layer is used by every transform in the scene, from 0.0 to 1.0. The transforms follow through their connection to the stack&#x27;s alpha parameter.</div></div>
+<div class="member" id="TransformStackTrait.active_layer"><span class="flags"></span><div class="sig"><span class="n">active_layer</span>() → <span class="r">str | None</span></div><div class="desc">Returns the name of the active layer, or <code>None</code> if there is not one. <span class="returns">Returns: The active layer name, or <code>None</code>.</span></div></div>
+<div class="member" id="TransformStackTrait.set_active_layer"><span class="flags"><span class="badge undo" title="One undo step">undo · Set active transform layer</span></span><div class="sig"><span class="n">set_active_layer</span>(<span class="p">layer_name</span>: <span class="t">str | None</span>) → <span class="r">None</span></div><div class="desc">Sets the layer which every transform in the scene uses when it is not given a layer name. Use <code>None</code> to go back to the base layer.</div></div>
+<div class="member" id="TransformStackTrait.reset_layer"><span class="flags"><span class="badge undo" title="One undo step">undo · Reset transforms</span></span><div class="sig"><span class="n">reset_layer</span>(<span class="p">layer_name</span>: <span class="t">str</span>) → <span class="r">list[Item]</span></div><div class="desc">Puts every transform in the scene back to the identity on one layer, so that the layer changes nothing. The base layer can not be reset, as it holds the bind pose. A value which another parameter drives is left to its driver. <span class="returns">Returns: The items with a value which is driven, so was left as it is.</span></div></div>
+<div class="member" id="TransformStackTrait.set_transforms_on_layer"><span class="flags"><span class="badge undo" title="One undo step">undo · Set transforms on layer</span></span><div class="sig"><span class="n">set_transforms_on_layer</span>(<span class="p">layer_name</span>: <span class="t">str</span>, <span class="p">transforms</span>: <span class="t">Mapping[str, Matrix4 | Sequence[Sequence[float]] | Sequence[float]]</span>) → <span class="r">list[str]</span></div><div class="desc">Sets the matrices of many items on one layer, from {<code>item_name</code>: matrix}. Returns the names which are not in the scene, those are skipped. <span class="returns">Returns: The item names which are not in the scene.</span></div></div>
+<div class="member" id="TransformStackTrait.serialise"><span class="flags"></span><div class="sig"><span class="n">serialise</span>() → <span class="r">dict</span></div><div class="desc">This function is expected to serialise everything about this trait into a json serialisable dictionary. <span class="returns">Returns: A dictionary which can be saved as JSON.</span></div></div>
+<div class="member" id="TransformStackTrait.deserialise"><span class="flags"></span><div class="sig"><span class="n">deserialise</span>(<span class="p">data</span>: <span class="t">dict</span>) → <span class="r">list[str]</span></div><div class="desc">This is expected to update the state of this trait based on the data provided. <span class="returns">Returns: An empty list, as nothing here can be left out.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="TransformStackTrait.changed"><span class="flags"><span class="badge runtime">WeakSignal</span></span><div class="sig"><span class="n">changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../concepts/transforms.html#transform-stack">Transforms &amp; layers</a> <a class="btn" href="transform.html">transform</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

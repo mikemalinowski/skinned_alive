@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mesh.any_bone_weight · Drawable plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-drawable">Drawable plugin</div>
+    <h1><code>mesh.any_bone_weight</code></h1>
+    <p class="lead">Shows in red which vertices the last selected bone has any weight on, and the others in navy.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>mesh.any_bone_weight</code></dd></div><div><dt>Class</dt><dd><code>AnyBoneWeightSurface</code></dd></div><div><dt>Slot</dt><dd><code>mesh.surface</code></dd></div><div><dt>Default</dt><dd><code>False</code></dd></div><div><dt>Needs</dt><dd><a class="tag drawable" href="mesh.html">mesh</a></dd></div></div>
+
+<h2 id="overview">Overview</h2>
+<p>It is <strong>Any Weight</strong> among the surface buttons over the viewport.</p>
+<p>A vertex is red if the bone has any weight on it at all, with every layer combined, and navy if it has none. A weight of 0.001 looks the same as one of 1, which makes stray weights easy to find. With no bone selected it is all navy.</p>
+<p>The edge is sharp, with a thin dark line as between the steps of <a href="mesh-weight-bands.html">mesh.weight_bands</a>, and is halfway between the vertices. The <a href="../tools/weight-brush.html">weight_brush</a> keeps to this surface if it is shown when painting weights.</p>
+
+<h2 id="example">Example</h2>
+<pre><code># viewport: a Viewport showing a skinned mesh
+viewport.display_settings.set(key="mesh.surface", value="mesh.any_bone_weight")</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-drawable">
+    <header>
+        <h3>AnyBoneWeightSurface <span class="badge drawable">Drawable</span></h3>
+        <div class="path">skinned_alive/extensions/drawables/plugins/mesh_skin_value_surfaces.py</div>
+        <p>It has no methods of its own, only another style and what it is given. The rest is from <a href="mesh-weight-contours.html">mesh.weight_contours</a>.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:drawables:mesh.any_bone_weight -->
+<div class="member" id="AnyBoneWeightSurface.shown_values"><span class="flags"></span><div class="sig"><span class="n">shown_values</span>(<span class="p">weights</span>: <span class="t">ndarray</span>) → <span class="r">ndarray</span></div><div class="desc">Gives whether each vertex has weight, so that the least of it shows as much as all of it. <span class="returns">Returns: 1 for each vertex with weight, and 0 for each without.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="mesh-weight-bands.html">mesh.weight_bands</a> <a class="btn" href="mesh-weight-contours.html">mesh.weight_contours</a> <a class="btn" href="mesh-bone-territories.html">mesh.bone_territories</a> <a class="btn" href="mesh-bone-share-dots.html">mesh.bone_share_dots</a> <a class="btn" href="mesh-bone-patterns.html">mesh.bone_patterns</a> <a class="btn" href="../../api/extensions.html#WeightShadingLibrary">weight_shading library</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

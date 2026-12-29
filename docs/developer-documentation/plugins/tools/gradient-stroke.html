@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gradient_stroke · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>gradient_stroke</code></h1>
+    <p class="lead">Spreads the selected bones across the selected vertices, along a line drawn in the viewport.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>gradient_stroke</code></dd></div><div><dt>Class</dt><dd><code>GradientStrokeTool</code></dd></div><div><dt>Label</dt><dd>Gradient Stroke</dd></div><div><dt>Reads</dt><dd>the <code>vertices</code> and <code>bones</code> selections</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/gradient_stroke.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/gradient-stroke.html">Gradient Stroke</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>The middle button still selects bones while it waits for a line.</p>
+<p>Switch it on and drag from where the first bone should have all of the weight to where the last one should. Nothing is written until the button is let go, and the whole stroke is one undo step. It then switches itself off. Vertices before the start and after the end go to the bone at that end.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Gradient Stroke</td><td>Starts, or stops. The middle button still selects bones while it runs, and escape stops it</td></tr>
+<tr><td>Stroke Curve</td><td>How the weight passes from one bone to the next</td></tr>
+<tr><td>Stroke Blend</td><td><b>Replace</b> gives the vertices to the chosen bones alone, and <b>Within Chosen Bones</b> shares out only what is already on them</td></tr>
+</table>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>GradientStrokeTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/gradient_stroke.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:gradient_stroke -->
+<div class="member" id="GradientStrokeTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Starts switched off.</div></div>
+<div class="member" id="GradientStrokeTool.start"><span class="flags"></span><div class="sig"><span class="n">start</span>(<span class="p">viewport</span>: <span class="t">Any</span> = <span class="d">None</span>) → <span class="r">None</span></div><div class="desc">Gets ready for a line to be drawn in a viewport.</div></div>
+<div class="member" id="GradientStrokeTool.stop"><span class="flags"></span><div class="sig"><span class="n">stop</span>() → <span class="r">None</span></div><div class="desc">Stops, if it is running. A line which is being drawn writes nothing.</div></div>
+<div class="member" id="GradientStrokeTool.toggle"><span class="flags"></span><div class="sig"><span class="n">toggle</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Starts, or stops if it is running.</div></div>
+<div class="member" id="GradientStrokeTool.is_running"><span class="flags"></span><div class="sig"><span class="n">is_running</span>() → <span class="r">bool</span></div><div class="desc">Says whether a line can be drawn. <span class="returns">Returns: <code>True</code> if it can.</span></div></div>
+<div class="member" id="GradientStrokeTool.session_ended"><span class="flags"></span><div class="sig"><span class="n">session_ended</span>() → <span class="r">None</span></div><div class="desc">Forgets the session, which calls this once it is over.</div></div>
+<div class="member" id="GradientStrokeTool.refusal"><span class="flags"></span><div class="sig"><span class="n">refusal</span>() → <span class="r">str</span></div><div class="desc">Says why there is nothing to weight. <span class="returns">Returns: The reason, or empty when there is something.</span></div></div>
+<div class="member" id="GradientStrokeTool.apply"><span class="flags"></span><div class="sig"><span class="n">apply</span>(<span class="p">viewport</span>: <span class="t">Any</span>, <span class="p">start</span>: <span class="t">ndarray</span>, <span class="p">end</span>: <span class="t">ndarray</span>) → <span class="r">None</span></div><div class="desc">Weights the selected vertices by where they are along a line on the screen.</div></div>
+<div class="member" id="GradientStrokeTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="GradientStrokeTool.running_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">running_changed</span></div></div>
+<div class="member" id="GradientStrokeTool.bones_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">bones_changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/skin.html#editing">Editing and locks</a> <a class="btn" href="flood-line.html">flood_line</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

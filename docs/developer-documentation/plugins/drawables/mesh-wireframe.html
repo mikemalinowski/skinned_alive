@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mesh.wireframe · Drawable plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-drawable">Drawable plugin</div>
+    <h1><code>mesh.wireframe</code></h1>
+    <p class="lead">Makes a mesh see-through apart from the edges of its polygons, including those at the back of it.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>mesh.wireframe</code></dd></div><div><dt>Class</dt><dd><code>WireframeSurface</code></dd></div><div><dt>Slot</dt><dd><code>mesh.surface</code></dd></div><div><dt>Priority</dt><dd><code>0</code></dd></div><div><dt>Default</dt><dd><code>False</code></dd></div><div><dt>Needs</dt><dd><a class="tag drawable" href="../../plugins/drawables/mesh.html">mesh</a></dd></div></div>
+
+<h2 id="overview">Overview</h2>
+<p>It is <strong>Wireframe</strong> among the surface buttons over the viewport. Bones, other meshes and vertices at the back are seen through the mesh. The surface is still there for the mouse, so a click or a brush lands on the front of the mesh as it does with any other surface.</p>
+<p>The lines have the colour <code>viewport.wireframe.colour</code> and the thickness <code>viewport.wireframe.thickness</code>. They are apart from those of <a href="mesh-polygon-edges.html">mesh.polygon_edges</a>, which are drawn over the other surfaces and make no difference to this one.</p>
+
+<h2 id="example">Example</h2>
+<pre><code># mesh: a mesh, viewport: a Viewport showing it
+viewport.display_settings.set(key="mesh.surface", value="mesh.wireframe")              # every mesh
+viewport.display_settings.set(key="mesh.surface", value="mesh.wireframe", item=mesh)   # only this one</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-drawable">
+    <header>
+        <h3>WireframeSurface <span class="badge drawable">Drawable</span></h3>
+        <div class="path">skinned_alive/extensions/drawables/plugins/mesh_wireframe_surface.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/drawables.html#contract">Drawable</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:drawables:mesh.wireframe -->
+<div class="member" id="WireframeSurface.build"><span class="flags"></span><div class="sig"><span class="n">build</span>() → <span class="r">list[Any]</span></div><div class="desc">Creates the lines, empty until the first update. <span class="returns">Returns: The line world object.</span></div></div>
+<div class="member" id="WireframeSurface.connect"><span class="flags"></span><div class="sig"><span class="n">connect</span>() → <span class="r">None</span></div><div class="desc">Follows every update of the mesh, the faces changing and the preferences.</div></div>
+<div class="member" id="WireframeSurface.update"><span class="flags"></span><div class="sig"><span class="n">update</span>() → <span class="r">None</span></div><div class="desc">Makes the mesh see-through, and moves the lines to its deformed positions.</div></div>
+<div class="member" id="WireframeSurface.destroy"><span class="flags"></span><div class="sig"><span class="n">destroy</span>() → <span class="r">None</span></div><div class="desc">Leaves the mesh without a surface, for whichever surface comes next.</div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../concepts/viewport.html">The viewport</a> <a class="btn" href="../../factories/drawables.html">Drawables factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

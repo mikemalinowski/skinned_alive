@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brush · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-painting">Painting tool</div>
+    <h1>Brush</h1>
+    <p class="lead">Paints the weights of the selected bone, or the mask of the active layer, with strokes on the surface.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Painting domain (<kbd>2</kbd>), under Brush, Modes and Applying</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>Tap <kbd>B</kbd> to start or stop</span></dd></div><div><dt>Select first</dt><dd class="plain"><span>A bone</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>The active <a href="../panels/skin-layers.html">skin layer</a> of each mesh</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step for each stroke</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/weight_brush/clip.webp" alt="Brush" loading="lazy"></figure>
+<figure class="shot"><img src="../../assets/images/brush.webp" alt="The brush on the dorsal fin of a shark" loading="lazy"><figcaption>The brush on the dorsal fin of a shark</figcaption></figure>
+
+<h2 id="how-to-use-it">How to use it</h2>
+<ol class="steps">
+    <li><span>Go to the Painting domain with <kbd>2</kbd>, or tap <kbd>B</kbd> from anywhere.</span></li>
+    <li><span>Middle click the bone to paint. This works without stopping the brush.</span></li>
+    <li><span>Drag with the left button on the mesh.</span></li>
+</ol>
+<p>A stroke paints every visible skinned mesh in reach. The brush tells you when it is held back:</p>
+<ul>
+    <li>The circle turns <strong>red</strong> when locks or the bone limit held some of the weight back.</li>
+    <li>It is <strong>crossed out</strong> when there is nothing it can paint, such as when no bone is selected.</li>
+</ul>
+
+<h2 id="keys">Keys</h2>
+<div class="table-wrap keys"><table>
+<thead><tr><th>Key</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Tap <kbd>B</kbd></td><td>Start or stop the brush</td></tr>
+<tr><td>Hold <kbd>B</kbd> and drag</td><td>Change the radius</td></tr>
+<tr><td>Hold <kbd>Shift</kbd> + <kbd>B</kbd> and drag</td><td>Change the strength</td></tr>
+<tr><td><kbd>T</kbd> / <kbd>Shift</kbd> + <kbd>T</kbd></td><td>Next mode / the one before. Its name shows by the cursor for a moment</td></tr>
+<tr><td><kbd>Shift</kbd> + drag</td><td>Smooth, whichever mode is on</td></tr>
+<tr><td><kbd>Ctrl</kbd> + drag</td><td>Do the opposite. Add and Remove swap, and Replace paints one minus the value</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Give up the stroke, or stop the brush</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="brush">Brush</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Brush</td><td>Starts and stops it</td></tr>
+<tr><td>Radius</td><td>How far the brush reaches across the surface. Drag to change it</td></tr>
+<tr><td>Strength</td><td>How much each touch changes. At 1 it goes all of the way at once. Lower than that, it builds up as you paint</td></tr>
+<tr><td>Value</td><td>What Replace paints, and what Add and Remove change it by. Only shown for those modes</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="modes">Modes</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Mode</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Replace</td><td>Moves the weight towards the <strong>Value</strong></td></tr>
+<tr><td>Add</td><td>Raises the weight by the <strong>Value</strong></td></tr>
+<tr><td>Remove</td><td>Lowers the weight by the <strong>Value</strong></td></tr>
+<tr><td>Scale</td><td>Multiplies the weight by the <strong>Factor</strong>, so 0.5 halves it</td></tr>
+<tr><td>Smooth</td><td>Evens the weight out with its neighbours. Try a low strength</td></tr>
+</tbody>
+</table></div>
+<div class="clips">
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/weight_brush_modes/clip.webp" alt="Modes" loading="lazy"><figcaption><strong>Modes</strong>. What painting does.</figcaption></figure>
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/weight_brush_strength/clip.webp" alt="Strength" loading="lazy"><figcaption><strong>Strength</strong>. A low strength builds up.</figcaption></figure>
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/weight_brush_radius/clip.webp" alt="Radius" loading="lazy"><figcaption><strong>Radius</strong>. How far the brush reaches.</figcaption></figure>
+</div>
+
+<h2 id="applying">Applying</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Paint</td><td><strong>Weights</strong> of the selected bone, or the <strong>Mask</strong> of the active layer. The viewport changes to show whichever you choose</td></tr>
+<tr><td>Factor</td><td>What Scale multiplies by. Only shown for that mode</td></tr>
+<tr><td>Falloff</td><td>How the strength fades towards the edge: Constant, Linear, Smooth, Soft or Sharp</td></tr>
+<tr><td>Selected Only</td><td>Only paints the selected vertices, when there are any. On to begin with</td></tr>
+<tr><td>Reach Hidden</td><td>Also paints what is behind another surface</td></tr>
+<tr><td>Back Faces</td><td>Also paints what faces away from you. Needs Reach Hidden</td></tr>
+</tbody>
+</table></div>
+<div class="clips">
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/weight_brush_falloff/clip.webp" alt="Falloff" loading="lazy"><figcaption><strong>Falloff</strong>. Smooth suits most painting. Constant has a hard edge.</figcaption></figure>
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/weight_brush_reach/clip.webp" alt="Reach" loading="lazy"><figcaption><strong>Reach</strong>. Which vertices the brush can paint.</figcaption></figure>
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/weight_brush_target/clip.webp" alt="Paint" loading="lazy"><figcaption><strong>Paint</strong>. Weights, or the mask of a layer.</figcaption></figure>
+</div>
+
+<h2 id="painting-a-mask">Painting a mask</h2>
+<p>A mask says where a <a href="../panels/skin-layers.html">skin layer</a> shows. Painting it leaves the weights of the layer as they are, so you can always bring them back. The base layer has no mask.</p>
+
+<h2 id="if-nothing-happens">If nothing happens</h2>
+<ul>
+    <li>Check that a bone is selected.</li>
+    <li><strong>Selected Only</strong> is on to begin with, so clear the vertex selection if you want to paint elsewhere.</li>
+    <li>The bone or the vertices may be <a href="../tools/vertex-locks.html">locked</a>.</li>
+    <li>The active layer may be muted, or masked where you are painting.</li>
+</ul>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/weight-flood.html">Flood</a> <a class="btn" href="../tools/smooth-selected.html">Smooth Selected</a> <a class="btn" href="../tools/vertex-locks.html">Vertex Locks</a> <a class="btn" href="../tools/bone-limit.html">Bone Per Vertex Limit</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

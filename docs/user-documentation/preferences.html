@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preferences · Skinned Alive</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">The interface</div>
+    <h1>Preferences</h1>
+    <p class="lead">Colours, sizes, steps and limits, in Edit &gt; Preferences.</p>
+</div>
+
+<p>Nothing is stored until you press <strong>Save</strong>. <strong>Cancel</strong> closes the window and changes nothing. There is a tab for each of the headings below.</p>
+<p>How tools are set, where panels are and what the viewport shows are not here, as they are remembered by themselves.</p>
+
+<h2 id="skin">Skin</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Preference</th><th>To begin with</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td>Maximum Influences per Vertex</td><td>4</td><td>How many bones can move one vertex. Every weight tool keeps to it. The same as the <a href="tools/bone-limit.html">Bone Per Vertex Limit</a></td></tr>
+</tbody>
+</table></div>
+<p>The heat ramp is the colours of the weight of one bone, on the <a href="seeing-the-weights.html">surfaces</a>, the <a href="panels/bone-list.html">Bone List</a> and the <a href="panels/weight-editor.html">Weight Editor</a>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Preference</th><th>To begin with</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td>Zero</td><td><span class="swatch" style="background:rgb(8, 15, 71)"></span>Navy</td><td>No weight</td></tr>
+<tr><td>One Third</td><td><span class="swatch" style="background:rgb(255, 219, 26)"></span>Yellow</td><td>A weight of a third</td></tr>
+<tr><td>Two Thirds</td><td><span class="swatch" style="background:rgb(255, 122, 10)"></span>Orange</td><td>A weight of two thirds</td></tr>
+<tr><td>Full</td><td><span class="swatch" style="background:rgb(217, 13, 13)"></span>Red</td><td>All of the weight</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="tools">Tools</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Preference</th><th>To begin with</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td>Show Strength and Value by the Cursor</td><td>On</td><td>Writes the numbers of the <a href="tools/weight-brush.html">brush</a> beside its circle</td></tr>
+<tr><td>Click Distance</td><td>4 pixels</td><td>How far the mouse can move before a click becomes a drag</td></tr>
+<tr><td>Selection Region Colour</td><td><span class="swatch" style="background:#fff"></span>White</td><td>The lasso or box you select with</td></tr>
+<tr><td>Move Snap Step</td><td>0.1</td><td>The step of <a href="tools/move.html">Move</a> while you hold <kbd>Ctrl</kbd>, in the units of the scene</td></tr>
+<tr><td>Rotate Snap Step</td><td>15</td><td>The step of <a href="tools/rotate.html">Rotate</a>, in degrees</td></tr>
+<tr><td>Scale Snap Step</td><td>0.1</td><td>The step of <a href="tools/scale.html">Scale</a></td></tr>
+</tbody>
+</table></div>
+<p>These are for Move, Rotate and Scale together. The first four can also be changed <a href="tools/move.html#options">from the tools</a>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Preference</th><th>To begin with</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td>Selection Type</td><td>Objects</td><td>Whether they work on objects or on vertices</td></tr>
+<tr><td>Space</td><td>Layer</td><td>Which way the handles point</td></tr>
+<tr><td>Pivot</td><td>Individual</td><td>What several objects turn and scale around</td></tr>
+<tr><td>Child Compensation</td><td>Off</td><td>Whether what is directly below stays in its place</td></tr>
+<tr><td>Gizmo Size</td><td>110</td><td>How large the handles are</td></tr>
+<tr><td>Gizmo X, Y and Z Colour</td><td><span class="swatch" style="background:rgb(226, 83, 75)"></span><span class="swatch" style="background:rgb(108, 192, 74)"></span><span class="swatch" style="background:rgb(74, 139, 226)"></span></td><td>The handles of each axis</td></tr>
+<tr><td>Gizmo View Colour</td><td><span class="swatch" style="background:rgb(216, 216, 216)"></span>Grey</td><td>The handles which follow the screen</td></tr>
+<tr><td>Gizmo Highlight Colour</td><td><span class="swatch" style="background:rgb(255, 210, 63)"></span>Yellow</td><td>The handle under the mouse</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="transforms">Transforms</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Preference</th><th>To begin with</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td>Left and Right</td><td>_l _r, _L _R, _LF _RT, L_ R_, l_ r_</td><td>How the names of your bones say which side they are on. Everything which mirrors uses these to pair them</td></tr>
+</tbody>
+</table></div>
+<div class="callout tip"><strong>Set this first</strong><p>If your bones are named another way, such as <strong>Left</strong> and <strong>Right</strong>, add a row for it before you use <a href="tools/mirror-weights.html">Mirror Weights</a> or <a href="tools/mirror-transforms.html">Mirror Transforms</a>.</p></div>
+
+<h2 id="viewport">Viewport</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Preference</th><th>To begin with</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td>Bone Colour</td><td><span class="swatch" style="background:#e88206"></span>Orange</td><td>Bones</td></tr>
+<tr><td>Selected Bone Colour</td><td><span class="swatch" style="background:#fff"></span>White</td><td>Bones which are selected</td></tr>
+<tr><td>Camera Lag</td><td>3</td><td>How softly the camera follows. 0 is none, and 10 is a lot</td></tr>
+<tr><td>Edge Colour</td><td><span class="swatch" style="background:rgb(10, 10, 13)"></span>Black</td><td>The wireframe over a surface</td></tr>
+<tr><td>Edge Thickness</td><td>1</td><td></td></tr>
+<tr><td>Grid Opacity</td><td>0.5</td><td>From 0 to 1</td></tr>
+<tr><td>Grid Size</td><td>0</td><td>0 is endless</td></tr>
+<tr><td>Grid Spacing</td><td>100</td><td>The distance between lines, in the units of the scene</td></tr>
+<tr><td>Over Maximum Colour</td><td><span class="swatch" style="background:#ff3b30"></span>Red</td><td>Vertices with too many bones</td></tr>
+<tr><td>Label Colour</td><td><span class="swatch" style="background:#fff"></span>White, half see-through</td><td>The names of items, drawn where they are</td></tr>
+<tr><td>Label Size</td><td>0.1</td><td>In the units of the scene, so in a scene in centimetres they are too small to see until you raise it</td></tr>
+<tr><td>Locked Vertex Colour</td><td><span class="swatch" style="background:rgb(74, 168, 255)"></span>Blue</td><td>The mark on <a href="tools/vertex-locks.html">locked</a> vertices</td></tr>
+<tr><td>Locked Vertex Size</td><td>11</td><td></td></tr>
+<tr><td>Mesh Colour</td><td><span class="swatch" style="background:rgb(154, 154, 154)"></span>Grey</td><td>Meshes with no texture</td></tr>
+<tr><td>Vertex Colour</td><td><span class="swatch" style="background:rgb(10, 10, 13)"></span>Black</td><td>Vertices</td></tr>
+<tr><td>Selected Vertex Colour</td><td><span class="swatch" style="background:#fff"></span>White</td><td>Vertices which are selected</td></tr>
+<tr><td>Vertex Size</td><td>3</td><td></td></tr>
+<tr><td>Weight Line Width</td><td>1</td><td>The lines of Contours and Stepped Bands</td></tr>
+<tr><td>Weight Pattern Size</td><td>10</td><td>The dots and patterns of Share Dots and Bone Patterns</td></tr>
+<tr><td>Weight Steps</td><td>10</td><td>How many steps Contours and Stepped Bands divide the weight into</td></tr>
+<tr><td>Wireframe Colour</td><td><span class="swatch" style="background:rgb(178, 184, 191)"></span>Light grey</td><td>The Wireframe surface</td></tr>
+<tr><td>Wireframe Thickness</td><td>1.5</td><td></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="where">Where they are kept</h2>
+<p>Everything is in <code>%APPDATA%\pyscribble\skinned_alive_01.json</code>, along with your shortcuts, the layout of the panels and the settings of the tools. There is no reset button. To go back to how everything began, close the application and move that file away.</p>
+<p>Rest the mouse on a preference to see its id, which is what it is called in that file.</p>
+
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>

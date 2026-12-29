@@ -1,0 +1,30 @@
+# Python. Not *.pyd or *.py[cod], as the FBX modules in vendor are .pyd files.
+__pycache__/
+*.pyc
+*.pyo
+
+# Environments. run_skinned_alive.bat makes venv.
+/venv/
+/.venv/
+
+# Tests
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Building the package
+*.egg-info/
+/build/
+/dist/
+
+# Editors
+.idea/
+.vscode/
+
+# Windows and macOS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Videos, which are too large for GitHub
+/*.mp4

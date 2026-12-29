@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hierarchical · Trait plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-trait">Trait plugin</div>
+    <h1><code>hierarchical</code></h1>
+    <p class="lead">Gives an item a parent and children, so items form a tree. Transforms, meshes, deformer stacks and the transform stack all hang off it.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>hierarchical</code></dd></div><div><dt>Class</dt><dd><code>HierarchicalTrait</code></dd></div><div><dt>Requires</dt><dd>nothing</dd></div><div><dt>Priority</dt><dd><code>0</code></dd></div><div><dt>Data version</dt><dd><code>1</code></dd></div></div>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 260" width="760">
+    <text x="20" y="92" fill="#d9dfe8" font-size="13" class="mono">add_item("hierarchical")</text>
+    <path d="M200 87 H240" stroke="#5d6879" stroke-width="1.6" marker-end="url(#ta)"/>
+    <defs><marker id="ta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <rect x="236" y="30" width="294" height="134" rx="14" fill="rgba(203,213,225,0.03)" stroke="#cbd5e1"/>
+    <text x="250" y="54" fill="#5d6879" font-size="11" letter-spacing="1.2">TRAITS BOUND, IN ORDER</text>
+    <rect x="250" y="70" width="68" height="34" rx="8" fill="#161b23" stroke="#3b4757" stroke-width="1"/><text x="284" y="92" fill="#8b97a9" font-size="13" text-anchor="middle" class="mono">default</text><rect x="327.8" y="70" width="127" height="34" rx="8" fill="rgba(45,212,191,0.3)" stroke="#2dd4bf" stroke-width="1.8"/><text x="391" y="92" fill="#fff" font-size="13" text-anchor="middle" class="mono">hierarchical</text>
+    <rect x="250" y="128" width="75" height="24" rx="12" fill="rgba(251,146,60,0.1)" stroke="#fb923c"/><text x="288" y="144" fill="#fdba74" font-size="11.5" text-anchor="middle" class="mono">changed</text><rect x="333.2" y="128" width="128" height="24" rx="12" fill="rgba(251,146,60,0.1)" stroke="#fb923c"/><text x="397" y="144" fill="#fdba74" font-size="11.5" text-anchor="middle" class="mono">parent_changed</text><rect x="469.59999999999997" y="128" width="106" height="24" rx="12" fill="rgba(251,146,60,0.1)" stroke="#fb923c"/><text x="522" y="144" fill="#fdba74" font-size="11.5" text-anchor="middle" class="mono">child_added</text>
+    <text x="580" y="40" fill="#5d6879" font-size="11" letter-spacing="1.2">REQUIRED BY</text><a href="bone.html"><rect x="580" y="54" width="150" height="28" rx="7" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf"/><text x="655" y="73" fill="#5eead4" font-size="12.5" text-anchor="middle" class="mono">bone</text></a><a href="deformer_stack.html"><rect x="580" y="90" width="150" height="28" rx="7" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf"/><text x="655" y="109" fill="#5eead4" font-size="12.5" text-anchor="middle" class="mono">deformer_stack</text></a><a href="mesh.html"><rect x="580" y="126" width="150" height="28" rx="7" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf"/><text x="655" y="145" fill="#5eead4" font-size="12.5" text-anchor="middle" class="mono">mesh</text></a><a href="transform.html"><rect x="580" y="162" width="150" height="28" rx="7" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf"/><text x="655" y="181" fill="#5eead4" font-size="12.5" text-anchor="middle" class="mono">transform</text></a><a href="transform_stack.html"><rect x="580" y="198" width="150" height="28" rx="7" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf"/><text x="655" y="217" fill="#5eead4" font-size="12.5" text-anchor="middle" class="mono">transform_stack</text></a>
+</svg>
+<figcaption>Asking for <code>default</code>, <code>hierarchical</code> binds <code>default</code>, <code>hierarchical</code>. Orange: signals the trait emits. Click a trait on the right for its page.</figcaption>
+</figure>
+
+
+<h2 id="overview">Overview</h2>
+<figure class="diagram">
+<svg viewBox="0 0 960 210" width="960">
+    <defs><marker id="hh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <g font-size="12.5" class="mono" text-anchor="middle">
+        <rect x="40" y="20" width="140" height="34" rx="8" fill="#161b23" stroke="#2dd4bf"/><text x="110" y="42" fill="#5eead4">root</text>
+        <rect x="40" y="90" width="140" height="34" rx="8" fill="#161b23" stroke="#2dd4bf"/><text x="110" y="112" fill="#5eead4">spine</text>
+        <rect x="40" y="160" width="140" height="34" rx="8" fill="rgba(45,212,191,0.25)" stroke="#2dd4bf"/><text x="110" y="182" fill="#fff">arm</text>
+        <rect x="220" y="160" width="140" height="34" rx="8" fill="#161b23" stroke="#3b4757" stroke-dasharray="4 3"/><text x="290" y="182" fill="#8b97a9">neck</text>
+        <rect x="560" y="90" width="140" height="34" rx="8" fill="#161b23" stroke="#2dd4bf"/><text x="630" y="112" fill="#5eead4">spine</text>
+        <rect x="560" y="160" width="140" height="34" rx="8" fill="#161b23" stroke="#3b4757" stroke-dasharray="4 3"/><text x="630" y="182" fill="#8b97a9">neck</text>
+        <rect x="760" y="20" width="140" height="34" rx="8" fill="#161b23" stroke="#2dd4bf"/><text x="830" y="42" fill="#5eead4">root</text>
+        <rect x="760" y="90" width="140" height="34" rx="8" fill="rgba(45,212,191,0.25)" stroke="#2dd4bf"/><text x="830" y="112" fill="#fff">arm</text>
+    </g>
+    <g stroke="#2dd4bf" stroke-width="1.5" fill="none" marker-end="url(#hh)">
+        <path d="M110 54 V88"/><path d="M110 124 V158"/><path d="M150 124 C220 130, 290 140, 290 158"/>
+        <path d="M630 54 V88" stroke="none"/><path d="M630 124 V158"/><path d="M830 54 V88"/>
+    </g>
+    <text x="470" y="100" fill="#fb923c" font-size="13" text-anchor="middle" class="mono">arm.set_parent(root)</text>
+    <path d="M400 110 H540" stroke="#fb923c" stroke-width="1.8" marker-end="url(#hh)"/>
+    <text x="470" y="132" fill="#8b97a9" font-size="11.5" text-anchor="middle">old parent loses the child, new parent gains it</text>
+    <text x="470" y="150" fill="#8b97a9" font-size="11.5" text-anchor="middle">one undo step: "Set parent"</text>
+</svg>
+</figure>
+<p>Both directions are kept in step: <code>set_parent</code>, <code>add_child</code> and <code>remove_child</code> all update the parent and the children list together, as one undo step each. <code>set_parent</code> keeps an item with a transform where it is in the world, unless <code>retain_worldspace_transform=False</code> is given. <code>add_child</code> and <code>remove_child</code> take the same argument, but leave the transform alone unless it is <code>True</code>, as a hierarchy is usually built from transforms which are already relative to their parent. <code>parent_changed</code> and <code>child_added</code> fire as the links change; transforms listen to <code>parent_changed</code> to clear their cached world matrix, and a deformer stack listens to know which mesh it is under.</p>
+<p><code>children(recursive=True)</code> walks the whole branch; <code>describe()</code> prints it as a tree, which is the quickest way to see a rig from a Python prompt.</p>
+
+<div class="callout rule"><strong>Locks</strong><p>A trait which looks after the hierarchy of its own item can call <code>lock_parent()</code>, so the user can not move it, or <code>lock_children()</code>, so they can not put anything below it. <code>can_have_parent</code> then refuses, which is what panels ask before moving something, and Unparent is not offered. Locks never stop code: <code>set_parent</code> always works. The <a href="deformer_stack.html">deformer stack</a> and its deformers use both.</p></div>
+
+<h2 id="example">Example</h2>
+<pre><code>import skinned_alive
+
+scene = skinned_alive.Scene()
+root = scene.add_item(&quot;bone&quot;); root.set_name(&quot;root&quot;)
+spine = scene.add_item(&quot;bone&quot;); spine.set_name(&quot;spine&quot;)
+arm = scene.add_item(&quot;bone&quot;); arm.set_name(&quot;arm&quot;)
+
+root.add_child(spine)
+spine.add_child(arm)
+arm.set_parent(root)                       # move it: one &quot;Set parent&quot; step
+
+[c.name() for c in root.children()]        # [&#x27;spine&#x27;, &#x27;arm&#x27;]
+len(root.children(recursive=True))         # 2
+arm.parent().name()                        # &#x27;root&#x27;
+root.describe()                            # prints the tree</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-trait">
+    <header>
+        <h3>HierarchicalTrait <span class="badge trait">ItemTrait</span></h3>
+        <div class="path">skinned_alive/extensions/traits/plugins/hierarchical.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/traits.html#contract">ItemTrait</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:traits:hierarchical -->
+<div class="member" id="HierarchicalTrait.parent"><span class="flags"></span><div class="sig"><span class="n">parent</span>()</div><div class="desc">Returns the parent of this item. <span class="returns">Returns: The parent item, or <code>None</code> if this item has no parent.</span></div></div>
+<div class="member" id="HierarchicalTrait.set_parent"><span class="flags"><span class="badge undo" title="One undo step">undo · Set parent</span></span><div class="sig"><span class="n">set_parent</span>(<span class="p">parent</span>, <span class="p">retain_worldspace_transform</span> = <span class="d">True</span>)</div><div class="desc">Moves this item under a different parent, keeping the children lists of the old and new parents in step.</div></div>
+<div class="member" id="HierarchicalTrait.children"><span class="flags"></span><div class="sig"><span class="n">children</span>(<span class="p">recursive</span> = <span class="d">False</span>)</div><div class="desc">Returns the children of this item. <span class="returns">Returns: A list of child items. When not recursive this is the list held by the trait, so it must not be changed.</span></div></div>
+<div class="member" id="HierarchicalTrait.add_child"><span class="flags"><span class="badge undo" title="One undo step">undo · Add child</span></span><div class="sig"><span class="n">add_child</span>(<span class="p">child</span>, <span class="p">retain_worldspace_transform</span> = <span class="d">False</span>)</div><div class="desc">Adds an item as the last child of this one, and makes this item its parent. Adding an item which is already a child only makes sure its parent is set.</div></div>
+<div class="member" id="HierarchicalTrait.remove_child"><span class="flags"><span class="badge undo" title="One undo step">undo · Remove child</span></span><div class="sig"><span class="n">remove_child</span>(<span class="p">child</span>, <span class="p">retain_worldspace_transform</span> = <span class="d">False</span>)</div><div class="desc">Removes an item from the children of this one, and clears its parent if it is still this item. Items which are not children are ignored.</div></div>
+<div class="member" id="HierarchicalTrait.set_child_index"><span class="flags"><span class="badge undo" title="One undo step">undo · Move child</span></span><div class="sig"><span class="n">set_child_index</span>(<span class="p">child</span>, <span class="p">index</span>)</div><div class="desc">Moves a child to another place among the children. <span class="returns">Returns: <code>None</code> for the caller, and the index the child was at as the undo data.</span></div></div>
+<div class="member" id="HierarchicalTrait.set_visibility_below"><span class="flags"><span class="badge undo" title="One undo step">undo · Set visibility below</span></span><div class="sig"><span class="n">set_visibility_below</span>(<span class="p">visible</span>: <span class="t">bool</span>) → <span class="r">None</span></div><div class="desc">Shows or hides every item below this one, but not this one. Each item has its own visibility, so any of them can be changed again afterwards.</div></div>
+<div class="member" id="HierarchicalTrait.can_have_parent"><span class="flags"></span><div class="sig"><span class="n">can_have_parent</span>(<span class="p">parent</span>) → <span class="r">bool</span></div><div class="desc">Says whether the user can put this item under another. It cannot go under itself or anything below it, nor under an item which has no hierarchy. Nor can it if its parent is locked, or the children of the other are. <span class="returns">Returns: <code>True</code> if it can.</span></div></div>
+<div class="member" id="HierarchicalTrait.lock_parent"><span class="flags"></span><div class="sig"><span class="n">lock_parent</span>() → <span class="r">None</span></div><div class="desc">Stops the user from giving this item another parent, or none.</div></div>
+<div class="member" id="HierarchicalTrait.is_parent_locked"><span class="flags"></span><div class="sig"><span class="n">is_parent_locked</span>() → <span class="r">bool</span></div><div class="desc">Says whether the user is stopped from changing the parent. <span class="returns">Returns: <code>True</code> if <code>lock_parent</code> has been called.</span></div></div>
+<div class="member" id="HierarchicalTrait.lock_children"><span class="flags"></span><div class="sig"><span class="n">lock_children</span>() → <span class="r">None</span></div><div class="desc">Stops the user from putting anything below this item.</div></div>
+<div class="member" id="HierarchicalTrait.are_children_locked"><span class="flags"></span><div class="sig"><span class="n">are_children_locked</span>() → <span class="r">bool</span></div><div class="desc">Says whether the user is stopped from putting anything below this item. <span class="returns">Returns: <code>True</code> if <code>lock_children</code> has been called.</span></div></div>
+<div class="member" id="HierarchicalTrait.select_children"><span class="flags"></span><div class="sig"><span class="n">select_children</span>() → <span class="r">None</span></div><div class="desc">Selects the immediate children of the item in place of what is selected.</div></div>
+<div class="member" id="HierarchicalTrait.contextual_functions"><span class="flags"></span><div class="sig"><span class="n">contextual_functions</span>() → <span class="r">list[dict]</span></div><div class="desc">Offers what can be done with the children, if there are any, and to take the item away from its parent, if it has one which is not locked. <span class="returns">Returns: A list of dictionaries, see ItemTrait.<code>contextual_functions</code>.</span></div></div>
+<div class="member" id="HierarchicalTrait.describe"><span class="flags"></span><div class="sig"><span class="n">describe</span>()</div><div class="desc">Prints an ascii tree of the hierarchy, starting from the item this trait is bound to, e.g.</div></div>
+<div class="member" id="HierarchicalTrait.serialise"><span class="flags"></span><div class="sig"><span class="n">serialise</span>() → <span class="r">dict</span></div><div class="desc">This function is expected to serialise everything about this trait into a json serialisable dictionary. <span class="returns">Returns: A dictionary which can be saved as JSON.</span></div></div>
+<div class="member" id="HierarchicalTrait.deserialise"><span class="flags"></span><div class="sig"><span class="n">deserialise</span>(<span class="p">data</span>: <span class="t">dict</span>) → <span class="r">list[str]</span></div><div class="desc">Links this item to its children and to its parent. Both directions are used, so that an item saved without its parent is put back under that parent when it is loaded into a scene which still has it. The children are put in the order they were saved in, whichever item happened to be deserialised first. A child or parent which cannot be found is left out. <span class="returns">Returns: A warning for each child or parent which could not be found.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="HierarchicalTrait.changed"><span class="flags"><span class="badge runtime">WeakSignal</span></span><div class="sig"><span class="n">changed</span></div></div>
+<div class="member" id="HierarchicalTrait.parent_changed"><span class="flags"><span class="badge runtime">WeakSignal</span></span><div class="sig"><span class="n">parent_changed</span></div></div>
+<div class="member" id="HierarchicalTrait.child_added"><span class="flags"><span class="badge runtime">WeakSignal</span></span><div class="sig"><span class="n">child_added</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../concepts/scene-model.html#hierarchy">Scenes, items &amp; traits</a> <a class="btn" href="transform.html">transform</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

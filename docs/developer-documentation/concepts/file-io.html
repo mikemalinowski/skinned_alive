@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saving &amp; loading · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-translator">Concepts</div>
+    <h1>Saving &amp; loading</h1>
+    <p class="lead">Every file is opened and saved through the App. <code>App.open</code> and <code>App.save</code> pick a translator plugin by file extension and hand it the scene. The built-in ones are <a href="../plugins/translators/native.html">native</a> (<code>.sa</code>) and <a href="../plugins/translators/fbx.html">fbx</a> (<code>.fbx</code>). A load either adds everything or nothing. Opening a file starts a new history; merging one is a single undo step.</p>
+</div>
+
+<div class="facts">
+    <div><dt>Methods</dt><dd><code>App.open(filepath, merge=False, **kw)</code>, <code>App.save(filepath, save_only=None, **kw)</code></dd></div>
+    <div><dt>Chosen by</dt><dd>file extension, highest priority first</dd></div>
+    <div><dt>Native format</dt><dd><code>.sa</code> · JSON</dd></div>
+    <div><dt>Undo label</dt><dd><code>"Merge File"</code></dd></div>
+</div>
+
+<h2 id="load">What a load does</h2>
+<figure class="diagram">
+<svg viewBox="0 0 960 340" width="960">
+    <defs><marker id="f1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <g font-size="12.5" text-anchor="middle">
+        <rect x="20" y="40" width="170" height="64" rx="10" fill="#161b23" stroke="#cbd5e1"/>
+        <text x="105" y="66" fill="#f3f6fa" font-weight="700" class="mono">app.open("rig.sa")</text>
+        <text x="105" y="86" fill="#8b97a9" font-size="11">new scene, or merge</text>
+
+        <rect x="230" y="40" width="190" height="64" rx="10" fill="rgba(96,165,250,0.1)" stroke="#60a5fa"/>
+        <text x="325" y="66" fill="#93c5fd" font-weight="700" class="mono">resolve_translator</text>
+        <text x="325" y="86" fill="#8b97a9" font-size="11">".sa" → native</text>
+
+        <rect x="460" y="20" width="300" height="200" rx="14" fill="rgba(248,113,113,0.05)" stroke="#f87171" stroke-dasharray="5 4"/>
+        <text x="610" y="42" fill="#fca5a5" font-size="11" letter-spacing="1.2">undo_chunk("Open File" / "Merge File")</text>
+        <rect x="490" y="56" width="240" height="56" rx="10" fill="rgba(96,165,250,0.1)" stroke="#60a5fa"/>
+        <text x="610" y="80" fill="#93c5fd" font-weight="700" class="mono">translator.load(…)</text>
+        <text x="610" y="98" fill="#8b97a9" font-size="11">adds items, deserialises traits</text>
+        <rect x="490" y="130" width="110" height="68" rx="10" fill="rgba(163,230,53,0.08)" stroke="#a3e635"/>
+        <text x="545" y="158" fill="#bef264" font-weight="700">True</text><text x="545" y="178" fill="#8b97a9" font-size="11">kept</text>
+        <rect x="620" y="130" width="110" height="68" rx="10" fill="rgba(248,113,113,0.1)" stroke="#f87171"/>
+        <text x="675" y="152" fill="#fca5a5" font-weight="700">False / raises</text><text x="675" y="172" fill="#8b97a9" font-size="11">all rolled back,</text><text x="675" y="186" fill="#8b97a9" font-size="11">nothing recorded</text>
+
+        <rect x="800" y="40" width="140" height="64" rx="10" fill="#161b23" stroke="#a3e635"/>
+        <text x="870" y="66" fill="#bef264" font-weight="700">→ True</text><text x="870" y="86" fill="#8b97a9" font-size="11">scene swapped or merged</text>
+        <rect x="800" y="140" width="140" height="64" rx="10" fill="#161b23" stroke="#f87171"/>
+        <text x="870" y="166" fill="#fca5a5" font-weight="700">→ False</text><text x="870" y="186" fill="#8b97a9" font-size="11">messages printed</text>
+
+        <rect x="460" y="250" width="480" height="64" rx="10" fill="rgba(251,146,60,0.07)" stroke="#fb923c"/>
+        <text x="700" y="276" fill="#fdba74" font-weight="700">Not merging?</text>
+        <text x="700" y="296" fill="#8b97a9" font-size="11.5">A new Scene is made and, on success, replaces the App's scene. The history starts empty and clean: it belonged to what was open before.</text>
+    </g>
+    <g stroke="#5d6879" stroke-width="1.6" fill="none" marker-end="url(#f1)">
+        <path d="M190 72 H228"/><path d="M420 72 H488" /><path d="M570 112 L550 128"/><path d="M650 112 L670 128"/>
+        <path d="M600 160 C620 120, 760 72, 798 72" stroke="#a3e635"/><path d="M730 172 H798" stroke="#f87171"/>
+    </g>
+    <text x="325" y="140" fill="#8b97a9" font-size="11.5" text-anchor="middle">no translator for the extension</text>
+    <text x="325" y="156" fill="#8b97a9" font-size="11.5" text-anchor="middle">→ False, nothing touched</text>
+</svg>
+</figure>
+
+<pre><code>import skinned_alive
+
+app = skinned_alive.App()
+app.open("C:/rigs/arm.sa")                    # new scene, history empty and clean
+app.open("C:/rigs/hand.sa", merge=True)       # merge in: one "Merge File" step
+skinned_alive.undo()                          # the hand is gone again
+
+app.save("C:/rigs/arm_v2.sa")                 # marks the history clean
+app.save("C:/rigs/hand_only.sa", save_only=hand_items)  # partial: still unsaved
+app.save("C:/rigs/arm.fbx")                   # an export: still unsaved</code></pre>
+
+<h2 id="dirty">Saving and exporting</h2>
+<p>Both are <code>App.save</code>. What differs is the translator's <code>remove_scene_dirty_flag</code>, which says whether its format holds the whole scene, so that writing one leaves nothing unsaved.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Call</th><th><code>is_dirty()</code></th><th><code>filepath()</code></th></tr></thead>
+<tbody>
+<tr><td><code>save("a.sa")</code></td><td>becomes <code>False</code></td><td>becomes <code>a.sa</code></td></tr>
+<tr><td><code>save("a.fbx")</code>, or any <code>save_only</code></td><td>as it was</td><td>as it was</td></tr>
+<tr><td><code>open("a.sa")</code></td><td><code>False</code></td><td>becomes <code>a.sa</code></td></tr>
+<tr><td><code>open("a.fbx")</code>, <code>new()</code></td><td><code>False</code></td><td><code>None</code></td></tr>
+<tr><td><code>open(…, merge=True)</code></td><td>becomes <code>True</code></td><td>as it was</td></tr>
+</tbody></table></div>
+<p><code>App.filepath()</code> is the scene's own file, which Save in the menu writes to.</p>
+
+<h2 id="menu">The File menu</h2>
+<p>The app button has a File menu with New, Open, Open Recent, Import, Save, Save As, Export All and Export Selected.</p>
+<ul>
+    <li>Save writes straight to the scene's own file, and only asks for one when it has none. Save As always asks. Both only offer formats which hold the whole scene.</li>
+    <li>The exports always ask, offer every format, and suggest a new name so that the original is not replaced. They never change what is unsaved, even when writing a <code>.sa</code>.</li>
+    <li>New, Open and Open Recent ask about unsaved changes first.</li>
+    <li>Open Recent has the last five scenes which were opened or saved, newest first. One which is no longer there is not shown. They are kept in the <code>internal.files.recent</code> preference.</li>
+    <li>The formats come from the translators, so a studio's own appear by themselves.</li>
+</ul>
+
+<h2 id="format">The native .sa format</h2>
+<p>Each item is its guid and the <code>serialise()</code> output of every trait, keyed by trait identifier. The format knows nothing of particular traits: a studio trait plugin saves and loads with no change to the translator.</p>
+<div class="split">
+<div>
+<pre class="plain"><code>{
+  "items": [
+    {
+      "guid": "SA_GUID[64d87e9c-…]",
+      "traits": {
+        "bone": {},
+        "hierarchical": {
+          "children": [],
+          "parent": "SA_GUID[5dd23509-…]"
+        },
+        "default": { "name": "tip", "visibility": true },
+        "transform": {
+          "active_layer": null,
+          "layers": [
+            { "name": "base", "alpha": 1.0,
+              "matrix": [[1,0,0,0], … ] }
+          ]
+        }
+      }
+    }
+  ],
+  "camera": {
+    "position": [164.6, 98.8, 230.5],
+    "rotation": [x, y, z, w],
+    "distance": 300.0,
+    "view_size": [w, h], "depth": 280.0,
+    "orthographic": false
+  }
+}</code></pre>
+</div>
+<div>
+<figure class="diagram">
+<svg viewBox="0 0 420 380" width="420">
+    <defs><marker id="f2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <text x="210" y="24" fill="#5d6879" font-size="11" text-anchor="middle" letter-spacing="1.3">TWO PASSES</text>
+    <rect x="20" y="40" width="380" height="130" rx="12" fill="rgba(203,213,225,0.04)" stroke="#cbd5e1"/>
+    <text x="36" y="64" fill="#f3f6fa" font-weight="700" font-size="13">1 · make every item</text>
+    <text x="36" y="86" fill="#8b97a9" font-size="12">scene.add_item(trait_types, guid=…)</text>
+    <g class="mono" font-size="11.5">
+        <rect x="36" y="100" width="100" height="50" rx="8" fill="#161b23" stroke="#2dd4bf"/><text x="86" y="130" fill="#5eead4" text-anchor="middle">root</text>
+        <rect x="160" y="100" width="100" height="50" rx="8" fill="#161b23" stroke="#2dd4bf"/><text x="210" y="130" fill="#5eead4" text-anchor="middle">tip</text>
+        <rect x="284" y="100" width="100" height="50" rx="8" fill="#161b23" stroke="#3b4757" stroke-dasharray="3 3"/><text x="334" y="130" fill="#5d6879" text-anchor="middle">…</text>
+    </g>
+    <rect x="20" y="200" width="380" height="140" rx="12" fill="rgba(45,212,191,0.04)" stroke="#2dd4bf"/>
+    <text x="36" y="224" fill="#f3f6fa" font-weight="700" font-size="13">2 · deserialise every trait</text>
+    <text x="36" y="246" fill="#8b97a9" font-size="12">guid references now find their items</text>
+    <g class="mono" font-size="11.5">
+        <rect x="36" y="262" width="100" height="50" rx="8" fill="#161b23" stroke="#2dd4bf"/><text x="86" y="292" fill="#5eead4" text-anchor="middle">root</text>
+        <rect x="160" y="262" width="100" height="50" rx="8" fill="#161b23" stroke="#2dd4bf"/><text x="210" y="292" fill="#5eead4" text-anchor="middle">tip</text>
+    </g>
+    <path d="M160 287 H140" stroke="#2dd4bf" stroke-width="1.6" marker-end="url(#f2)"/>
+    <text x="270" y="292" fill="#8b97a9" font-size="11.5">parent → root ✓</text>
+    <text x="210" y="368" fill="#8b97a9" font-size="11.5" text-anchor="middle">A trait with no data in the file keeps its defaults.</text>
+</svg>
+</figure>
+</div>
+</div>
+
+<h3 id="camera">The camera</h3>
+<p>A full save also writes where the active viewport looks from, and opening the file puts every viewport there. Without a viewport, a scene keeps the camera it was opened with. A file with no camera, such as an older one, an FBX or one saved with <code>save_only</code>, is framed whole. An empty scene is seen from three metres away, looking down at the origin. Merging leaves the camera alone, and moving it is not an unsaved change.</p>
+
+<h2 id="safety">Checks before anything is added</h2>
+<div class="grid c2">
+    <div class="card k-translator accent-top"><h3>Every trait must exist</h3><p>If the file uses a trait identifier that no plugin provides, the load stops with a message naming the missing traits. Make the studio plugin available through <a href="plugin-system.html#envvar"><code>SKINNED_ALIVE_PLUGIN_PATHS</code></a> and load again.</p></div>
+    <div class="card k-translator accent-top"><h3>Guids must be free</h3><p>Loading a file into a scene that already holds its items is refused. Pass <code>remap_guids=True</code> to load them as new items: each colliding guid is replaced everywhere it appears in the file, so references between the loaded items still line up.</p></div>
+</div>
+
+<figure class="diagram">
+<svg viewBox="0 0 960 200" width="960">
+    <defs><marker id="f3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <g font-size="12" class="mono">
+        <text x="20" y="28" fill="#5d6879" font-family="Inter" font-size="11" letter-spacing="1.2">IN THE FILE</text>
+        <rect x="20" y="40" width="250" height="40" rx="8" fill="#161b23" stroke="#60a5fa"/><text x="34" y="65" fill="#93c5fd">root  SA_GUID[5dd2…]</text>
+        <rect x="20" y="90" width="250" height="40" rx="8" fill="#161b23" stroke="#60a5fa"/><text x="34" y="115" fill="#93c5fd">tip   parent=5dd2…</text>
+        <rect x="20" y="140" width="250" height="40" rx="8" fill="#161b23" stroke="#60a5fa"/><text x="34" y="165" fill="#93c5fd">skin  bone=9e01… (scene only)</text>
+
+        <text x="690" y="28" fill="#5d6879" font-family="Inter" font-size="11" letter-spacing="1.2">LOADED WITH remap_guids=True</text>
+        <rect x="690" y="40" width="250" height="40" rx="8" fill="#161b23" stroke="#a3e635"/><text x="704" y="65" fill="#bef264">root  SA_GUID[a71c…] new</text>
+        <rect x="690" y="90" width="250" height="40" rx="8" fill="#161b23" stroke="#a3e635"/><text x="704" y="115" fill="#bef264">tip   parent=a71c…</text>
+        <rect x="690" y="140" width="250" height="40" rx="8" fill="#161b23" stroke="#a3e635"/><text x="704" y="165" fill="#bef264">skin  bone=9e01… kept</text>
+    </g>
+    <g stroke="#5d6879" stroke-width="1.6" fill="none" marker-end="url(#f3)"><path d="M270 60 H688"/><path d="M270 110 H688"/><path d="M270 160 H688"/></g>
+    <text x="480" y="52" fill="#8b97a9" font-size="11.5" text-anchor="middle">collides with the scene → new guid</text>
+    <text x="480" y="102" fill="#8b97a9" font-size="11.5" text-anchor="middle">reference follows the new guid</text>
+    <text x="480" y="152" fill="#8b97a9" font-size="11.5" text-anchor="middle">only in the scene → links to the existing item</text>
+</svg>
+</figure>
+<div class="callout info"><strong>Names come back as written</strong><p>Loaded copies keep the names in the file, so a remapped load can leave two items called <code>root</code>. Rename the copies afterwards if your pipeline looks items up by name.</p></div>
+
+<h2 id="messages">Messages</h2>
+<p>A translator collects warnings in <code>self.messages</code> (a fresh list per load or save); <code>App.open</code> and <code>App.save</code> print them when they finish, and emit them with the <code>translator_messages</code> signal, which is how the File menu shows them. Trait <code>deserialise</code> may return a list of messages too, and the native translator adds them to its own.</p>
+
+<h2 id="app">In the application</h2>
+<p><code>App.open(filepath)</code> loads into a new scene and, if that worked, ends any running interaction, swaps the scene in, empties the undo history and marks it clean, gives the scene to every viewport and emits <code>scene_changed</code>. It returns <code>False</code> and leaves the scene and history alone if the load failed. <code>App.open(filepath, merge=True)</code> loads into the current scene as one undo step and keeps the history. <code>App.save(filepath, save_only=None, **kwargs)</code> writes the current scene; a full save to a format which holds the whole scene marks the history clean, so <code>App.is_dirty()</code> is <code>False</code> until the next change. <code>App.new()</code> swaps in a new scene with an empty, clean history.</p>
+<p>A new scene has one item, a <a href="../plugins/traits/transform_stack.html">transform stack</a> with an empty <code>Offset</code> layer which is active, and so has a file which was saved without a stack, such as any FBX, once it is opened. A file with a stack opens as it was saved. A scene can only have one stack, so merging adds the layers of the file to the stack of the scene by name. A layer which is in both keeps the alpha it has in the scene, with a message if they differ.</p>
+<p> There is one App per process, as the history is shared. To support another format, write a <a href="../factories/translators.html">translator plugin</a>.</p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

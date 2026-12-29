@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mesh.bones_per_vertex · Drawable plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-drawable">Drawable plugin</div>
+    <h1><code>mesh.bones_per_vertex</code></h1>
+    <p class="lead">Marks the vertices of a skinned mesh moved by more bones than the <a href="../traits/skin.html#four-rules">influence limit of the skin</a> allows, each with a red square. The limit is the <code>skin.influences.max</code> preference, 4 by default.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>mesh.bones_per_vertex</code></dd></div><div><dt>Class</dt><dd><code>BonesPerVertexDraw</code></dd></div><div><dt>Slot</dt><dd><code>mesh.vertex_marks</code></dd></div><div><dt>Priority</dt><dd><code>0</code></dd></div><div><dt>Default</dt><dd><code>False</code></dd></div><div><dt>Needs</dt><dd><a class="tag drawable" href="../../plugins/drawables/mesh.html">mesh</a></dd></div></div>
+
+<figure class="diagram">
+<svg viewBox="0 0 700 228" width="700">
+    <text x="40" y="40" fill="#5d6879" font-size="11" letter-spacing="1.2">SLOT "mesh.vertex_marks" — ONE WINNER</text>
+    <a href="mesh-bones-per-vertex.html"><rect x="40" y="60" width="216" height="58" rx="10" fill="rgba(167,139,250,0.28)" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="5 3"/><text x="54" y="84" fill="#fff" font-size="13" class="mono" font-weight="700">mesh.bones_per_vertex</text><text x="54" y="104" fill="#8b97a9" font-size="11">priority 0 · on request</text></a>
+    <text x="40" y="152" fill="#5d6879" font-size="11" letter-spacing="1.2">NEEDS</text><a href="mesh.html"><rect x="40" y="162" width="134" height="28" rx="14" fill="rgba(167,139,250,0.08)" stroke="#a78bfa"/><text x="107" y="181" fill="#a78bfa" font-size="12" text-anchor="middle" class="mono">drawable: mesh</text></a>
+    <text x="214.39999999999998" y="152" fill="#5d6879" font-size="11" letter-spacing="1.2">PREFERENCES</text><text x="214.39999999999998" y="176" fill="#fdba74" font-size="12" class="mono">skin.influences.max = 4</text><text x="214.39999999999998" y="194" fill="#fdba74" font-size="12" class="mono">viewport.influences.colour = [1.0, 0.231, 0.188, 1.0]</text><text x="214.39999999999998" y="212" fill="#fdba74" font-size="12" class="mono">viewport.vertices.size = 3</text>
+</svg>
+<figcaption>Solid border: used by default. Dashed: only when the display settings name it. Click a box to open that drawable.</figcaption>
+</figure>
+
+
+<h2 id="overview">Overview</h2>
+<div class="widget k-drawable" id="bpv">
+    <div class="hint">Each column is a vertex; each block a bone with any weight. Vertices over the limit are flagged in red, as in the viewport.</div>
+    <div class="controls"><label>skin.influences.max <input type="range" id="bpv-m" min="1" max="8" step="1" value="4"> <span id="bpv-mv" class="mono">4</span></label></div>
+    <svg id="bpv-svg" viewBox="0 0 900 190" width="100%"></svg>
+    <div class="out" id="bpv-out"></div>
+</div>
+<p>Game engines commonly cap influences at 4 or 8 per vertex. Turn this on before export to find vertices that will be pruned, with the button next to the vertices one over the viewport, which is there once a mesh has a skin. The squares are 1.5 times the size of the vertices, and a selected vertex keeps its own colour on top of its square. An edit keeps each layer to the limit, so a vertex goes over it when layers are combined, when its locked weights are in the way, or when the limit is lowered. It fills the <code>mesh.vertex_marks</code> slot, needs a skin (only the first skin is checked), and <code>flagged_vertices(vertex_count)</code> gives the ids it marks.</p>
+<script>
+window.pageInit = function () {
+    const counts = [2, 3, 5, 4, 1, 6, 3, 2, 7, 4, 4, 5, 2, 1, 3, 8, 2, 4, 5, 3];
+    const svg = document.getElementById("bpv-svg"), m = document.getElementById("bpv-m"), mv = document.getElementById("bpv-mv"), out = document.getElementById("bpv-out");
+    const draw = () => {
+        const max = parseInt(m.value); mv.textContent = max; let h = "", flagged = [];
+        counts.forEach((c, i) => {
+            const over = c > max; if (over) flagged.push(i);
+            for (let k = 0; k < c; k++) h += `<rect x="${30 + i * 42}" y="${150 - k * 17}" width="32" height="14" rx="3" fill="${over ? "#ff3b30" : "#a78bfa"}" opacity="${over ? 0.9 : 0.45}"/>`;
+            h += `<text x="${46 + i * 42}" y="182" fill="#5d6879" font-size="11" text-anchor="middle">${i}</text>`;
+        });
+        h += `<line x1="24" x2="870" y1="${164 - max * 17 - 1}" y2="${164 - max * 17 - 1}" stroke="#fb923c" stroke-dasharray="5 4"/>`;
+        svg.innerHTML = h; out.textContent = `flagged_vertices(vertex_count) → [${flagged.join(", ")}]`;
+    };
+    m.addEventListener("input", draw); draw();
+};
+</script>
+
+
+<h2 id="example">Example</h2>
+<pre><code># scene: two bones and a skinned mesh, viewport: a Viewport showing it
+skinned_alive.preferences.set_preference(&quot;skin.influences.max&quot;, 1)
+viewport.display_settings.set(key=&quot;mesh.vertex_marks&quot;, value=&quot;mesh.bones_per_vertex&quot;)
+viewport.sync()
+viewport.drawable(body, &quot;mesh.bones_per_vertex&quot;).flagged_vertices(body.vertex_count())   # []: one bone each
+
+skin.set_vertex_weights(0, [0.5, 0.5])
+viewport.sync()
+viewport.drawable(body, &quot;mesh.bones_per_vertex&quot;).flagged_vertices(body.vertex_count())   # [0]
+skinned_alive.preferences.reset_preference(&quot;skin.influences.max&quot;)</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-drawable">
+    <header>
+        <h3>BonesPerVertexDraw <span class="badge drawable">Drawable</span></h3>
+        <div class="path">skinned_alive/extensions/drawables/plugins/mesh_bones_per_vertex.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/drawables.html#contract">Drawable</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:drawables:mesh.bones_per_vertex -->
+<div class="member" id="BonesPerVertexDraw.can_bind"><span class="flags"><span class="badge muted">classmethod</span></span><div class="sig"><span class="n">can_bind</span>(<span class="p">item</span>: <span class="t">Any</span>, <span class="p">viewport</span>: <span class="t">Any</span>) → <span class="r">bool</span></div><div class="desc">Only a mesh with a skin has influences to count. <span class="returns">Returns: <code>True</code> if a skin deforms the item.</span></div></div>
+<div class="member" id="BonesPerVertexDraw.ui"><span class="flags"><span class="badge muted">classmethod</span></span><div class="sig"><span class="n">ui</span>(<span class="p">viewport</span>: <span class="t">Any</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the button which marks the vertices over the influence limit. <span class="returns">Returns: The button.</span></div></div>
+<div class="member" id="BonesPerVertexDraw.build"><span class="flags"></span><div class="sig"><span class="n">build</span>() → <span class="r">list[Any]</span></div><div class="desc">Creates the points, empty until the first update. <span class="returns">Returns: The points world objects.</span></div></div>
+<div class="member" id="BonesPerVertexDraw.connect"><span class="flags"></span><div class="sig"><span class="n">connect</span>() → <span class="r">None</span></div><div class="desc">Follows the mesh moving, its faces, the weights of its skin, skins being added or removed, the selection and the preferences.</div></div>
+<div class="member" id="BonesPerVertexDraw.update"><span class="flags"></span><div class="sig"><span class="n">update</span>() → <span class="r">None</span></div><div class="desc">Places a square on every vertex with too many influences, at its deformed position.</div></div>
+<div class="member" id="BonesPerVertexDraw.flagged_vertices"><span class="flags"></span><div class="sig"><span class="n">flagged_vertices</span>(<span class="p">vertex_count</span>: <span class="t">int</span>) → <span class="r">ndarray</span></div><div class="desc">Finds the vertices moved by more bones than the influence limit allows, with every layer of the skin combined. <span class="returns">Returns: The ids of the flagged vertices.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../concepts/viewport.html">The viewport</a> <a class="btn" href="../../factories/drawables.html">Drawables factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

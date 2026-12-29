@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>explorer · Panel plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow">Panel plugin</div>
+    <h1><code>explorer</code></h1>
+    <p class="lead">Shows every item in the scene as a tree, whatever it is made of.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>explorer</code></dd></div><div><dt>Class</dt><dd><code>ExplorerPanel</code></dd></div><div><dt>Menu</dt><dd>Window &gt; Panels</dd></div><div><dt>Remembers</dt><dd>which of the filter buttons are on</dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/panels/explorer.html">Explorer</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<ul>
+    <li>Click an item to select it, in every selection type which takes it. Items selected elsewhere are marked here. Selected vertices are left alone.</li>
+    <li>Double-click, or press F2, to rename. Press Delete to delete everything selected, with what is below it, as one undo step. A deformer is left as it is, with a message saying why, as it is removed from its deformer stack instead.</li>
+    <li>Drag items onto another to put them under it, or onto the space below the rows to unparent them. An item keeps its position relative to its parent, so it can move in the world. A deformer stack and its deformers can not be dragged, and nothing can be dropped on them.</li>
+    <li>The eye shows under the mouse, and stays on an item which is hidden. It is only about that item, never what is below it.</li>
+    <li>Search by name, or use the buttons to show only meshes, bones, skins or textures. What is above a match stays, dimmed.</li>
+    <li>Rows start closed. Selecting something elsewhere opens what it is below, so it can be seen. Everything is open while searching by name, and goes back afterwards. The buttons do not open anything. Hold shift and click an arrow to open or close everything below it.</li>
+    <li>An item with no name shows what it is, dimmed. An item with no hierarchy, such as a skin, is at the top.</li>
+</ul>
+
+<h2 id="menu">The right-click menu</h2>
+<p>The menu is made from the <code>contextual_functions()</code> of each trait of the item, with a line between traits. The Explorer adds nothing of its own, so a new trait can offer something without changing it. See <a href="../../factories/traits.html#menu">adding to the menu</a>.</p>
+<p>The menu acts on the item which was clicked, even when several are selected.</p>
+
+<h2 id="filters">Filter buttons</h2>
+<p><code>ExplorerPanel.filters</code> is <code>{label: trait identifier}</code>. Each button has the <code>icon</code> of its trait. To have others, inherit from the class with the same identifier and a higher <code>priority</code>.</p>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class">
+    <header>
+        <h3>ExplorerPanel <span class="badge muted">Panel</span></h3>
+        <div class="path">skinned_alive/extensions/panels/plugins/explorer.py</div>
+        <p>Everything a <a href="../../factories/panels.html#contract">Panel</a> has is available.</p>
+    </header>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="traits.html">traits panel</a> <a class="btn" href="../traits/default.html">default trait</a> <a class="btn" href="../traits/hierarchical.html">hierarchical trait</a> <a class="btn" href="../../factories/panels.html">Panels factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

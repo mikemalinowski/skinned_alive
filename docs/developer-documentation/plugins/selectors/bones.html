@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bones · Selection type plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-selector">Selection type plugin</div>
+    <h1><code>bones</code></h1>
+    <p class="lead">Selects whole bones. Priority 2, a separate selection from transforms, so picking bones never disturbs a vertex or transform selection.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>bones</code></dd></div><div><dt>Class</dt><dd><code>BoneSelection</code></dd></div><div><dt>Requires</dt><dd><a class="tag trait" href="../../plugins/traits/bone.html">bone</a></dd></div><div><dt>Holds components</dt><dd><code>False</code></dd></div><div><dt>Priority</dt><dd><code>2</code></dd></div></div>
+
+
+
+
+<h2 id="overview">Overview</h2>
+<p>The <a href="../tools/select.html">select tool</a> uses it on the <strong>middle mouse button</strong>. Because bones are drawn over everything, a drag selects them whether or not a mesh is in front.</p>
+<p>It has priority 2 so a studio can replace it cleanly (see the <a href="../../factories/selectors.html#replace">replace example</a>).</p>
+
+
+<h2 id="example">Example</h2>
+<pre><code>import skinned_alive
+from skinned_alive import SelectionModifier
+
+scene = skinned_alive.Scene()
+hip = scene.add_item(&quot;bone&quot;); knee = scene.add_item(&quot;bone&quot;); body = scene.add_item(&quot;mesh&quot;)
+sel = scene.selection()
+sel.select(&quot;bones&quot;, [hip, body])                                   # the mesh is dropped
+sel.select(&quot;bones&quot;, [knee], modifier=SelectionModifier.TOGGLE)
+sel.items(&quot;bones&quot;)                                                 # [hip, knee]
+sel.select(&quot;bones&quot;, [hip], modifier=SelectionModifier.REMOVE)
+sel.items(&quot;bones&quot;)                                                 # [knee]</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-selector">
+    <header>
+        <h3>BoneSelection <span class="badge selector">SelectionType</span></h3>
+        <div class="path">skinned_alive/extensions/selectors/plugins/bone.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/selectors.html#contract">SelectionType</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:selectors:bones -->
+
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../concepts/selection.html">Selection</a> <a class="btn" href="../../factories/selectors.html">Selection types factory</a> <a class="btn" href="../tools/select.html">select tool</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

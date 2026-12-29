@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mesh.locked_vertices · Drawable plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-drawable">Drawable plugin</div>
+    <h1><code>mesh.locked_vertices</code></h1>
+    <p class="lead">Marks the locked vertices of a mesh, which no weight edit changes. Without it a brush would seem to be broken where it passes over them.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>mesh.locked_vertices</code></dd></div><div><dt>Class</dt><dd><code>MeshLockedVerticesDrawable</code></dd></div><div><dt>Slot</dt><dd>none, an overlay</dd></div><div><dt>Default</dt><dd><code>True</code></dd></div><div><dt>Needs</dt><dd><a class="tag drawable" href="mesh.html">mesh</a> and the <code>skinning</code> library</dd></div><div><dt>Preferences</dt><dd><code>viewport.locked_vertices.colour</code> <code>[0.29, 0.659, 1.0, 1.0]</code>, <code>viewport.locked_vertices.size</code> 11</dd></div></div>
+
+<h2 id="overview">Overview</h2>
+<p>It draws larger points than <a href="mesh-vertices.html">mesh.vertices</a>, behind them, so a locked vertex has a ring round it and still shows whether it is selected. A vertex counts as locked when any skin which a deformer stack of the mesh runs has it locked.</p>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-drawable">
+    <header>
+        <h3>MeshLockedVerticesDrawable <span class="badge drawable">Drawable</span></h3>
+        <div class="path">skinned_alive/extensions/drawables/plugins/mesh_locked_vertices.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/drawables.html#contract">Drawable</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:drawables:mesh.locked_vertices -->
+<div class="member" id="MeshLockedVerticesDrawable.can_bind"><span class="flags"><span class="badge muted">classmethod</span></span><div class="sig"><span class="n">can_bind</span>(<span class="p">item</span>: <span class="t">Any</span>, <span class="p">viewport</span>: <span class="t">Any</span>) → <span class="r">bool</span></div><div class="desc">Only a mesh with a deformer stack can have a skin. The stack may still be empty, as that is what has to be watched for a skin to be added. <span class="returns">Returns: <code>True</code> if the mesh has a deformer stack.</span></div></div>
+<div class="member" id="MeshLockedVerticesDrawable.build"><span class="flags"></span><div class="sig"><span class="n">build</span>() → <span class="r">list[Any]</span></div><div class="desc">Creates the points, hidden until there are locked vertices. <span class="returns">Returns: The points world object.</span></div></div>
+<div class="member" id="MeshLockedVerticesDrawable.connect"><span class="flags"></span><div class="sig"><span class="n">connect</span>() → <span class="r">None</span></div><div class="desc">Follows the mesh moving, the locks of its skins, skins being added or removed, and the preferences.</div></div>
+<div class="member" id="MeshLockedVerticesDrawable.update"><span class="flags"></span><div class="sig"><span class="n">update</span>() → <span class="r">None</span></div><div class="desc">Places a point on every locked vertex, at its deformed position.</div></div>
+<div class="member" id="MeshLockedVerticesDrawable.locked_vertices"><span class="flags"></span><div class="sig"><span class="n">locked_vertices</span>(<span class="p">vertex_count</span>: <span class="t">int</span>) → <span class="r">ndarray</span></div><div class="desc">Finds the vertices which are locked on any skin of the mesh. <span class="returns">Returns: The sorted ids of the locked vertices.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../tools/vertex-locks.html">vertex_locks tool</a> <a class="btn" href="../../concepts/viewport.html">The viewport</a> <a class="btn" href="../../factories/drawables.html">Drawables factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

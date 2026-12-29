@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User Documentation · Skinned Alive</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">User Documentation</div>
+    <h1>Using Skinned Alive</h1>
+    <p class="lead">Open a character, paint and edit its weights, pose it to see how it deforms, and send the result back to where it came from.</p>
+</div>
+<figure class="shot"><img src="../assets/images/window.webp" alt="The Skinned Alive window" loading="lazy"><figcaption>The Skinned Alive window</figcaption></figure>
+<div class="callout warn"><strong>Skinned Alive is in beta</strong><p>Keep a copy of your original files, save often, and check the weights in your own application before relying on them.</p></div>
+
+<h2 id="first-look">A first look</h2>
+<ol class="steps">
+    <li><span><a href="installing.html">Install it</a>, and open an <code>.fbx</code> or <code>.sa</code> file from the menu at the top left.</span></li>
+    <li><span>Hold <kbd>Alt</kbd> and drag to look around. <kbd>A</kbd> shows everything, and <kbd>F</kbd> what is selected.</span></li>
+    <li><span>Middle click a bone. The <a href="seeing-the-weights.html">surface</a> shows how much it moves each part.</span></li>
+    <li><span>Tap <kbd>B</kbd> and drag on the mesh to <a href="tools/weight-brush.html">paint</a>. Hold <kbd>Shift</kbd> to smooth.</span></li>
+    <li><span>Press <kbd>E</kbd> and <a href="tools/rotate.html">turn a bone</a> to see how the mesh bends. The bind pose is still there underneath.</span></li>
+    <li><span><a href="files.html">Save</a> a <code>.sa</code> file, which keeps everything.</span></li>
+</ol>
+<p>If the mesh has no weights yet, begin with <a href="tools/create-skin.html">Create Skin</a>.</p>
+
+<h2 id="interface">The interface</h2>
+<div class="grid c3">
+    <a class="card" href="interface.html"><h3>The window</h3><p>Panels on the left, the character in the middle, and the tools of what you are doing on the right.</p></a>
+    <a class="card" href="viewport.html"><h3>The viewport</h3><p>Where you see the character, and where you select, paint and pose it.</p></a>
+    <a class="card" href="seeing-the-weights.html"><h3>Seeing the weights</h3><p>The same weights can be drawn in several ways, as each makes a different problem easy to spot. The buttons are above the viewport.</p></a>
+    <a class="card" href="files.html"><h3>Files</h3><p>Work in .sa files, which keep everything, and use .fbx to go to and from other applications.</p></a>
+    <a class="card" href="preferences.html"><h3>Preferences</h3><p>Colours, sizes, steps and limits, in Edit &gt; Preferences.</p></a>
+    <a class="card" href="shortcuts.html"><h3>Shortcuts</h3><p>The keys Skinned Alive starts with, and how to choose your own.</p></a>
+</div>
+
+<h2 id="tools">The tools</h2>
+<p>Each tool has a page of its own. <a href="tools/index.html">See every tool</a>, or go to a domain:</p>
+<div class="grid c3">
+    <a class="card accent-top k-selection" href="tools/index.html#selection"><h3>Selection</h3><p>Choosing what to work on.</p></a>
+    <a class="card accent-top k-painting" href="tools/index.html#painting"><h3>Painting</h3><p>Painting weights by hand.</p></a>
+    <a class="card accent-top k-skinning" href="tools/index.html#skinning"><h3>Skinning</h3><p>Weighting whole areas at once.</p></a>
+    <a class="card accent-top k-transformation" href="tools/index.html#transformation"><h3>Transformation</h3><p>Posing, and arranging skeletons.</p></a>
+    <a class="card accent-top k-creation" href="tools/index.html#creation"><h3>Creation</h3><p>Making bones, meshes and first skins.</p></a>
+    <a class="card accent-top k-connection" href="tools/index.html#connection"><h3>Connection</h3><p>Working with Maya and Blender.</p></a>
+</div>
+
+<h2 id="tasks">I want to…</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Task</th><th>Where to go</th></tr></thead>
+<tbody>
+<tr><td>Give a mesh its first weights</td><td><a href="tools/create-skin.html">Create Skin</a></td></tr>
+<tr><td>Skin a tail, a spine or a tentacle</td><td><a href="tools/forward-flood.html">Forward Flood</a>, <a href="tools/flood-line.html">Flood Line</a>, <a href="tools/tube-skin.html">Tube Skin</a></td></tr>
+<tr><td>Skin clothes over a body</td><td><a href="tools/copy-weights-to-target-vertices.html">Copy From Mesh</a>, <a href="tools/match-sides.html">Match Sides</a>, <a href="tools/mid-surface.html">Mid Surface</a></td></tr>
+<tr><td>Do one side and copy it to the other</td><td><a href="tools/mirror-weights.html">Mirror Weights</a></td></tr>
+<tr><td>Close a gap between two meshes</td><td><a href="tools/seam-copy.html">Copy Seam</a></td></tr>
+<tr><td>Protect what is finished</td><td><a href="tools/vertex-locks.html">Vertex Locks</a>, and the locks in the <a href="panels/bone-list.html">Bone List</a></td></tr>
+<tr><td>Try something without losing what I have</td><td><a href="panels/skin-layers.html">Skin Layers</a></td></tr>
+<tr><td>Type exact numbers</td><td><a href="panels/weight-editor.html">Weight Editor</a></td></tr>
+<tr><td>Get ready for a game engine</td><td><a href="tools/bone-limit.html">Bone Per Vertex Limit</a>, <a href="tools/optimise-skin.html">Optimise Skin</a></td></tr>
+<tr><td>Work alongside Maya or Blender</td><td><a href="tools/live-stream.html">Live Stream</a></td></tr>
+</tbody>
+</table></div>
+
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>

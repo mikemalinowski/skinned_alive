@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewport · API · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-drawable">API</div>
+    <h1>Viewport</h1>
+    <p class="lead">The viewport, its pygfx mesh object, render layers and the helpers drawables use.</p>
+</div>
+
+<p><code>skinned_alive.viewport</code> draws scenes with pygfx. It knows nothing about how any item looks; that is the drawables' job. See <a href="../concepts/viewport.html">the viewport</a> for how drawables are chosen.</p>
+
+<section class="api-class k-drawable" id="Viewport">
+    <header>
+        <h3>Viewport <span class="badge drawable">class</span></h3>
+        <div class="path">skinned_alive.viewport.Viewport · skinned_alive/viewport/viewport.py</div>
+        <p>Draws a scene in a canvas (a rendercanvas, or a Qt widget). Binds drawables to items, updates them before each frame, handles alt-drag camera controls and lends its input to tools through interactions.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.viewport.viewport:Viewport -->
+<div class="member" id="Viewport.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">scene</span>: <span class="t">Scene</span>, <span class="p">canvas</span>: <span class="t">Any</span> = <span class="d">None</span>) → <span class="r">None</span></div><div class="desc">Sets up the pygfx scene, camera and controller, and asks for the first frame to be drawn.</div></div>
+<div class="member" id="Viewport.scene"><span class="flags"></span><div class="sig"><span class="n">scene</span>() → <span class="r">Scene</span></div><div class="desc">Gives the scene this viewport was created for. <span class="returns">Returns: The scene this viewport draws.</span></div></div>
+<div class="member" id="Viewport.set_scene"><span class="flags"></span><div class="sig"><span class="n">set_scene</span>(<span class="p">scene</span>: <span class="t">Scene</span>) → <span class="r">None</span></div><div class="desc">Draws a different scene from now on, such as after a file is opened. Any interaction is ended first, as it may hold items from the old scene, and every drawable of the old scene is destroyed.</div></div>
+<div class="member" id="Viewport.request_draw"><span class="flags"></span><div class="sig"><span class="n">request_draw</span>() → <span class="r">None</span></div><div class="desc">Asks the canvas to draw another frame. Does nothing once the viewport is closed, as its canvas may already be gone.</div></div>
+<div class="member" id="Viewport.call_later"><span class="flags"></span><div class="sig"><span class="n">call_later</span>(<span class="p">seconds</span>: <span class="t">float</span>, <span class="p">function</span>: <span class="t">Callable[[], None]</span>) → <span class="r">None</span></div><div class="desc">Calls a function after a while, such as one which asks for a frame when something begins to change by itself. It is not called if what it belongs to is gone by then, or in a canvas which has no event loop.</div></div>
+<div class="member" id="Viewport.close"><span class="flags"></span><div class="sig"><span class="n">close</span>() → <span class="r">None</span></div><div class="desc">Stops the viewport for good: ends any interaction, destroys every drawable, and disconnects from the scene, so nothing keeps it alive or draws into its canvas again. Safe to call more than once.</div></div>
+<div class="member" id="Viewport.is_closed"><span class="flags"></span><div class="sig"><span class="n">is_closed</span>() → <span class="r">bool</span></div><div class="desc">Says whether close has been called. <span class="returns">Returns: <code>True</code> if the viewport is closed.</span></div></div>
+<div class="member" id="Viewport.request_rebind"><span class="flags"></span><div class="sig"><span class="n">request_rebind</span>(<span class="p">item</span>: <span class="t">Item</span>) → <span class="r">None</span></div><div class="desc">Chooses the drawables for the item again before the next frame.</div></div>
+<div class="member" id="Viewport.refresh"><span class="flags"></span><div class="sig"><span class="n">refresh</span>() → <span class="r">None</span></div><div class="desc">Chooses the drawables for every item again, such as after drawable plugins have been added or a display setting changed.</div></div>
+<div class="member" id="Viewport.set_animating"><span class="flags"></span><div class="sig"><span class="n">set_animating</span>(<span class="p">state</span>: <span class="t">bool</span>) → <span class="r">None</span></div><div class="desc">When on, frames are drawn one after another rather than only when something changes.</div></div>
+<div class="member" id="Viewport.frame_all"><span class="flags"></span><div class="sig"><span class="n">frame_all</span>(<span class="p">keep_direction</span>: <span class="t">bool</span> = <span class="d">False</span>) → <span class="r">None</span></div><div class="desc">Moves the camera so that everything drawn is in view. Does nothing when nothing is.</div></div>
+<div class="member" id="Viewport.reset_view"><span class="flags"></span><div class="sig"><span class="n">reset_view</span>() → <span class="r">None</span></div><div class="desc">Puts the camera where the scene was looked at from when it was saved. A scene without that is seen whole, or from the usual place when there is nothing in it to see. The App calls this for each scene it opens or makes.</div></div>
+<div class="member" id="Viewport.frame_points"><span class="flags"></span><div class="sig"><span class="n">frame_points</span>(<span class="p">points</span>: <span class="t">ArrayLike</span>) → <span class="r">None</span></div><div class="desc">Moves the camera so that some points are in view, looking the same way as now. Points which are all in one place, such as a single vertex, are seen from a distance which suits the size of what is drawn.</div></div>
+<div class="member" id="Viewport.drawables"><span class="flags"></span><div class="sig"><span class="n">drawables</span>(<span class="p">item</span>: <span class="t">Item</span>) → <span class="r">list[Drawable]</span></div><div class="desc">Gives the drawables currently bound to an item. <span class="returns">Returns: The drawables bound to the item, each after the drawables it requires, or an empty list if the item is not in the viewport.</span></div></div>
+<div class="member" id="Viewport.drawable"><span class="flags"></span><div class="sig"><span class="n">drawable</span>(<span class="p">item</span>: <span class="t">Item</span>, <span class="p">identifier</span>: <span class="t">str</span>) → <span class="r">Drawable | None</span></div><div class="desc">Gives the drawable with the given identifier bound to an item. <span class="returns">Returns: The drawable, or <code>None</code> if no drawable with that identifier is bound to the item.</span></div></div>
+<div class="member" id="Viewport.available_drawables"><span class="flags"></span><div class="sig"><span class="n">available_drawables</span>(<span class="p">slot</span>: <span class="t">str | None</span> = <span class="d">None</span>) → <span class="r">list[type[Drawable]]</span></div><div class="desc">Gives the drawables which something in the scene could be drawn with, whether or not it is now. One which is switched off is included, and so is one for an item which is hidden. <span class="returns">Returns: The drawable classes, sorted by their order.</span></div></div>
+<div class="member" id="Viewport.active_drawable"><span class="flags"></span><div class="sig"><span class="n">active_drawable</span>(<span class="p">slot</span>: <span class="t">str</span>) → <span class="r">str | None</span></div><div class="desc">Gives which drawable fills a slot across the viewport. One item may still have another, if it has a display setting of its own or can not be drawn with this one. <span class="returns">Returns: The identifier of the drawable, or <code>None</code> if the slot is empty.</span></div></div>
+<div class="member" id="Viewport.drawable_for_world_object"><span class="flags"></span><div class="sig"><span class="n">drawable_for_world_object</span>(<span class="p">world_object</span>: <span class="t">Any</span>) → <span class="r">Drawable | None</span></div><div class="desc">Returns the drawable which built the world object, or one of its parents, such as for an object found by picking. <span class="returns">Returns: The drawable, or <code>None</code> if no drawable built it or its parents.</span></div></div>
+<div class="member" id="Viewport.world_units_per_pixel"><span class="flags"></span><div class="sig"><span class="n">world_units_per_pixel</span>(<span class="p">position</span>: <span class="t">ArrayLike</span>) → <span class="r">float</span></div><div class="desc">Gives how far one pixel on the screen is in the world, at a position, so that something can be drawn the same size on the screen whatever its distance. <span class="returns">Returns: The distance in world units.</span></div></div>
+<div class="member" id="Viewport.run"><span class="flags"></span><div class="sig"><span class="n">run</span>() → <span class="r">None</span></div><div class="desc">Runs the rendercanvas event loop, which blocks until the window closes.</div></div>
+<div class="member" id="Viewport.begin_interaction"><span class="flags"></span><div class="sig"><span class="n">begin_interaction</span>(<span class="p">world_objects</span>: <span class="t">list[Any] | None</span> = <span class="d">None</span>, <span class="p">handlers</span>: <span class="t">dict[str, Callable] | None</span> = <span class="d">None</span>, <span class="p">on_end</span>: <span class="t">Callable[[], None] | None</span> = <span class="d">None</span>, <span class="p">takes_camera</span>: <span class="t">bool</span> = <span class="d">False</span>, <span class="p">buttons</span>: <span class="t">Iterable[int] | None</span> = <span class="d">None</span>, <span class="p">keeps_bones</span>: <span class="t">bool</span> = <span class="d">False</span>) → <span class="r">None</span></div><div class="desc">Lets a tool take over this viewport&#x27;s input for a while, such as a brush or a gizmo. Any interaction already running is ended first.</div></div>
+<div class="member" id="Viewport.end_interaction"><span class="flags"></span><div class="sig"><span class="n">end_interaction</span>() → <span class="r">None</span></div><div class="desc">Ends the interaction, if one is running: its handlers stop, what it drew is removed, the camera gets the left drag back, and its <code>on_end</code> is called. Safe to call from inside the interaction&#x27;s own handlers or its <code>on_end</code>.</div></div>
+<div class="member" id="Viewport.interaction_running"><span class="flags"></span><div class="sig"><span class="n">interaction_running</span>() → <span class="r">bool</span></div><div class="desc">Says whether an interaction is running in this viewport. <span class="returns">Returns: <code>True</code> if one is running.</span></div></div>
+<div class="member" id="Viewport.keeps_bones"><span class="flags"></span><div class="sig"><span class="n">keeps_bones</span>() → <span class="r">bool</span></div><div class="desc">Says whether the running interaction needs the selected bones, so that selecting should only ever go from one bone to another. <span class="returns">Returns: <code>True</code> if it does.</span></div></div>
+<div class="member" id="Viewport.set_underlying_interaction"><span class="flags"></span><div class="sig"><span class="n">set_underlying_interaction</span>(<span class="p">world_objects</span>: <span class="t">list[Any] | None</span> = <span class="d">None</span>, <span class="p">handlers</span>: <span class="t">dict[str, Callable] | None</span> = <span class="d">None</span>) → <span class="r">None</span></div><div class="desc">Sets what gets the mouse whenever no interaction wants it, which is how selecting works whichever tool is running. It stays until this is called again or the viewport is closed.</div></div>
+<div class="member" id="Viewport.handle_interaction_key"><span class="flags"></span><div class="sig"><span class="n">handle_interaction_key</span>(<span class="p">key</span>: <span class="t">str</span>) → <span class="r">bool</span></div><div class="desc">Gives a key press to the running interaction&#x27;s <code>key_down</code> handler. <span class="returns">Returns: <code>True</code> if the interaction used the key, <code>False</code> if it did not or if no interaction is running.</span></div></div>
+<div class="member" id="Viewport.handle_interaction_key_up"><span class="flags"></span><div class="sig"><span class="n">handle_interaction_key_up</span>(<span class="p">key</span>: <span class="t">str</span>) → <span class="r">None</span></div><div class="desc">Tells the running interaction that a key was let go of.</div></div>
+<div class="member" id="Viewport.sync"><span class="flags"></span><div class="sig"><span class="n">sync</span>() → <span class="r">None</span></div><div class="desc">Brings the drawables up to date with the scene. This happens before every frame, so it only needs calling to look at the result early.</div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="Viewport.before_draw"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">before_draw</span></div></div>
+<div class="member" id="Viewport.message_sent"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">message_sent</span></div></div>
+<div class="member" id="Viewport.available_drawables_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">available_drawables_changed</span></div></div>
+<div class="member" id="Viewport.interaction_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">interaction_changed</span></div></div>
+<!-- /members -->
+    </div>
+</section>
+<section class="api-class k-drawable" id="Navigation">
+    <header>
+        <h3>Navigation <span class="badge drawable">class</span></h3>
+        <div class="path">viewport.navigation · skinned_alive/viewport/navigation.py</div>
+        <p>Moves the camera of a viewport.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.viewport.navigation:Navigation -->
+<div class="member" id="Navigation.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">camera</span>: <span class="t">gfx.PerspectiveCamera</span>) → <span class="r">None</span></div><div class="desc">Creates the controller of the camera.</div></div>
+<div class="member" id="Navigation.apply_lag_preference"><span class="flags"></span><div class="sig"><span class="n">apply_lag_preference</span>() → <span class="r">None</span></div><div class="desc">Makes the camera ease after the pointer by as much as the preference says.</div></div>
+<div class="member" id="Navigation.is_orthographic"><span class="flags"></span><div class="sig"><span class="n">is_orthographic</span>() → <span class="r">bool</span></div><div class="desc">Says whether the camera is orthographic. <span class="returns">Returns: <code>True</code> if it is, or <code>False</code> for perspective.</span></div></div>
+<div class="member" id="Navigation.set_orthographic"><span class="flags"></span><div class="sig"><span class="n">set_orthographic</span>(<span class="p">state</span>: <span class="t">bool</span>) → <span class="r">None</span></div><div class="desc">Changes between orthographic and perspective. The camera goes on looking the same way, and what is round its centre stays the same size.</div></div>
+<div class="member" id="Navigation.distance"><span class="flags"></span><div class="sig"><span class="n">distance</span>() → <span class="r">float</span></div><div class="desc">Gives how far the camera is from its centre. In orthographic this changes nothing which can be seen, other than what tools measure by it. <span class="returns">Returns: The distance in world units.</span></div></div>
+<div class="member" id="Navigation.centre"><span class="flags"></span><div class="sig"><span class="n">centre</span>() → <span class="r">ndarray</span></div><div class="desc">Gives the point the camera orbits round. <span class="returns">Returns: The world position.</span></div></div>
+<div class="member" id="Navigation.forward"><span class="flags"></span><div class="sig"><span class="n">forward</span>() → <span class="r">ndarray</span></div><div class="desc">Gives the way the camera looks. <span class="returns">Returns: A world space direction, one unit long.</span></div></div>
+<div class="member" id="Navigation.orbit"><span class="flags"></span><div class="sig"><span class="n">orbit</span>(<span class="p">across</span>: <span class="t">float</span>, <span class="p">down</span>: <span class="t">float</span>) → <span class="r">None</span></div><div class="desc">Turns the camera round its centre by a drag, in perspective. What is nearest the camera follows the pointer.</div></div>
+<div class="member" id="Navigation.look_along"><span class="flags"></span><div class="sig"><span class="n">look_along</span>(<span class="p">direction</span>: <span class="t">ArrayLike</span>) → <span class="r">None</span></div><div class="desc">Looks at the centre from one side, in orthographic. From above, -Z is up on the screen, and from below, +Z.</div></div>
+<div class="member" id="Navigation.frame"><span class="flags"></span><div class="sig"><span class="n">frame</span>(<span class="p">middle</span>: <span class="t">ArrayLike</span>, <span class="p">radius</span>: <span class="t">float</span>, <span class="p">view_direction</span>: <span class="t">tuple | None</span> = <span class="d">None</span>) → <span class="r">None</span></div><div class="desc">Moves the camera to see a sphere.</div></div>
+<div class="member" id="Navigation.start_radius"><span class="flags"></span><div class="sig"><span class="n">start_radius</span>() → <span class="r">float</span></div><div class="desc">Gives the radius of the sphere which frame would stand START_DISTANCE back to see. <span class="returns">Returns: The radius, in world units.</span></div></div>
+<div class="member" id="Navigation.go_to_start"><span class="flags"></span><div class="sig"><span class="n">go_to_start</span>() → <span class="r">None</span></div><div class="desc">Looks at the origin from three metres away, at an angle and in perspective, which is how an empty scene is seen.</div></div>
+<div class="member" id="Navigation.view"><span class="flags"></span><div class="sig"><span class="n">view</span>() → <span class="r">CameraView</span></div><div class="desc">Gives where the camera is, such as to save it with the scene. <span class="returns">Returns: The view, which <code>set_view</code> takes.</span></div></div>
+<div class="member" id="Navigation.set_view"><span class="flags"></span><div class="sig"><span class="n">set_view</span>(<span class="p">view</span>: <span class="t">CameraView</span>) → <span class="r">None</span></div><div class="desc">Puts the camera where view said it was.</div></div>
+<!-- /members -->
+    </div>
+</section>
+
+<section class="api-class k-drawable" id="Hud">
+    <header>
+        <h3>Hud <span class="badge drawable">class</span></h3>
+        <div class="path">viewport.hud · skinned_alive/viewport/hud.py</div>
+        <p>Draws the hud elements of a viewport, lines them up and gives them the mouse.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.viewport.hud:Hud -->
+<div class="member" id="Hud.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">viewport</span>: <span class="t">Any</span>) → <span class="r">None</span></div><div class="desc">Creates every hud element there is a plugin for.</div></div>
+<div class="member" id="Hud.elements"><span class="flags"></span><div class="sig"><span class="n">elements</span>() → <span class="r">list[HudElement]</span></div><div class="desc">Gives the elements of this viewport. <span class="returns">Returns: The elements, whether or not they are visible.</span></div></div>
+<div class="member" id="Hud.element"><span class="flags"></span><div class="sig"><span class="n">element</span>(<span class="p">identifier</span>: <span class="t">str</span>) → <span class="r">HudElement | None</span></div><div class="desc">Gives one element. <span class="returns">Returns: The element, or <code>None</code> if there is none with that identifier.</span></div></div>
+<div class="member" id="Hud.position"><span class="flags"></span><div class="sig"><span class="n">position</span>(<span class="p">element</span>: <span class="t">HudElement</span>) → <span class="r">tuple[float, float]</span></div><div class="desc">Gives where an element was last drawn. <span class="returns">Returns: Its left and top, in logical pixels from the top left of the viewport.</span></div></div>
+<div class="member" id="Hud.update"><span class="flags"></span><div class="sig"><span class="n">update</span>() → <span class="r">bool</span></div><div class="desc">Lines up the elements and updates those which need it, ready to draw. <span class="returns">Returns: <code>True</code> if there is anything to draw.</span></div></div>
+<div class="member" id="Hud.render"><span class="flags"></span><div class="sig"><span class="n">render</span>(<span class="p">renderer</span>: <span class="t">gfx.WgpuRenderer</span>) → <span class="r">None</span></div><div class="desc">Draws the elements over what has been drawn already.</div></div>
+<div class="member" id="Hud.close"><span class="flags"></span><div class="sig"><span class="n">close</span>() → <span class="r">None</span></div><div class="desc">Destroys every element and stops listening to the canvas.</div></div>
+<!-- /members -->
+    </div>
+</section>
+
+<section class="api-class k-drawable" id="MeshObject">
+    <header>
+        <h3>MeshObject <span class="badge drawable">class</span></h3>
+        <div class="path">skinned_alive/viewport/objects.py</div>
+        <p>The pygfx object behind the <code>mesh</code> drawable: geometry from <code>MeshData</code> and the surface colouring modes.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.viewport.objects:MeshObject -->
+<div class="member" id="MeshObject.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">material</span>: <span class="t">Any</span>) → <span class="r">None</span></div><div class="desc">Creates the pygfx mesh, empty until <code>set_mesh_data</code>() is called.</div></div>
+<div class="member" id="MeshObject.set_mesh_data"><span class="flags"></span><div class="sig"><span class="n">set_mesh_data</span>(<span class="p">mesh_data</span>: <span class="t">MeshData</span>, <span class="p">world_matrix</span>: <span class="t">Sequence[Sequence[float]]</span>, <span class="p">face_visibility</span>: <span class="t">NDArray[bool_] | None</span> = <span class="d">None</span>) → <span class="r">bool</span></div><div class="desc">Updates the pygfx mesh to match the mesh data and places it in the world. <span class="returns">Returns: <code>True</code> if the topology changed, so the geometry was rebuilt.</span></div></div>
+<div class="member" id="MeshObject.set_uniform_colour"><span class="flags"></span><div class="sig"><span class="n">set_uniform_colour</span>(<span class="p">colour</span>: <span class="t">Any</span>) → <span class="r">None</span></div><div class="desc">Colours the whole surface with one colour, and shows it.</div></div>
+<div class="member" id="MeshObject.set_vertex_colours"><span class="flags"></span><div class="sig"><span class="n">set_vertex_colours</span>(<span class="p">colours</span>: <span class="t">NDArray</span>) → <span class="r">None</span></div><div class="desc">Colours the surface with a colour per vertex, blended across each face, and shows it.</div></div>
+<div class="member" id="MeshObject.set_vertex_scalars"><span class="flags"></span><div class="sig"><span class="n">set_vertex_scalars</span>(<span class="p">values</span>: <span class="t">NDArray</span>, <span class="p">ramp</span>: <span class="t">Any</span>, <span class="p">value_range</span>: <span class="t">tuple[float, float]</span> = <span class="d">(0.0, 1.0)</span>, <span class="p">is_lit</span>: <span class="t">bool</span> = <span class="d">True</span>) → <span class="r">None</span></div><div class="desc">Colours the surface with a value per vertex, looked up in a colour ramp, and shows it.</div></div>
+<div class="member" id="MeshObject.set_material"><span class="flags"></span><div class="sig"><span class="n">set_material</span>(<span class="p">material</span>: <span class="t">Any</span>) → <span class="r">None</span></div><div class="desc">Draws the surface with a material which works its colours out itself, and shows it. Its shader can read which vertex of the mesh each vertex of the geometry is from the <code>vertex_ids</code> buffer of the geometry.</div></div>
+<div class="member" id="MeshObject.set_see_through"><span class="flags"></span><div class="sig"><span class="n">set_see_through</span>() → <span class="r">None</span></div><div class="desc">Shows whatever is behind the surface as if it was not there. Unlike with <code>clear_surface</code>, it can still be clicked and painted on.</div></div>
+<div class="member" id="MeshObject.clear_surface"><span class="flags"></span><div class="sig"><span class="n">clear_surface</span>() → <span class="r">None</span></div><div class="desc">Hides the surface and forgets its colouring, until one is set again.</div></div>
+<div class="member" id="MeshObject.vertex_from_pick"><span class="flags"></span><div class="sig"><span class="n">vertex_from_pick</span>(<span class="p">pick_info</span>: <span class="t">dict</span>) → <span class="r">int | None</span></div><div class="desc">Gives the mesh vertex nearest to where this mesh was picked. pygfx gives the triangle which was hit and where in it, and each triangle corner maps back to a mesh vertex. <span class="returns">Returns: The vertex id, or <code>None</code> if the pick does not say where on the surface it landed.</span></div></div>
+<!-- /members -->
+    </div>
+</section>
+<section class="api-class k-drawable" id="EdgesObject">
+    <header>
+        <h3>EdgesObject <span class="badge drawable">class</span></h3>
+        <div class="path">skinned_alive/viewport/objects.py</div>
+        <p>The lines behind <a href="../plugins/drawables/mesh-polygon-edges.html">mesh.polygon_edges</a> and <a href="../plugins/drawables/mesh-wireframe.html">mesh.wireframe</a>: one for every edge of the polygons.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.viewport.objects:EdgesObject -->
+<div class="member" id="EdgesObject.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">colour</span>: <span class="t">Any</span>, <span class="p">thickness</span>: <span class="t">float</span>) → <span class="r">None</span></div><div class="desc">Creates the pygfx line, empty until <code>set_mesh_data</code>() is called.</div></div>
+<div class="member" id="EdgesObject.set_mesh_data"><span class="flags"></span><div class="sig"><span class="n">set_mesh_data</span>(<span class="p">mesh_data</span>: <span class="t">MeshData</span>, <span class="p">world_matrix</span>: <span class="t">Sequence[Sequence[float]]</span>, <span class="p">face_visibility</span>: <span class="t">NDArray[bool_] | None</span> = <span class="d">None</span>) → <span class="r">None</span></div><div class="desc">Moves the lines to the positions of the mesh data, and places them in the world.</div></div>
+<div class="member" id="EdgesObject.forget_edges"><span class="flags"></span><div class="sig"><span class="n">forget_edges</span>() → <span class="r">None</span></div><div class="desc">Forgets which vertices have an edge between them, so that it is worked out again. Call this when the faces change.</div></div>
+<!-- /members -->
+    </div>
+</section>
+<section class="api-class k-drawable" id="PixelMaterial">
+    <header>
+        <h3>PixelMaterial <span class="badge drawable">class</span></h3>
+        <div class="path">skinned_alive/viewport/pixel_materials.py</div>
+        <p>A pygfx material whose colour is worked out for every pixel by some WGSL, and is then lit as any other. Subclass it and give it to <code>set_material</code> of the <a href="../plugins/drawables/mesh.html">mesh</a> drawable. The <a href="extensions.html#WeightShadingLibrary">weight_shading</a> library and <a href="../plugins/drawables/mesh-shaded-textured.html">mesh.shaded_textured</a> are made with it.</p>
+    </header>
+    <div class="body">
+<!-- members:skinned_alive.viewport.pixel_materials:PixelMaterial -->
+<div class="member" id="PixelMaterial.bindings"><span class="flags"></span><div class="sig"><span class="n">bindings</span>() → <span class="r">dict[str, gfx.Buffer | tuple[str, Any]]</span></div><div class="desc">Gives what the shader reads. Keep each on self._store, so that the shader is set up again when it is replaced. <span class="returns">Returns: {name in the shader: a buffer, or the pygfx type of binding and its resource}. A buffer called <code>s_values</code> is read with <code>load_s_values</code>(index).</span></div></div>
+<div class="member" id="PixelMaterial.code"><span class="flags"></span><div class="sig"><span class="n">code</span>() → <span class="r">tuple[str, str]</span></div><div class="desc">Gives the WGSL of the material. <span class="returns">Returns: (functions to go before the shader of a pixel, what goes in it). The last has to set <code>physical_albedo</code>, the colour before it is lit.</span></div></div>
+<div class="member" id="PixelMaterial.write_buffer"><span class="flags"></span><div class="sig"><span class="n">write_buffer</span>(<span class="p">name</span>: <span class="t">str</span>, <span class="p">rows</span>: <span class="t">NDArray</span>, <span class="p">spare</span>: <span class="t">float</span> = <span class="d">0.0</span>) → <span class="r">None</span></div><div class="desc">Changes a buffer on self._store. It is only made again when it is too small, as the shader has to be set up again for that.</div></div>
+<!-- /members -->
+    </div>
+</section>
+<section class="api-class k-drawable" id="layers"><header><h3>skinned_alive.viewport.layers <span class="badge drawable">constants</span></h3><div class="path">skinned_alive/viewport/layers.py</div><p>Render orders, so drawables stack sensibly without knowing each other. Set <code>world_object.render_order</code> to one of these.</p></header><div class="body">
+<div class="member"><div class="sig"><span class="n">SURFACE</span> = <span class="d">0</span></div><div class="desc">Meshes.</div></div>
+<div class="member"><div class="sig"><span class="n">EDGES</span> = <span class="d">10</span></div><div class="desc">Wireframes and hierarchy links.</div></div>
+<div class="member"><div class="sig"><span class="n">POINT_MARKS</span> = <span class="d">15</span></div><div class="desc">Marks round points, such as those of locked vertices.</div></div>
+<div class="member"><div class="sig"><span class="n">POINTS</span> = <span class="d">20</span></div><div class="desc">Points on surfaces, such as vertices.</div></div>
+<div class="member"><div class="sig"><span class="n">SEE_THROUGH</span> = <span class="d">25</span></div><div class="desc">Surfaces which can not be seen but can still be clicked.</div></div>
+<div class="member"><div class="sig"><span class="n">XRAY</span> = <span class="d">30</span></div><div class="desc">Drawn through meshes, such as bones.</div></div>
+<div class="member"><div class="sig"><span class="n">ANNOTATION</span> = <span class="d">40</span></div><div class="desc">Labels and markers over everything.</div></div>
+</div></section>
+<section class="api-class k-drawable" id="queries"><header><h3>skinned_alive.viewport.queries <span class="badge drawable">functions</span></h3><div class="path">skinned_alive/viewport/queries.py</div><p>Questions drawables and tools ask about the scene.</p></header><div class="body">
+<!-- members:functions:skinned_alive.viewport.queries:deformer_stacks_of label=queries. -->
+<div class="member" id="deformer_stacks_of"><span class="flags"></span><div class="sig"><span class="t">queries.</span><span class="n">deformer_stacks_of</span>(<span class="p">item</span>: <span class="t">Any</span>) → <span class="r">list[Any]</span></div><div class="desc">Gives the deformer stacks which deform a mesh: its children with a <code>deformer_stack</code> trait. <span class="returns">Returns: The deformer stack items, in child order.</span></div></div>
+<!-- /members -->
+</div></section>
+<section class="api-class k-drawable" id="conversion"><header><h3>skinned_alive.viewport.conversion <span class="badge drawable">functions</span></h3><div class="path">skinned_alive/viewport/conversion.py</div><p>Turning Skinned Alive matrices into the layout pygfx wants.</p></header><div class="body">
+<!-- members:functions:skinned_alive.viewport.conversion:to_gfx_matrix,to_gfx_translation_matrix label=conversion. -->
+<div class="member" id="to_gfx_matrix"><span class="flags"></span><div class="sig"><span class="t">conversion.</span><span class="n">to_gfx_matrix</span>(<span class="p">matrix</span>: <span class="t">Matrix4 | Sequence[Sequence[float]]</span>) → <span class="r">ndarray</span></div><div class="desc">Converts a model matrix to a pygfx one. Both use column vectors with the translation in the last column, so this is only a change of type. <span class="returns">Returns: A 4x4 float32 numpy array.</span></div></div>
+<div class="member" id="to_gfx_translation_matrix"><span class="flags"></span><div class="sig"><span class="t">conversion.</span><span class="n">to_gfx_translation_matrix</span>(<span class="p">matrix</span>: <span class="t">Matrix4 | Sequence[Sequence[float]]</span>) → <span class="r">ndarray</span></div><div class="desc">Returns a pygfx matrix with only the translation of the given one, for things which should not be rotated or scaled, such as a joint marker or a label. <span class="returns">Returns: A 4x4 float32 numpy array holding only the translation.</span></div></div>
+<!-- /members -->
+</div></section>
+<section class="api-class k-drawable" id="resolve_drawables"><header><h3>skinned_alive.viewport.drawables <span class="badge drawable">functions</span></h3><div class="path">skinned_alive/viewport/drawables.py</div><p>How the viewport decides which drawables an item gets.</p></header><div class="body">
+<!-- members:functions:skinned_alive.viewport.drawables:resolve_drawables,dependency_depths label=drawables. -->
+<div class="member" id="resolve_drawables"><span class="flags"></span><div class="sig"><span class="t">drawables.</span><span class="n">resolve_drawables</span>(<span class="p">item</span>: <span class="t">Item</span>, <span class="p">viewport</span>: <span class="t">Any</span>) → <span class="r">list[type[Drawable]]</span></div><div class="desc">There can be multiple drawables for an item providing each drawable takes a different slot. However, when there are multiple drawables available which occupy the same slot then we need to determine which drawable takes precedence (i.e, what the DisplaySettings asks for, otherwise the highest priority). <span class="returns">Returns: The drawable classes, ordered so that every drawable comes after the drawables it requires.</span></div></div>
+<div class="member" id="dependency_depths"><span class="flags"></span><div class="sig"><span class="t">drawables.</span><span class="n">dependency_depths</span>(<span class="p">drawable_classes</span>: <span class="t">tuple[type[Drawable], ...]</span>) → <span class="r">dict[type[Drawable], int]</span></div><div class="desc">Works out how deep in the chain of required drawables each drawable is. A drawable which requires nothing is at depth 0, and anything else is one deeper than the deepest drawable it requires. <span class="returns">Returns: The depth of every drawable class which can ever be bound.</span></div></div>
+<!-- /members -->
+</div></section>
+
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

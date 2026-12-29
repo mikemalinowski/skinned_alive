@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mesh.weight_contours · Drawable plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-drawable">Drawable plugin</div>
+    <h1><code>mesh.weight_contours</code></h1>
+    <p class="lead">Shows the weights of the last selected bone as the lines of a map.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>mesh.weight_contours</code></dd></div><div><dt>Class</dt><dd><code>WeightContoursSurface</code></dd></div><div><dt>Slot</dt><dd><code>mesh.surface</code></dd></div><div><dt>Default</dt><dd><code>False</code></dd></div><div><dt>Needs</dt><dd><a class="tag drawable" href="mesh.html">mesh</a></dd></div></div>
+
+<h2 id="overview">Overview</h2>
+<p>It is <strong>Contours</strong> among the surface buttons over the viewport.</p>
+<p>There is a thin line for every step of the weight, a bold one at half, and a white one around everything the bone moves, which is any weight over 0.01. The mesh is tinted with the colour of the bone. Lines which are close together are a fast change, wobbly ones are rough painting, and a small island is stray weight.</p>
+<p>The thin lines fade out where they would be closer than a few pixels. How many steps there are is the <code>viewport.weights.steps</code> <a href="../../concepts/preferences.html#built-in">preference</a>, and how wide the lines are is <code>viewport.weights.line_width</code>. On a mesh with few vertices the lines have corners, as the weights between vertices are straight lines.</p>
+<p>The <a href="../tools/weight-brush.html">weight_brush</a> keeps to this surface if it is shown when painting weights.</p>
+
+<h2 id="example">Example</h2>
+<pre><code># viewport: a Viewport showing a skinned mesh
+viewport.display_settings.set(key="mesh.surface", value="mesh.weight_contours")</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-drawable">
+    <header>
+        <h3>WeightContoursSurface <span class="badge drawable">Drawable</span></h3>
+        <div class="path">skinned_alive/extensions/drawables/plugins/mesh_skin_value_surfaces.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/drawables.html#contract">Drawable</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:drawables:mesh.weight_contours -->
+<div class="member" id="WeightContoursSurface.create_material"><span class="flags"></span><div class="sig"><span class="n">create_material</span>() → <span class="r">Any</span></div><div class="desc">Makes the material to draw with. <span class="returns">Returns: A material of the <code>weight_shading</code> library.</span></div></div>
+<div class="member" id="WeightContoursSurface.update"><span class="flags"></span><div class="sig"><span class="n">update</span>() → <span class="r">None</span></div><div class="desc">Shows the weights of the bone.</div></div>
+<div class="member" id="WeightContoursSurface.shown_values"><span class="flags"></span><div class="sig"><span class="n">shown_values</span>(<span class="p">weights</span>: <span class="t">ndarray</span>) → <span class="r">ndarray</span></div><div class="desc">Gives what the style is given for each vertex, which is the weight itself. <span class="returns">Returns: A value for each.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="mesh-weight-bands.html">mesh.weight_bands</a> <a class="btn" href="mesh-bone-territories.html">mesh.bone_territories</a> <a class="btn" href="mesh-bone-share-dots.html">mesh.bone_share_dots</a> <a class="btn" href="mesh-bone-patterns.html">mesh.bone_patterns</a> <a class="btn" href="../../api/extensions.html#WeightShadingLibrary">weight_shading library</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

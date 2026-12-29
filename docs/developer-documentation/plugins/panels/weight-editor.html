@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>weight_editor · Panel plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow">Panel plugin</div>
+    <h1><code>weight_editor</code></h1>
+    <p class="lead">Shows the weights of the selected vertices as a table which can be edited, with a row per vertex and a column per bone.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>weight_editor</code></dd></div><div><dt>Class</dt><dd><code>WeightEditorPanel</code></dd></div><div><dt>Menu</dt><dd>Window &gt; Panels</dd></div><div><dt>Needs</dt><dd>the <code>skinning</code> library</dd></div><div><dt>Remembers</dt><dd>the operation and the buttons below the table</dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/panels/weight-editor.html">Weight Editor</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>The table is of the active layer of each skin. With no vertices selected it shows every vertex of every skin. A mesh with several skins has rows for each. Cells for bones which a skin does not use are blank.</p>
+<ul>
+    <li>Select cells, then drag the slider or click an amount. The buttons before it choose whether that adds, scales or sets. Dragging sideways in the table with the middle button adds.</li>
+    <li>Double-click a cell to type a value for every selected cell.</li>
+    <li>Each edit is one undo step. Escape during a middle drag puts the weights back.</li>
+</ul>
+<p>It floats when first opened, and docks at the bottom.</p>
+
+<h2 id="editing">What happens to the other bones</h2>
+<p>These are the <a href="../traits/skin.html#four-rules">Skin Trait's Four Rules</a>. The other bones of a vertex are rescaled so that it still adds up to one. On a layer whose total means something, such as a transparent one, they are only scaled down when it would go over one. Vertices which could not be given what was asked for are marked in red.</p>
+
+<h2 id="locks">Locks</h2>
+<table>
+<thead><tr><th>Lock</th><th>Where it is kept</th></tr></thead>
+<tbody>
+<tr><td>A column</td><td>The bone is locked on every skin in the scene, as from the <a href="bone-list.html">Bone List</a>. Can be undone.</td></tr>
+<tr><td>A row</td><td>The vertex is locked on its skin, as with the <a href="../tools/vertex-locks.html">vertex_locks</a> tool. Can be undone.</td></tr>
+<tr><td>A single weight, from the right-click menu</td><td>The cell is locked on its skin, so brushes leave it alone too. It is saved, and can be undone.</td></tr>
+</tbody>
+</table>
+<p>A bone locked on only some of the skins shown has the cells of those skins locked, but not its column.</p>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class">
+    <header>
+        <h3>WeightEditorPanel <span class="badge muted">Panel</span></h3>
+        <div class="path">skinned_alive/extensions/panels/plugins/weight_editor/panel.py</div>
+        <p>Everything a <a href="../../factories/panels.html#contract">Panel</a> has is available. The table itself is <code>WeightTableWidget</code> in <code>weight_table.py</code>, which knows nothing of skins and can be used elsewhere. <code>SkinWeightSource</code> in <code>weight_source.py</code> reads and writes the skins for it.</p>
+    </header>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/skin.html#editing">Editing and locks</a> <a class="btn" href="bone-list.html">bone_list panel</a> <a class="btn" href="../../factories/panels.html">Panels factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

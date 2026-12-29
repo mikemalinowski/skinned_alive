@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All factories · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow">Factories</div>
+    <h1>All factories</h1>
+    <p class="lead">The factories make up everything Skinned Alive can do. Each finds the classes based on one abstract type, in its own plugins folder and in every folder on <code>SKINNED_ALIVE_PLUGIN_PATHS</code>.</p>
+</div>
+
+<figure class="diagram">
+<svg viewBox="0 0 960 430" width="960">
+    <defs><marker id="fi1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <!-- centre: Scene -->
+    <rect x="380" y="170" width="200" height="90" rx="14" fill="rgba(203,213,225,0.06)" stroke="#cbd5e1" stroke-width="1.6"/>
+    <text x="480" y="205" fill="#f3f6fa" font-weight="700" font-size="16" text-anchor="middle">Scene · Item</text>
+    <text x="480" y="228" fill="#8b97a9" font-size="12" text-anchor="middle">the data</text>
+
+    <g font-size="12.5">
+        <a href="traits.html"><rect x="40" y="30" width="250" height="88" rx="12" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf" stroke-width="1.5"/>
+        <text x="58" y="58" fill="#5eead4" font-weight="700" font-size="14">Traits</text>
+        <text x="58" y="80" fill="#8b97a9">what an item is and holds</text>
+        <text x="58" y="100" fill="#5d6879" class="mono" font-size="11">ItemTrait · 13 built in</text></a>
+
+        <a href="skin-layers.html"><rect x="40" y="170" width="250" height="88" rx="12" fill="rgba(163,230,53,0.08)" stroke="#a3e635" stroke-width="1.5"/>
+        <text x="58" y="198" fill="#bef264" font-weight="700" font-size="14">Skin layers</text>
+        <text x="58" y="220" fill="#8b97a9">how weight layers blend</text>
+        <text x="58" y="240" fill="#5d6879" class="mono" font-size="11">SkinLayer · 2 built in</text></a>
+
+        <a href="translators.html"><rect x="40" y="310" width="250" height="88" rx="12" fill="rgba(96,165,250,0.08)" stroke="#60a5fa" stroke-width="1.5"/>
+        <text x="58" y="338" fill="#93c5fd" font-weight="700" font-size="14">Translators</text>
+        <text x="58" y="360" fill="#8b97a9">file formats in and out</text>
+        <text x="58" y="380" fill="#5d6879" class="mono" font-size="11">Translator · 2 built in</text></a>
+
+        <a href="drawables.html"><rect x="670" y="30" width="250" height="88" rx="12" fill="rgba(167,139,250,0.08)" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="688" y="58" fill="#c4b5fd" font-weight="700" font-size="14">Drawables</text>
+        <text x="688" y="80" fill="#8b97a9">how items look in a viewport</text>
+        <text x="688" y="100" fill="#5d6879" class="mono" font-size="11">Drawable · 22 built in</text></a>
+
+        <a href="selectors.html"><rect x="670" y="170" width="250" height="88" rx="12" fill="rgba(251,191,36,0.08)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="688" y="198" fill="#fcd34d" font-weight="700" font-size="14">Selection types</text>
+        <text x="688" y="220" fill="#8b97a9">what can be selected</text>
+        <text x="688" y="240" fill="#5d6879" class="mono" font-size="11">SelectionType · 4 built in</text></a>
+
+        <a href="tools.html"><rect x="670" y="310" width="250" height="88" rx="12" fill="rgba(244,114,182,0.08)" stroke="#f472b6" stroke-width="1.5"/>
+        <text x="688" y="338" fill="#f9a8d4" font-weight="700" font-size="14">Tools</text>
+        <text x="688" y="360" fill="#8b97a9">what the user can do</text>
+        <text x="688" y="380" fill="#5d6879" class="mono" font-size="11">Tool · 38 built in</text></a>
+    </g>
+    <g fill="none" stroke-width="1.6" marker-end="url(#fi1)">
+        <path d="M290 74 C340 74, 340 190, 378 190" stroke="#2dd4bf"/>
+        <path d="M290 214 C330 214, 230 214, 230 214" stroke="none"/>
+        <path d="M165 170 V120" stroke="#a3e635" stroke-dasharray="4 3"/>
+        <path d="M290 354 C340 354, 340 240, 378 240" stroke="#60a5fa"/>
+        <path d="M580 190 C630 190, 630 74, 668 74" stroke="#a78bfa"/>
+        <path d="M580 214 H668" stroke="#fbbf24"/>
+        <path d="M580 240 C630 240, 630 354, 668 354" stroke="#f472b6"/>
+    </g>
+    <text x="175" y="150" fill="#bef264" font-size="11">used by the skin trait</text>
+    <text x="480" y="300" fill="#8b97a9" font-size="12" text-anchor="middle">left: the data side · right: the interactive side</text>
+</svg>
+<figcaption>Click a factory to open its page. Arrows show which way the data goes: traits and translators fill the scene, the rest read it. <a href="panels.html">Panels</a>, which show the scene in docks, <a href="domains.html">domains</a>, which give tools and panels their colour, <a href="hud.html">hud elements</a>, <a href="../concepts/plugin-system.html#libraries">libraries</a>, which hold code the others share, <a href="../concepts/plugin-system.html#parameters">parameters</a> and <a href="../concepts/plugin-system.html#preference-widgets">preference widgets</a> are not shown.</figcaption>
+</figure>
+
+<h2 id="compare">At a glance</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Factory</th><th>Base class</th><th>Plugins folder</th><th>Same identifier twice</th><th>Get it with</th></tr></thead>
+<tbody>
+<tr><td><span class="badge trait">Traits</span></td><td><code>skinned_alive.ItemTrait</code></td><td><code>extensions/traits/plugins</code></td><td>not versioned</td><td><code>trait_factory()</code></td></tr>
+<tr><td><span class="badge layer">Skin layers</span></td><td><code>SkinLayer</code></td><td><code>extensions/traits/plugins/skin/layers</code></td><td>not versioned</td><td><code>skin_layer_factory()</code></td></tr>
+<tr><td><span class="badge drawable">Drawables</span></td><td><code>skinned_alive.Drawable</code></td><td><code>extensions/drawables/plugins</code></td><td>not versioned; slots compete by <code>priority</code></td><td><code>drawable_factory()</code></td></tr>
+<tr><td><span class="badge selector">Selection types</span></td><td><code>skinned_alive.SelectionType</code></td><td><code>extensions/selectors/plugins</code></td><td>highest <code>priority</code> wins</td><td><code>selection_type_factory()</code></td></tr>
+<tr><td><span class="badge tool">Tools</span></td><td><code>skinned_alive.Tool</code></td><td><code>extensions/tools/plugins</code></td><td>highest <code>priority</code> wins</td><td><code>tool_factory()</code></td></tr>
+<tr><td><span class="badge translator">Translators</span></td><td><code>skinned_alive.Translator</code></td><td><code>extensions/translators/plugins</code></td><td>not versioned; extensions checked by <code>priority</code></td><td><code>translator_factory()</code></td></tr>
+<tr><td><a href="panels.html">Panels</a></td><td><code>skinned_alive.Panel</code></td><td><code>extensions/panels/plugins</code></td><td>highest <code>priority</code> wins</td><td><code>panel_factory()</code></td></tr>
+<tr><td><a href="domains.html">Domains</a></td><td><code>skinned_alive.Domain</code></td><td><code>extensions/domains/plugins</code></td><td>highest <code>priority</code> wins</td><td><code>domain_factory()</code></td></tr>
+<tr><td><a href="hud.html">Hud elements</a></td><td><code>skinned_alive.HudElement</code></td><td><code>extensions/hud/plugins</code></td><td>highest <code>priority</code> wins</td><td><code>hud_element_factory()</code></td></tr>
+<tr><td><a href="../concepts/plugin-system.html#libraries">Libraries</a></td><td><code>skinned_alive.Library</code></td><td><code>extensions/libraries/plugins</code></td><td>highest <code>priority</code> wins</td><td><code>library_factory()</code>, or <code>skinned_alive.library("skinning")</code> for one library</td></tr>
+<tr><td><a href="../concepts/plugin-system.html#parameters">Parameters</a></td><td><code>skinned_alive.Parameter</code></td><td><code>extensions/parameters/plugins</code></td><td>not versioned</td><td><code>parameter_factory()</code></td></tr>
+<tr><td><a href="../concepts/plugin-system.html#preference-widgets">Preference widgets</a></td><td><code>skinned_alive.PreferenceWidget</code></td><td><code>extensions/preference_widgets/plugins</code></td><td>not versioned</td><td><code>skinned_alive.get_preference_widget("float")</code> for one widget</td></tr>
+</tbody></table></div>
+<p>Each <code>*_factory()</code> function lives in the <code>base</code> module beside its class (for skin layers, <code>traits/plugins/skin/layer_factory.py</code>) and returns the one shared factory. Creating it also declares the <a href="../concepts/preferences.html">preferences</a> of its plugins (all but skin layers, which declare none).</p>
+
+<h2 id="anatomy">What every plugin has</h2>
+<div class="grid c3">
+    <div class="card"><h3><code>identifier</code></h3><p>The name the factory knows it by: <code>"skin"</code>, <code>"mesh.shaded"</code>, <code>"native"</code>. Saved in files, set in display settings, typed in scripts.</p></div>
+    <div class="card"><h3><code>priority</code></h3><p>What it means depends on the factory: the order traits answer attribute lookups, which drawable wins a slot, or which of two same-named tools is used.</p></div>
+    <div class="card"><h3><code>preferences</code></h3><p>A list of <code>Preference</code>, declared when the factory is created. Skin layers do not have one.</p></div>
+</div>
+
+<h2 id="pick">Which factory do I need?</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>I want to…</th><th>Write a</th></tr></thead>
+<tbody>
+<tr><td>store new data on items (a muscle, a blendshape target, a pose space reader)</td><td><a href="traits.html"><span class="tag trait">trait</span></a></td></tr>
+<tr><td>deform meshes in a new way</td><td><a href="traits.html#writing-a-deformer"><span class="tag trait">trait</span> bound with <code>deformer</code></a></td></tr>
+<tr><td>blend corrective weights differently, such as additively</td><td><a href="skin-layers.html"><span class="tag layer">skin layer</span></a></td></tr>
+<tr><td>show something new in the viewport, or show something differently</td><td><a href="drawables.html"><span class="tag drawable">drawable</span></a></td></tr>
+<tr><td>let the user select a new kind of thing, such as faces or edges</td><td><a href="selectors.html"><span class="tag selector">selection type</span></a></td></tr>
+<tr><td>add a window which docks beside the viewport</td><td><a href="panels.html">panel</a></td></tr>
+<tr><td>add a control or a readout over the viewport</td><td><a href="hud.html">hud element</a></td></tr>
+<tr><td>explain a tool with text and a video, or replace what is there</td><td><a href="help.html">help page</a>, which needs no code</td></tr>
+<tr><td>add a brush, a gizmo, or a panel of operations</td><td><a href="tools.html"><span class="tag tool">tool</span></a></td></tr>
+<tr><td>read or write FBX, glTF, USD or a studio format</td><td><a href="translators.html"><span class="tag translator">translator</span></a></td></tr>
+<tr><td>add an area of work with a colour of its own, or change one's colour</td><td><a href="domains.html">domain</a></td></tr>
+<tr><td>let a trait hold a new type of value</td><td><a href="../concepts/plugin-system.html#parameters">parameter</a></td></tr>
+<tr><td>edit a preference in a new way</td><td><a href="../concepts/plugin-system.html#preference-widgets">preference widget</a></td></tr>
+<tr><td>share functions between several plugins</td><td><a href="../concepts/plugin-system.html#libraries">library</a></td></tr>
+<tr><td>replace a built-in selection type, tool or library for your studio</td><td>same identifier, higher <code>priority</code> — see <a href="../concepts/plugin-system.html">the plugin system</a></td></tr>
+</tbody></table></div>
+
+<div class="callout rule"><strong>Plugin rules</strong><p>Plugins import <code>skinned_alive</code> by its full name, and never import each other. Relative imports are only for files in the plugin's own folder. What the plugins of a feature share goes in a <a href="../concepts/plugin-system.html#libraries">library</a>. Files are found by the pattern <code>.*\.py$</code>.</p></div>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

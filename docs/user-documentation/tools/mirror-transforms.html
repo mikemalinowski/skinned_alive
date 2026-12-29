@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirror Transforms · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-transformation">Transformation tool</div>
+    <h1>Mirror Transforms</h1>
+    <p class="lead">Mirrors a pose across to the other side, or an item to its own mirror image.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Transformation domain (<kbd>4</kbd>), under Mirror</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The items to mirror</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>The active <a href="../panels/transform-layers.html">transform layer</a></span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/mirror_transforms/clip.webp" alt="Mirror Transforms" loading="lazy"></figure>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Mirror Across</td><td>Gives the other side the mirror image of the selected items. The other side is found by name, such as <strong>arm_l</strong> and <strong>arm_r</strong></td></tr>
+<tr><td>Mirror Self</td><td>Moves the selected items to their own mirror image</td></tr>
+<tr><td>Mirror Space</td><td><strong>Global</strong> mirrors across the middle of the world. <strong>Local</strong> mirrors relative to the parent of each item, for limbs whose parents are already mirrored</td></tr>
+<tr><td>Mirror Style</td><td>Which way the axes point on the other side</td></tr>
+<tr><td>Mirror Plane</td><td>The plane to mirror across. YZ to begin with</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Mirror Style</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Behaviour</td><td>The same rotation bends both sides alike. Use it for arms and legs</td></tr>
+<tr><td>Orientation</td><td>The axes keep pointing the same way in the world</td></tr>
+</tbody>
+</table></div>
+<div class="clips">
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/mirror_style/clip.webp" alt="Mirror Style" loading="lazy"><figcaption><strong>Mirror Style</strong>. Which way the axes point.</figcaption></figure>
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/mirror_transforms_space/clip.webp" alt="Mirror Space" loading="lazy"><figcaption><strong>Mirror Space</strong>. Where the mirror is.</figcaption></figure>
+</div>
+<p>If the other side is not found, add the endings which your bones use to the <strong>Left and Right</strong> <a href="../preferences.html#transforms">preference</a>.</p>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/mirror-weights.html">Mirror Weights</a> <a class="btn" href="../tools/duplicate-bones.html">Duplicate Bones</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

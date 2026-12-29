@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mesh.vertices · Drawable plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-drawable">Drawable plugin</div>
+    <h1><code>mesh.vertices</code></h1>
+    <p class="lead">Draws a point at every vertex, following the deformed shape. Points are pickable, and vertices in the <code>vertices</code> selection draw in the selected colour.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>mesh.vertices</code></dd></div><div><dt>Class</dt><dd><code>MeshVerticesDrawable</code></dd></div><div><dt>Slot</dt><dd>overlay (<code>None</code>)</dd></div><div><dt>Priority</dt><dd><code>0</code></dd></div><div><dt>Default</dt><dd><code>True</code></dd></div><div><dt>Needs</dt><dd><a class="tag drawable" href="../../plugins/drawables/mesh.html">mesh</a></dd></div></div>
+
+<figure class="diagram">
+<svg viewBox="0 0 700 228" width="700">
+    <text x="40" y="40" fill="#5d6879" font-size="11" letter-spacing="1.2">OVERLAY — DRAWN ALONGSIDE THE SLOT WINNERS</text>
+    <a href="mesh-vertices.html"><rect x="40" y="60" width="170" height="58" rx="10" fill="rgba(167,139,250,0.28)" stroke="#a78bfa" stroke-width="1.8" /><text x="54" y="84" fill="#fff" font-size="13" class="mono" font-weight="700">mesh.vertices</text><text x="54" y="104" fill="#8b97a9" font-size="11">priority 0 · default</text></a>
+    <text x="40" y="152" fill="#5d6879" font-size="11" letter-spacing="1.2">NEEDS</text><a href="mesh.html"><rect x="40" y="162" width="134" height="28" rx="14" fill="rgba(167,139,250,0.08)" stroke="#a78bfa"/><text x="107" y="181" fill="#a78bfa" font-size="12" text-anchor="middle" class="mono">drawable: mesh</text></a>
+    <text x="214.39999999999998" y="152" fill="#5d6879" font-size="11" letter-spacing="1.2">PREFERENCES</text><text x="214.39999999999998" y="176" fill="#fdba74" font-size="12" class="mono">viewport.vertices.colour = [0.04, 0.04, 0.05, 1]</text><text x="214.39999999999998" y="194" fill="#fdba74" font-size="12" class="mono">viewport.vertices.selected_colour = [1, 1, 1, 1]</text><text x="214.39999999999998" y="212" fill="#fdba74" font-size="12" class="mono">viewport.vertices.size = 3</text>
+</svg>
+<figcaption>Solid border: used by default. Dashed: only when the display settings name it. Click a box to open that drawable.</figcaption>
+</figure>
+
+
+<h2 id="overview">Overview</h2>
+<p>An overlay drawn by default on every mesh, in the POINTS render layer so the points sit over the surface. Each is a small black square, or a white one when it is selected. The <a href="../selectors/vertices.html">vertices selection type</a> reads picks on these points directly: the picked point's index is the vertex id.</p>
+<p>The <code>mesh.vertices.opacity</code> display setting fades them. The vertices button over the viewport changes both.</p>
+<p>Colours and point size follow <code>viewport.vertices.*</code>; the drawable listens for preference changes itself (<code>on_preference_changed</code>).</p>
+
+
+<h2 id="example">Example</h2>
+<pre><code># scene: two bones and a skinned mesh, viewport: a Viewport showing it
+viewport.display_settings.set(key=&quot;mesh.vertices&quot;, value=False)
+&quot;mesh.vertices&quot; in chosen(body)            # False
+viewport.display_settings.unset(key=&quot;mesh.vertices&quot;)
+scene.selection().select(&quot;vertices&quot;, {body: [2, 3]})   # these draw in the selected colour</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-drawable">
+    <header>
+        <h3>MeshVerticesDrawable <span class="badge drawable">Drawable</span></h3>
+        <div class="path">skinned_alive/extensions/drawables/plugins/mesh_vertices.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/drawables.html#contract">Drawable</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:drawables:mesh.vertices -->
+<div class="member" id="MeshVerticesDrawable.ui"><span class="flags"><span class="badge muted">classmethod</span></span><div class="sig"><span class="n">ui</span>(<span class="p">viewport</span>: <span class="t">Any</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the button which shows the vertices of meshes, and sets their opacity. <span class="returns">Returns: The button.</span></div></div>
+<div class="member" id="MeshVerticesDrawable.build"><span class="flags"></span><div class="sig"><span class="n">build</span>() → <span class="r">list[Any]</span></div><div class="desc">Creates the points, which hold a placeholder geometry until the first update. <span class="returns">Returns: The points world object.</span></div></div>
+<div class="member" id="MeshVerticesDrawable.connect"><span class="flags"></span><div class="sig"><span class="n">connect</span>() → <span class="r">None</span></div><div class="desc">Follows every update of the mesh, changes to the vertex preferences, the display settings and changes to the selection.</div></div>
+<div class="member" id="MeshVerticesDrawable.update"><span class="flags"></span><div class="sig"><span class="n">update</span>() → <span class="r">None</span></div><div class="desc">Moves the points to the deformed vertex positions of the mesh, and colours them by whether they are selected.</div></div>
+<div class="member" id="MeshVerticesDrawable.vertex_from_pick"><span class="flags"></span><div class="sig"><span class="n">vertex_from_pick</span>(<span class="p">pick_info</span>: <span class="t">dict</span>) → <span class="r">int | None</span></div><div class="desc">Gives the mesh vertex whose point was picked. <span class="returns">Returns: The vertex id, or <code>None</code> if the pick does not say which point it was.</span></div></div>
+<div class="member" id="MeshVerticesDrawable.on_preference_changed"><span class="flags"></span><div class="sig"><span class="n">on_preference_changed</span>(<span class="p">preference_id</span>: <span class="t">str</span>, <span class="p">*args</span>, <span class="p">**kwargs</span>) → <span class="r">None</span></div><div class="desc">Applies a change to the size of the points. The colours need nothing here: the watch marks this drawable dirty, and update() reads the colour preferences again.</div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../concepts/viewport.html">The viewport</a> <a class="btn" href="../../factories/drawables.html">Drawables factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

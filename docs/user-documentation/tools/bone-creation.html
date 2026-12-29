@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create Bone · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-creation">Creation tool</div>
+    <h1>Create Bone</h1>
+    <p class="lead">Adds a bone below the active item, and deletes a bone without losing its weight.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Creation domain (<kbd>5</kbd>), under Bone</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None for Create Bone to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The bone to put it below, or to delete</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/bone_creation/clip.webp" alt="Create Bone" loading="lazy"></figure>
+
+<h2 id="create-bone">Create Bone</h2>
+<p>Asks for a name, and adds a bone below the item you selected last. With vertices selected it goes in the middle of them, and otherwise at the joint of its parent.</p>
+
+<h2 id="delete-bone">Delete Bone</h2>
+<p>Deletes the bone you selected last. Its weight goes to the nearest bone above it, on every layer of every skin. The bones below it stay where they are, and go to its parent.</p>
+<p>It is refused when locks would stop the weight from moving.</p>
+<div class="callout warn"><strong>Not the same as Delete in the Explorer</strong><p>Deleting a bone in the <a href="../panels/explorer.html">Explorer</a> also deletes everything below it.</p></div>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/build-chain.html">Build Chain</a> <a class="btn" href="../tools/duplicate-bones.html">Duplicate Bones</a> <a class="btn" href="../tools/move-weights-to-bone.html">Move Weights To Bone</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

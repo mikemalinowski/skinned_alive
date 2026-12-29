@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>move · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>move</code></h1>
+    <p class="lead">Moves what is selected, by dragging handles in the viewport.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>move</code></dd></div><div><dt>Class</dt><dd><code>MoveTool</code></dd></div><div><dt>Label</dt><dd>Move</dd></div><div><dt>Shortcut</dt><dd><kbd>w</kbd></dd></div><div><dt>Domain</dt><dd><code>transformation</code></dd></div><div><dt>Source file</dt><dd><code>tools/plugins/transform/move.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/move.html">Move</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<table>
+<tr><th>Drag</th><th>What it does</th></tr>
+<tr><td>An arrow</td><td>Moves along one axis</td></tr>
+<tr><td>A square</td><td>Moves within the plane of two axes</td></tr>
+<tr><td>The disc in the middle</td><td>Moves across the screen</td></tr>
+</table>
+<ul>
+    <li>Hold <kbd>ctrl</kbd> to go in steps, along the axes of the handles. The step is the <code>tools.move.snap_step</code> <a href="../../concepts/preferences.html">preference</a>, 0.1 to begin with.</li>
+    <li>A drag is one undo step. <kbd>esc</kbd> gives it up, and stops the tool when nothing is being dragged.</li>
+    <li>It works on objects, or on vertices. Right-click the button to choose, and to choose the pivot.</li>
+    <li>A change goes onto the active <a href="../../concepts/transforms.html">transform layer</a>.</li>
+</ul>
+<p>The space, the pivot and child compensation are shared by Move, Rotate and Scale. See <a href="../../concepts/transforms.html#tools">the options of the tools</a>. A move is the same for every pivot, so Move takes no notice of it apart from where the handles are.</p>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App with a viewport, whose scene has a bone, arm
+app.selection().select("bones", arm)
+app.tool("move").start()
+app.tool("move").stop()</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>MoveTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/transform/move.py</div>
+        <p>Methods this plugin defines itself, from the source. What the three share is in <code>transform/base.py</code>, and everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:move -->
+<div class="member" id="MoveTool.drag_delta"><span class="flags"></span><div class="sig"><span class="n">drag_delta</span>(<span class="p">context</span>: <span class="t">DragContext</span>) → <span class="r">ndarray | None</span></div><div class="desc">Works out how far the pointer has moved the handle: along its axis, in its plane, or in the plane facing the camera. <span class="returns">Returns: The translation as a 4x4 matrix in the pivot&#x27;s space, or <code>None</code> when the pointer cannot be followed, such as along an axis pointing at the camera.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="MoveTool.running_changed"><span class="flags"><span class="badge runtime">Signal</span></span><div class="sig"><span class="n">running_changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="rotate.html">rotate</a> <a class="btn" href="scale.html">scale</a> <a class="btn" href="../../concepts/transforms.html">Transforms &amp; layers</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

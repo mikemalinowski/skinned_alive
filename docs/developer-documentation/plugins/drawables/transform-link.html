@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>transform_link · Drawable plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-drawable">Drawable plugin</div>
+    <h1><code>transform_link</code></h1>
+    <p class="lead">Draws a dashed line from each transform to its parent, so the hierarchy shows in the viewport. A bone below another bone is skipped, as the parent draws what is between them.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>transform_link</code></dd></div><div><dt>Class</dt><dd><code>TransformLinkDraw</code></dd></div><div><dt>Slot</dt><dd>overlay (<code>None</code>)</dd></div><div><dt>Priority</dt><dd><code>0</code></dd></div><div><dt>Default</dt><dd><code>True</code></dd></div><div><dt>Needs</dt><dd><a class="tag trait" href="../../plugins/traits/transform.html">transform</a></dd></div></div>
+
+<figure class="diagram">
+<svg viewBox="0 0 700 210" width="700">
+    <text x="40" y="40" fill="#5d6879" font-size="11" letter-spacing="1.2">OVERLAY — DRAWN ALONGSIDE THE SLOT WINNERS</text>
+    <a href="transform-link.html"><rect x="40" y="60" width="170" height="58" rx="10" fill="rgba(167,139,250,0.28)" stroke="#a78bfa" stroke-width="1.8" /><text x="54" y="84" fill="#fff" font-size="13" class="mono" font-weight="700">transform_link</text><text x="54" y="104" fill="#8b97a9" font-size="11">priority 0 · default</text></a>
+    <text x="40" y="152" fill="#5d6879" font-size="11" letter-spacing="1.2">NEEDS</text><a href="../traits/transform.html"><rect x="40" y="162" width="150" height="28" rx="14" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf"/><text x="115" y="181" fill="#2dd4bf" font-size="12" text-anchor="middle" class="mono">trait: transform</text></a>
+    
+</svg>
+<figcaption>Solid border: used by default. Dashed: only when the display settings name it. Click a box to open that drawable.</figcaption>
+</figure>
+
+
+<h2 id="overview">Overview</h2>
+<div class="callout tip"><strong>The example drawable</strong><p>This plugin's source is written as a template for new drawables, with a step-by-step module docstring: how to register, choose what it binds to, and fill in <code>build</code>, <code>connect</code> and <code>update</code>. Start there when writing your own.</p></div>
+<div class="grid c2">
+    <div class="card k-drawable"><h3>Binds when</h3><p>The item has a transform, it and its parent are not both bones, and (checked in <code>update</code>) has a parent with a transform which is not hidden.</p></div>
+    <div class="card k-drawable"><h3>Watches</h3><p>Its own <code>world_changed</code>, which covers the parent moving, and the parent's <code>visibility_changed</code>. The viewport connects it again when it is given a new parent.</p></div>
+</div>
+<p>The line colour is a class attribute, <code>colour = "#7a8a99"</code>, rather than a preference.</p>
+
+
+<h2 id="example">Example</h2>
+<pre><code># scene: two bones and a skinned mesh, viewport: a Viewport showing it
+&quot;transform_link&quot; in chosen(body)      # True: the mesh has a transform
+&quot;transform_link&quot; in chosen(root)      # False: the root bone has no parent
+viewport.display_settings.set(key=&quot;transform_link&quot;, value=False)    # hide the links</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-drawable">
+    <header>
+        <h3>TransformLinkDraw <span class="badge drawable">Drawable</span></h3>
+        <div class="path">skinned_alive/extensions/drawables/plugins/transform_link_draw.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/drawables.html#contract">Drawable</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:drawables:transform_link -->
+<div class="member" id="TransformLinkDraw.can_bind"><span class="flags"><span class="badge muted">classmethod</span></span><div class="sig"><span class="n">can_bind</span>(<span class="p">item</span>, <span class="p">viewport</span>)</div><div class="desc">Override this when traits alone do not decide it. Here, a bone already draws the links to its child bones, so those are left out. <span class="returns">Returns: <code>True</code> if the item has a transform, unless it is a bone with no parent or whose parent is a bone.</span></div></div>
+<div class="member" id="TransformLinkDraw.build"><span class="flags"></span><div class="sig"><span class="n">build</span>()</div><div class="desc">Create the pygfx objects and return them. The viewport adds them to its scene, and removes them again when this drawable is no longer used. <span class="returns">Returns: The line world object.</span></div></div>
+<div class="member" id="TransformLinkDraw.connect"><span class="flags"></span><div class="sig"><span class="n">connect</span>()</div><div class="desc">Say what should cause update() to be called. Each watch() marks this drawable as dirty when its signal fires, and the viewport calls update() once before the next frame however many times that was.</div></div>
+<div class="member" id="TransformLinkDraw.update"><span class="flags"></span><div class="sig"><span class="n">update</span>()</div><div class="desc">Bring the pygfx objects up to date with the item. Objects are added to the scene as they are, not parented to each other, so use world space.</div></div>
+<div class="member" id="TransformLinkDraw.destroy"><span class="flags"></span><div class="sig"><span class="n">destroy</span>()</div><div class="desc">Release anything which is not cleaned up for you. Watches and the objects returned by build() are already handled, so there is nothing to do here.</div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../concepts/viewport.html">The viewport</a> <a class="btn" href="../../factories/drawables.html">Drawables factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

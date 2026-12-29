@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bone Per Vertex Limit · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-skinning">Skinning tool</div>
+    <h1>Bone Per Vertex Limit</h1>
+    <p class="lead">Takes the smallest weights off vertices which have too many bones, and sets the limit which every weight tool keeps to.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Skinning domain (<kbd>3</kbd>), under Limit</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>Nothing, or the vertices to limit</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>The active <a href="../panels/skin-layers.html">skin layer</a> of each mesh</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/bone_limit/clip.webp" alt="Bone Per Vertex Limit" loading="lazy"></figure>
+<p>Most game engines allow a fixed number of bones on each vertex, often 4. The limit is 4 to begin with.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Apply Bone Per Vertex Limit</td><td>Applies the limit to the selected vertices, or to every visible skin when none are selected</td></tr>
+<tr><td>Bone Per Vertex Limit</td><td>How many bones can have weight on a vertex. Drag to change it. It is also in the <a href="../preferences.html#skin">preferences</a></td></tr>
+</tbody>
+</table></div>
+<p>A vertex over the limit loses its smallest weights, which are shared between the bones it keeps. Changing the number changes nothing by itself, until you press the button or next edit the vertex.</p>
+
+<h2 id="finding-them">Finding them</h2>
+<p><strong>Vertices over the bone limit</strong>, above the viewport, marks each one with a red square.</p>
+<figure class="shot"><img src="../../assets/images/over-limit.webp" alt="Red marks on the vertices which have too many bones" loading="lazy"><figcaption>Red marks on the vertices which have too many bones</figcaption></figure>
+<div class="callout rule"><strong>What can stay over the limit</strong><p>Locked weights are never taken off. Each layer is limited by itself, so a vertex can also be over once the layers are combined. The message says how many of each there are.</p></div>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/optimise-skin.html">Optimise Skin</a> <a class="btn" href="../tools/vertex-locks.html">Vertex Locks</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

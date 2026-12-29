@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>blendshape · Trait plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-trait">Trait plugin</div>
+    <h1><code>blendshape</code></h1>
+    <p class="lead">Moves the vertices of a mesh towards other shapes, such as a smile or a closed eye. Each shape is a target, with an amount which says how much of it is used.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>blendshape</code></dd></div><div><dt>Class</dt><dd><code>BlendshapeTrait</code></dd></div><div><dt>Requires</dt><dd><a class="tag trait" href="../../plugins/traits/deformer.html">deformer</a></dd></div><div><dt>Priority</dt><dd><code>0</code></dd></div><div><dt>Data version</dt><dd><code>1</code></dd></div></div>
+
+<figure class="diagram">
+<svg viewBox="0 0 740 180" width="740">
+    <text x="20" y="92" fill="#d9dfe8" font-size="13" class="mono">add_item("blendshape")</text>
+    <path d="M200 87 H240" stroke="#5d6879" stroke-width="1.6" marker-end="url(#ta)"/>
+    <defs><marker id="ta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <rect x="236" y="30" width="484" height="100" rx="14" fill="rgba(203,213,225,0.03)" stroke="#cbd5e1"/>
+    <text x="250" y="54" fill="#5d6879" font-size="11" letter-spacing="1.2">TRAITS BOUND, IN ORDER</text>
+    <g font-size="13" text-anchor="middle" class="mono"><rect x="250" y="70" width="68" height="34" rx="8" fill="#161b23" stroke="#3b4757"/><text x="284" y="92" fill="#8b97a9">default</text><rect x="328" y="70" width="127" height="34" rx="8" fill="#161b23" stroke="#3b4757"/><text x="391" y="92" fill="#8b97a9">hierarchical</text><rect x="465" y="70" width="93" height="34" rx="8" fill="#161b23" stroke="#3b4757"/><text x="511" y="92" fill="#8b97a9">deformer</text><rect x="568" y="70" width="120" height="34" rx="8" fill="rgba(45,212,191,0.3)" stroke="#2dd4bf" stroke-width="1.8"/><text x="628" y="92" fill="#fff">blendshape</text></g>
+</svg>
+<figcaption>Asking for <code>blendshape</code> binds <code>default</code>, <code>hierarchical</code>, <code>deformer</code>, <code>blendshape</code>.</figcaption>
+</figure>
+
+<h2 id="overview">Overview</h2>
+<p>A target keeps how far each vertex moves from the rest shape, and only for the vertices which do. The mesh is the rest shape plus the offsets of every target, each multiplied by its amount. The corner normals turn along with the surface, so hard edges and normals from a file are kept.</p>
+<ul>
+    <li><strong>Amounts</strong> go from 0, the rest shape, to 1, all of the target. They can go below 0 and above 1, which carries on in the same direction.</li>
+    <li><strong>In-betweens</strong> are shapes a target goes through on the way. Give one set of offsets for each of the <code>full_amounts</code>, which are the amounts where that shape is fully reached.</li>
+    <li><strong>Each amount is a parameter</strong>, from <code>amount_parameter()</code>, so something else can drive it. The <a href="../tools/live-stream.html">live stream</a> does. A saved scene has the amount you see, driven or not.</li>
+</ul>
+<div class="callout rule"><strong>Before the skin</strong><p>The offsets are relative to the rest shape. After a skin in the stack they do not turn with the bones, so the mesh looks wrong once it is posed. A new deformer goes to the end of the stack, so move the blendshape up when the mesh already has a skin.</p></div>
+<div class="callout rule"><strong>The vertices have to stay the same</strong><p>Targets go by the id of the vertex. When the faces of the mesh are replaced by others, the targets move the wrong vertices.</p></div>
+
+<h2 id="ui">In the interface</h2>
+<p><code>ui()</code> gives the targets as a widget, which the <a href="../panels/traits.html">Traits panel</a> shows.</p>
+<ul>
+    <li>Drag the number on a row to change its amount, which is one undo step. Double-click the number to go back to 0. It can not be dragged while something drives it.</li>
+    <li>+ lists the other meshes with the same number of vertices, and adds the shape of the one you choose as a target.</li>
+    <li>&minus; removes a target. Double-click a name to change it, and drag a row to move it.</li>
+    <li>There is a warning when the blendshape comes after a skin.</li>
+</ul>
+
+<h2 id="example">Example</h2>
+<pre><code>import skinned_alive
+
+scene = skinned_alive.Scene()
+face = scene.add_item(&quot;mesh&quot;); face.set_name(&quot;face&quot;)
+face.set_faces(vertex_positions=[[0, 0, 0], [1, 0, 0], [1, 1, 0]], faces=[[0, 1, 2]])
+
+stack = scene.add_item(&quot;deformer_stack&quot;)
+face.add_child(stack)
+shapes = scene.add_item(&quot;blendshape&quot;)
+stack.add_deformer(shapes)
+
+shapes.add_target(&quot;smile&quot;, [[0, 0, 0], [0, 0, 0], [0, 0, 1]])   # one offset per vertex
+shapes.set_target_amount(&quot;smile&quot;, 0.5)
+face.get_deformed_positions()[2]        # [1, 1, 0.5]
+
+skinned_alive.undo()                    # the amount is 0 again</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-trait">
+    <header>
+        <h3>BlendshapeTrait <span class="badge trait">ItemTrait</span></h3>
+        <div class="path">skinned_alive/extensions/traits/plugins/blendshape/blendshape.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/traits.html#contract">ItemTrait</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:traits:blendshape -->
+<div class="member" id="BlendshapeTrait.dependent_signals"><span class="flags"></span><div class="sig"><span class="n">dependent_signals</span>() → <span class="r">list</span></div><div class="desc">Returns the signals which mean the result has changed: those of the deformer, and changed, which is also emitted when an amount changes. <span class="returns">Returns: A list of signals.</span></div></div>
+<div class="member" id="BlendshapeTrait.evaluate"><span class="flags"></span><div class="sig"><span class="n">evaluate</span>(<span class="p">mesh_data</span>: <span class="t">MeshData</span>) → <span class="r">None</span></div><div class="desc">Moves the vertices by the amount of each target which is used, and turns their normals with the surface. A target may have vertices the mesh no longer has, which are left out.</div></div>
+<div class="member" id="BlendshapeTrait.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>() → <span class="r">ui.BlendshapeTargetsWidget</span></div><div class="desc">Gives the targets and their amounts as a widget. <span class="returns">Returns: A new BlendshapeTargetsWidget for this blendshape.</span></div></div>
+<div class="member" id="BlendshapeTrait.skins_evaluated_before"><span class="flags"></span><div class="sig"><span class="n">skins_evaluated_before</span>() → <span class="r">list[Item]</span></div><div class="desc">Finds the skins which come before this in its deformer stack, and so pose the mesh before the targets move it. <span class="returns">Returns: The skin items, which there should usually be none of.</span></div></div>
+<div class="member" id="BlendshapeTrait.targets"><span class="flags"></span><div class="sig"><span class="n">targets</span>() → <span class="r">list[str]</span></div><div class="desc">Returns the name of every target. <span class="returns">Returns: The names, in order. The order does not change the result.</span></div></div>
+<div class="member" id="BlendshapeTrait.has_target"><span class="flags"></span><div class="sig"><span class="n">has_target</span>(<span class="p">target_name</span>: <span class="t">str</span>) → <span class="r">bool</span></div><div class="desc">Returns whether there is a target with the given name. <span class="returns">Returns: <code>True</code> if there is.</span></div></div>
+<div class="member" id="BlendshapeTrait.add_target"><span class="flags"><span class="badge undo" title="One undo step">undo · Add blendshape target</span></span><div class="sig"><span class="n">add_target</span>(<span class="p">target_name</span>: <span class="t">str</span>, <span class="p">offsets</span>: <span class="t">ArrayLike</span>, <span class="p">full_amounts</span>: <span class="t">Sequence[float]</span> = <span class="d">(1.0,)</span>, <span class="p">vertices</span>: <span class="t">ArrayLike | None</span> = <span class="d">None</span>, <span class="p">amount</span>: <span class="t">float</span> = <span class="d">0.0</span>) → <span class="r">None</span></div><div class="desc">Adds a target after the others.</div></div>
+<div class="member" id="BlendshapeTrait.add_target_from_mesh"><span class="flags"><span class="badge undo" title="One undo step">undo · Add blendshape target</span></span><div class="sig"><span class="n">add_target_from_mesh</span>(<span class="p">mesh</span>: <span class="t">Item</span>, <span class="p">target_name</span>: <span class="t">str | None</span> = <span class="d">None</span>) → <span class="r">str</span></div><div class="desc">Adds a target with the shape another mesh has now. Where that mesh is in the scene makes no difference. The target keeps the shape, so the mesh can be changed or deleted afterwards. <span class="returns">Returns: The name of the target.</span></div></div>
+<div class="member" id="BlendshapeTrait.remove_target"><span class="flags"><span class="badge undo" title="One undo step">undo · Remove blendshape target</span></span><div class="sig"><span class="n">remove_target</span>(<span class="p">target_name</span>: <span class="t">str</span>) → <span class="r">None</span></div><div class="desc">Removes a target along with its shape.</div></div>
+<div class="member" id="BlendshapeTrait.rename_target"><span class="flags"><span class="badge undo" title="One undo step">undo · Rename blendshape target</span></span><div class="sig"><span class="n">rename_target</span>(<span class="p">target_name</span>: <span class="t">str</span>, <span class="p">new_name</span>: <span class="t">str</span>) → <span class="r">None</span></div><div class="desc">Renames a target. Its amount is found by the new name, and stays connected to its driver. <span class="returns">Returns: A pair of <code>None</code> for the caller and the target with its previous name as the undo data, or IgnoreUndo when the name is unchanged.</span></div></div>
+<div class="member" id="BlendshapeTrait.set_target_order"><span class="flags"><span class="badge undo" title="One undo step">undo · Set blendshape target order</span></span><div class="sig"><span class="n">set_target_order</span>(<span class="p">target_names</span>: <span class="t">Sequence[str]</span>) → <span class="r">None</span></div><div class="desc">Changes the order the targets are listed in, which does not change the result.</div></div>
+<div class="member" id="BlendshapeTrait.get_target_amount"><span class="flags"></span><div class="sig"><span class="n">get_target_amount</span>(<span class="p">target_name</span>: <span class="t">str</span>) → <span class="r">float</span></div><div class="desc">Returns how much of a target is used. <span class="returns">Returns: The amount, which comes from the driver if there is one.</span></div></div>
+<div class="member" id="BlendshapeTrait.set_target_amount"><span class="flags"><span class="badge undo" title="One undo step">undo · Set blendshape target amount</span></span><div class="sig"><span class="n">set_target_amount</span>(<span class="p">target_name</span>: <span class="t">str</span>, <span class="p">amount</span>: <span class="t">float</span>) → <span class="r">None</span></div><div class="desc">Sets how much of a target is used. A RuntimeError is raised if something drives the amount.</div></div>
+<div class="member" id="BlendshapeTrait.amount_parameter"><span class="flags"></span><div class="sig"><span class="n">amount_parameter</span>(<span class="p">target_name</span>: <span class="t">str</span>) → <span class="r">Any</span></div><div class="desc">Returns the parameter which holds the amount of a target, for driving it. It stays the same when the target is renamed. <span class="returns">Returns: The float parameter.</span></div></div>
+<div class="member" id="BlendshapeTrait.get_target_full_amounts"><span class="flags"></span><div class="sig"><span class="n">get_target_full_amounts</span>(<span class="p">target_name</span>: <span class="t">str</span>) → <span class="r">list[float]</span></div><div class="desc">Returns the amount at which each shape of a target is reached. One with no in-betweens usually has only 1. <span class="returns">Returns: The amounts, lowest first.</span></div></div>
+<div class="member" id="BlendshapeTrait.target_offsets_array"><span class="flags"></span><div class="sig"><span class="n">target_offsets_array</span>(<span class="p">target_name</span>: <span class="t">str</span>, <span class="p">vertex_count</span>: <span class="t">int</span>) → <span class="r">NDArray[float64]</span></div><div class="desc">Returns how far each shape of a target moves every vertex. <span class="returns">Returns: A new (shapes, vertices, 3) array, with the shapes in the order of <code>get_target_full_amounts</code>.</span></div></div>
+<div class="member" id="BlendshapeTrait.serialise"><span class="flags"></span><div class="sig"><span class="n">serialise</span>() → <span class="r">dict</span></div><div class="desc">Returns every target with its shapes and its amount. An amount which is driven is saved as it is seen, as what drives it is not saved here. <span class="returns">Returns: A dictionary which can be saved as JSON.</span></div></div>
+<div class="member" id="BlendshapeTrait.deserialise"><span class="flags"></span><div class="sig"><span class="n">deserialise</span>(<span class="p">data</span>: <span class="t">dict</span>) → <span class="r">list[str]</span></div><div class="desc">Rebuilds the targets. <span class="returns">Returns: An empty list, as nothing can be missing.</span></div></div>
+<div class="member-group">Signals</div>
+<div class="member" id="BlendshapeTrait.changed"><span class="flags"><span class="badge runtime">WeakSignal</span></span><div class="sig"><span class="n">changed</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../concepts/deformation.html#blendshapes">Meshes &amp; deformation</a> <a class="btn" href="deformer_stack.html">deformer_stack</a> <a class="btn" href="skin.html">skin</a> <a class="btn" href="../translators/fbx.html">fbx</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

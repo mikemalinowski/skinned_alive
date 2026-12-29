@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mesh.polygon_edges · Drawable plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-drawable">Drawable plugin</div>
+    <h1><code>mesh.polygon_edges</code></h1>
+    <p class="lead">Draws the polygon edges of a mesh as they were built, so a quad shows four edges rather than its two render triangles. Follows the deformed shape.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>mesh.polygon_edges</code></dd></div><div><dt>Class</dt><dd><code>PolygonEdgesDraw</code></dd></div><div><dt>Slot</dt><dd><code>mesh.edges</code></dd></div><div><dt>Priority</dt><dd><code>0</code></dd></div><div><dt>Default</dt><dd><code>False</code></dd></div><div><dt>Needs</dt><dd><a class="tag drawable" href="../../plugins/drawables/mesh.html">mesh</a></dd></div></div>
+
+<figure class="diagram">
+<svg viewBox="0 0 700 210" width="700">
+    <text x="40" y="40" fill="#5d6879" font-size="11" letter-spacing="1.2">SLOT "mesh.edges" — ONE WINNER</text>
+    <a href="mesh-polygon-edges.html"><rect x="40" y="60" width="191" height="58" rx="10" fill="rgba(167,139,250,0.28)" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="5 3"/><text x="54" y="84" fill="#fff" font-size="13" class="mono" font-weight="700">mesh.polygon_edges</text><text x="54" y="104" fill="#8b97a9" font-size="11">priority 0 · on request</text></a>
+    <text x="40" y="152" fill="#5d6879" font-size="11" letter-spacing="1.2">NEEDS</text><a href="mesh.html"><rect x="40" y="162" width="134" height="28" rx="14" fill="rgba(167,139,250,0.08)" stroke="#a78bfa"/><text x="107" y="181" fill="#a78bfa" font-size="12" text-anchor="middle" class="mono">drawable: mesh</text></a>
+    <text x="214.39999999999998" y="152" fill="#5d6879" font-size="11" letter-spacing="1.2">PREFERENCES</text><text x="214.39999999999998" y="176" fill="#fdba74" font-size="12" class="mono">viewport.edges.colour = [0.04, 0.04, 0.05, 1.0]</text><text x="214.39999999999998" y="194" fill="#fdba74" font-size="12" class="mono">viewport.edges.thickness = 1.0</text>
+</svg>
+<figcaption>Solid border: used by default. Dashed: only when the display settings name it. Click a box to open that drawable.</figcaption>
+</figure>
+
+
+<h2 id="overview">Overview</h2>
+<figure class="diagram">
+<svg viewBox="0 0 900 170" width="900">
+    <g fill="none" stroke-width="2">
+        <path d="M60 140 L220 140 L220 30 L60 30 Z" stroke="#a78bfa"/><path d="M220 140 L380 140 L380 30 L220 30" stroke="#a78bfa"/>
+        <path d="M500 140 L660 140 L660 30 L500 30 Z" stroke="#3b4757"/><path d="M500 140 L660 30" stroke="#3b4757" stroke-dasharray="4 3"/>
+        <path d="M660 140 L820 140 L820 30 L660 30" stroke="#3b4757"/><path d="M660 140 L820 30" stroke="#3b4757" stroke-dasharray="4 3"/>
+    </g>
+    <text x="220" y="164" fill="#c4b5fd" font-size="12" text-anchor="middle">polygon_edges: the quads you modelled</text>
+    <text x="660" y="164" fill="#8b97a9" font-size="12" text-anchor="middle">what the GPU draws: triangles</text>
+</svg>
+</figure>
+<p>Uses <code>polygon_edges</code> from <a href="../../api/lib.html#MeshData">skinned_alive.lib</a> on the deformed data, drawn in the EDGES render layer over whatever surface the mesh has, or on its own when the surface slot is empty. Colour and thickness come from <code>viewport.edges.*</code>.</p>
+
+
+<h2 id="example">Example</h2>
+<pre><code># scene: two bones and a skinned mesh, viewport: a Viewport showing it
+viewport.display_settings.set(key=&quot;mesh.edges&quot;, value=&quot;mesh.polygon_edges&quot;)               # every mesh
+viewport.display_settings.set(key=&quot;mesh.edges&quot;, value=None, item=body)                     # but not body
+&quot;mesh.polygon_edges&quot; in chosen(body)      # False: the per-item value wins</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-drawable">
+    <header>
+        <h3>PolygonEdgesDraw <span class="badge drawable">Drawable</span></h3>
+        <div class="path">skinned_alive/extensions/drawables/plugins/mesh_polygon_edges.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/drawables.html#contract">Drawable</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:drawables:mesh.polygon_edges -->
+<div class="member" id="PolygonEdgesDraw.ui"><span class="flags"><span class="badge muted">classmethod</span></span><div class="sig"><span class="n">ui</span>(<span class="p">viewport</span>: <span class="t">Any</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the button which shows the edges of meshes, and sets their opacity. <span class="returns">Returns: The button.</span></div></div>
+<div class="member" id="PolygonEdgesDraw.build"><span class="flags"></span><div class="sig"><span class="n">build</span>() → <span class="r">list[Any]</span></div><div class="desc">Creates the line, empty until the first update. <span class="returns">Returns: The line world object.</span></div></div>
+<div class="member" id="PolygonEdgesDraw.connect"><span class="flags"></span><div class="sig"><span class="n">connect</span>() → <span class="r">None</span></div><div class="desc">Follows every update of the mesh, the faces changing, the edge preferences and the display settings.</div></div>
+<div class="member" id="PolygonEdgesDraw.update"><span class="flags"></span><div class="sig"><span class="n">update</span>() → <span class="r">None</span></div><div class="desc">Moves the lines to the deformed positions of the mesh.</div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../concepts/viewport.html">The viewport</a> <a class="btn" href="../../factories/drawables.html">Drawables factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

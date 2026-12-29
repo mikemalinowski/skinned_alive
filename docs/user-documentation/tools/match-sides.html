@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match Sides · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-skinning">Skinning tool</div>
+    <h1>Match Sides</h1>
+    <p class="lead">Gives both sides of something thick the same weights, so that they move together.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Skinning domain (<kbd>3</kbd>), under Sides</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The vertices of both sides</span></dd></div><div><dt>Changes</dt><dd class="plain"><span>The active <a href="../panels/skin-layers.html">skin layer</a> of each mesh</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/match_sides/clip.webp" alt="Match Sides" loading="lazy"></figure>
+<p>Use it for a sleeve and its lining, a coat, an ear or a wing, where the inside comes through the outside when it bends.</p>
+<ol class="steps">
+    <li><span>Select the vertices of <strong>both sides</strong>. The rim between them can be selected too.</span></li>
+    <li><span>Choose the <strong>Match Direction</strong>.</span></li>
+    <li><span>Press <strong>Match Sides</strong>.</span></li>
+</ol>
+<p>The two sides do not need the same polygons. Each vertex takes what is at its place on the other side, and the rim takes what is at the closest edge.</p>
+
+<h2 id="options">Options</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Match Direction</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Average</td><td>Meets half way between the two</td></tr>
+<tr><td>Outer To Inner</td><td>Copies the outside onto the inside</td></tr>
+<tr><td>Inner To Outer</td><td>Copies the inside onto the outside</td></tr>
+</tbody>
+</table></div>
+<p>The outside is the side with the larger area. On a flat sheet the two can be the same size, so use Average there.</p>
+<p><strong>Thickness Depth</strong> is how far through to look for the other side, as a number of times the usual thickness. While you drag it, a line goes in from each selected polygon. Green lines reach the other side, and orange ones find nothing, which is right for the rim.</p>
+<div class="clips">
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/match_sides_direction/clip.webp" alt="Match Direction" loading="lazy"><figcaption><strong>Match Direction</strong>. Which side the weights come from.</figcaption></figure>
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/thickness_depth/clip.webp" alt="Thickness Depth" loading="lazy"><figcaption><strong>Thickness Depth</strong>. Raise it if parts of the sides are orange. Lower it if the rim turns green.</figcaption></figure>
+</div>
+<p>If the selection does not divide into two sides, nothing is changed and a message says why.</p>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/mid-surface.html">Mid Surface</a> <a class="btn" href="../tools/seam-copy.html">Copy Seam</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

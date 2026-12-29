@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help pages · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow">Factories</div>
+    <h1>Help pages</h1>
+    <p class="lead">Hold <kbd>shift</kbd> over a tool for a panel with a short video, what the tool does, and its keys. Each page is a folder with a text file and a video, and needs no code.</p>
+</div>
+
+<div class="facts">
+    <div><dt>Folder</dt><dd><code>extensions/help/plugins</code></dd></div>
+    <div><dt>A page</dt><dd>a folder with <code>help.md</code>, and a clip if there is one</dd></div>
+    <div><dt>Property</dt><dd><code>skinned_alive_tooltip</code></dd></div>
+    <div><dt>Studio pages</dt><dd>a folder called <code>help</code> in a plugin folder</dd></div>
+</div>
+
+<h2 id="page">A page</h2>
+<pre><code>extensions/help/plugins/
+    forward_flood/
+        help.md
+        clip.webp
+    forward_flood_axis/
+        help.md
+        clip.mp4
+    _template/          a folder which starts with _ is ignored
+        help.md</code></pre>
+<p>The pages are one flat list, and the name of the folder is the name of the page. Copy <code>_template</code> to start one.</p>
+<ul>
+    <li><strong>The text is Markdown.</strong> Bold text takes the colour of the domain. HTML is shown as text. An image beside <code>help.md</code> can be shown with <code>![What it is](image.png)</code>.</li>
+    <li><strong>A first line of <code># Heading</code></strong> is the title when the page is shown for a whole tool. A button shows its own name instead.</li>
+    <li><strong>Keep it short</strong>, as the panel does not scroll. The tests allow the built-in pages 120 words.</li>
+    <li><strong>Leave out keys and values.</strong> The panel adds the ones which are in use, so they are never out of date.</li>
+</ul>
+
+<h2 id="clips">Clips</h2>
+<p>A clip is <code>clip.mp4</code>, <code>clip.webp</code> or <code>clip.gif</code>. With more than one, they are tried in that order. MP4 needs QtMultimedia, which another application may not have, so give a WebP as well if the page is to be used inside one.</p>
+<ul>
+    <li>It is shown 416 by 234, which is 16:9. Record at 832 by 468 to look sharp on a high resolution screen. Any other shape is fitted inside.</li>
+    <li>It loops with no sound. Four to eight seconds is about right.</li>
+    <li>Keep it under 3 MB. The tests check this for the built-in clips, and that every built-in page has one.</li>
+</ul>
+<p>The built-in clips are drawn rather than recorded, by <code>scripts/help_clips</code>. They use the colours, icons, curves and falloffs of the application, so draw them again when one of those changes:</p>
+<pre><code>.\venv\Scripts\python.exe scripts\help_clips\make.py                 all of them
+.\venv\Scripts\python.exe scripts\help_clips\make.py flood_curve     only one</code></pre>
+<p>Those of the buttons over the viewport, in <code>viewport_scenes.py</code>, are filmed from a real viewport, so draw them again when a surface or a bone style changes.</p>
+<p>To add one, write a function with the <code>scene</code> decorator in one of the files whose names end in <code>_scenes.py</code>. It draws the picture for a time in seconds.</p>
+
+<h2 id="widget">Giving a widget a page</h2>
+<p>Set the property on any widget, usually in the <code>ui()</code> of a <a href="tools.html#ui">tool</a>. Set it on the container for the whole tool, and on any button which has a page of its own:</p>
+<pre><code>container.setProperty("skinned_alive_tooltip", "forward_flood")
+axis_button.setProperty("skinned_alive_tooltip", "forward_flood_axis")</code></pre>
+<p>A widget with no page, or whose page has not been written, shows that of the nearest widget around it which has one. These properties add to the panel, and all of them are optional:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Property</th><th>What it adds</th></tr></thead>
+<tbody>
+<tr><td><code>skinned_alive_shortcuts</code></td><td>A list of shortcut identifiers, whose keys and labels are shown. For a key which a tool handles itself while it runs, see <a href="../api/application.html#chosen-keys">keys the user has chosen</a>.</td></tr>
+<tr><td><code>skinned_alive_status</code></td><td>What the tool is set to now, such as "Copied: nothing".</td></tr>
+<tr><td><code>skinned_alive_value</code></td><td>The value beside the name. The library buttons set this.</td></tr>
+<tr><td><code>skinned_alive_hint</code></td><td>What the mouse does, such as "Drag to change". The library buttons set this.</td></tr>
+<tr><td><code>skinned_alive_goes_below</code></td><td>True to open the help of everything inside below it, rather than beside it. The bar over the viewport sets this.</td></tr>
+<tr><td><code>skinned_alive_icon</code></td><td>The path of an icon beside the name. The library buttons set this.</td></tr>
+</tbody></table></div>
+
+<h2 id="studio">Studio pages</h2>
+<p>Any folder called <code>help</code>, at any depth inside a folder of <code>SKINNED_ALIVE_PLUGIN_PATHS</code>, is a folder of pages. So a studio's help can sit beside its tools:</p>
+<pre><code>studio_plugins/
+    wing_builder.py
+    help/
+        wing_builder/       a new page
+            help.md
+            clip.webp
+        forward_flood/      replaces the built-in page
+            help.md</code></pre>
+<p>A page with the name of a built-in one replaces all of it, so copy the clip too if it should stay. If two studio folders have the same page, the folder listed first is used. Each replacement is logged.</p>
+
+<h2 id="checking">Checking a page</h2>
+<p>Hold <kbd>ctrl</kbd> as well as <kbd>shift</kbd> to see which page a widget asks for, the folder it came from, and its clip. That also looks for new folders, so a page can be added without a restart. An edit to a page which is already there shows the next time it opens.</p>
+<p>The panel closes when shift is let go of, or is used for something else, such as a click or another key. It does not open while something is being typed.</p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

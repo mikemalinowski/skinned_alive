@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing and starting · Skinned Alive</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-muted">Start here</div>
+    <h1>Installing and starting</h1>
+    <p class="lead">You need Windows and a 64-bit Python, from 3.11 to 3.15. Everything else is installed for you.</p>
+</div>
+
+<p>If you have no Python, install the newest of these from <a href="https://www.python.org/downloads/windows/">python.org</a>.</p>
+
+<h2 id="the-easy-way">The easy way</h2>
+<ol class="steps">
+    <li><span>Download the project. If it is a zip, extract all of it.</span></li>
+    <li><span>Double-click <strong><code>run_skinned_alive.bat</code></strong>.</span></li>
+</ol>
+<p>The first time, it finds the newest Python it can use and installs what the application needs inside the project folder. That takes a few minutes and needs the internet. After that, the same file just starts the application.</p>
+<div class="callout info"><strong>If Windows warns you</strong><p>Windows may warn about a file from the internet. Choose <em>More info</em>, then <em>Run anyway</em>.</p></div>
+
+<h2 id="by-hand">By hand</h2>
+<p>From the project folder, one after another:</p>
+<pre class="plain"><code>python -m venv venv</code></pre>
+<pre class="plain"><code>.\venv\Scripts\python.exe -m pip install -r requirements.txt</code></pre>
+<pre class="plain"><code>.\venv\Scripts\python.exe -m pip install -e .</code></pre>
+<p>Then start it:</p>
+<pre class="plain"><code>.\venv\Scripts\python.exe -m skinned_alive</code></pre>
+<div class="callout warn"><strong>Keep the -e</strong><p>FBX files only open when it is installed with <code>-e</code>, because the FBX modules stay in the project folder.</p></div>
+
+<h2 id="maya-and-blender">Maya and Blender</h2>
+<p>The plugins which join Skinned Alive to them are single files, and you only need them for the <a href="tools/live-stream.html">Live Stream</a>.</p>
+
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<p><strong>Open Log</strong>, in the menu at the top left, shows what the application was doing. If it does not start at all, the logs are in <code>%APPDATA%\pyscribble\logs</code>. Send the newest one with your report.</p>
+
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>

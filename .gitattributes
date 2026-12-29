@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Windows needs these line endings to run a batch file
+*.bat text eol=crlf

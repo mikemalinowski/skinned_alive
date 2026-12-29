@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>items · Selection type plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-selector">Selection type plugin</div>
+    <h1><code>items</code></h1>
+    <p class="lead">Selects any whole item, whatever it is. This is how an item which cannot be clicked in a viewport, such as a skin, is selected.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>items</code></dd></div><div><dt>Class</dt><dd><code>ItemSelection</code></dd></div><div><dt>Requires</dt><dd>nothing</dd></div><div><dt>Holds components</dt><dd><code>False</code></dd></div><div><dt>Priority</dt><dd><code>-1000</code></dd></div></div>
+
+
+
+
+<h2 id="overview">Overview</h2>
+<p>For panels which list or show items. No mouse button in the <a href="../tools/select.html">select tool</a> changes it. Use <a href="../../concepts/selection.html#last-item"><code>last_item()</code></a> to follow what was selected last in any type.</p>
+<p>It has the lowest priority, so any other plugin with the same identifier replaces it.</p>
+
+
+<h2 id="example">Example</h2>
+<pre><code>import skinned_alive
+
+scene = skinned_alive.Scene()
+hip = scene.add_item(&quot;bone&quot;); skin = scene.add_item(&quot;skin&quot;)
+sel = scene.selection()
+sel.select(&quot;items&quot;, [hip, skin])
+sel.items(&quot;items&quot;)                       # [hip, skin]
+sel.items(&quot;bones&quot;)                       # [], each type is separate
+sel.last_item()                          # skin</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-selector">
+    <header>
+        <h3>ItemSelection <span class="badge selector">SelectionType</span></h3>
+        <div class="path">skinned_alive/extensions/selectors/plugins/items.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/selectors.html#contract">SelectionType</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:selectors:items -->
+
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../concepts/selection.html">Selection</a> <a class="btn" href="../../factories/selectors.html">Selection types factory</a> <a class="btn" href="../tools/select.html">select tool</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transforms &amp; layers · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-trait">Concepts</div>
+    <h1>Transforms &amp; layers</h1>
+    <p class="lead">A transform is not one matrix but a stack of named layers. The base layer is the pose relative to the parent; every layer above is an offset from the one below it, with an alpha to fade it in and out.</p>
+</div>
+
+<h2 id="conventions">Conventions</h2>
+<div class="facts">
+    <div><dt>Matrices</dt><dd>4×4, row-major, m[row][col]</dd></div>
+    <div><dt>Vectors</dt><dd>column vectors</dd></div>
+    <div><dt>Translation</dt><dd>last column</dd></div>
+    <div><dt>Euler</dt><dd>degrees, XYZ order</dd></div>
+    <div><dt>R</dt><dd>Rz · Ry · Rx</dd></div>
+    <div><dt>Quaternion</dt><dd>[x, y, z, w]</dd></div>
+    <div><dt>Hierarchy</dt><dd>World = ParentWorld · Local</dd></div>
+    <div><dt>Mirroring</dt><dd>negative X scale</dd></div>
+</div>
+<p>Matrices, positions and rotations are the immutable value types from <a href="../api/lib.html"><code>skinned_alive.lib</code></a>: <code>Matrix4</code>, <code>Vector3</code> and <code>Quaternion</code>. Every method that takes one also takes a list or tuple.</p>
+
+<h2 id="stack">The layer stack</h2>
+<figure class="diagram">
+<svg viewBox="0 0 940 320" width="940">
+    <defs><marker id="t1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <!-- parent -->
+    <rect x="20" y="230" width="190" height="54" rx="10" fill="#161b23" stroke="#3b4757"/>
+    <text x="115" y="254" fill="#d9dfe8" font-size="13" text-anchor="middle" font-weight="700">ParentWorld</text>
+    <text x="115" y="272" fill="#8b97a9" font-size="11" text-anchor="middle">parent's world_matrix()</text>
+
+    <!-- layers -->
+    <g font-size="12.5">
+        <rect x="270" y="230" width="270" height="54" rx="10" fill="rgba(45,212,191,0.16)" stroke="#2dd4bf" stroke-width="1.5"/>
+        <text x="286" y="254" fill="#fff" font-weight="700" class="mono">base</text><text x="524" y="254" fill="#5eead4" text-anchor="end" font-size="11">always α = 1 · can't remove</text>
+        <text x="286" y="272" fill="#8b97a9" font-size="11">relative to the parent · what binding reads</text>
+
+        <rect x="270" y="160" width="270" height="54" rx="10" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf"/>
+        <text x="286" y="184" fill="#d9dfe8" font-weight="700" class="mono">animation</text><text x="524" y="184" fill="#5eead4" text-anchor="end" font-size="11" class="mono">α 1.0</text>
+        <text x="286" y="202" fill="#8b97a9" font-size="11">relative to the layer below</text>
+
+        <rect x="270" y="90" width="270" height="54" rx="10" fill="rgba(45,212,191,0.05)" stroke="#2dd4bf" stroke-dasharray="5 3"/>
+        <text x="286" y="114" fill="#d9dfe8" font-weight="700" class="mono">correction</text><text x="524" y="114" fill="#5eead4" text-anchor="end" font-size="11" class="mono">α 0.4</text>
+        <text x="286" y="132" fill="#8b97a9" font-size="11">faded toward identity by α</text>
+
+        <rect x="270" y="20" width="270" height="54" rx="10" fill="rgba(251,191,36,0.08)" stroke="#fbbf24"/>
+        <text x="286" y="44" fill="#fbbf24" font-weight="700" class="mono">active_layer()</text>
+        <text x="286" y="62" fill="#8b97a9" font-size="11">where set_position etc. write when no layer_name</text>
+    </g>
+    <path d="M405 74 V88" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#t1)"/>
+
+    <!-- formula -->
+    <rect x="600" y="90" width="320" height="194" rx="12" fill="rgba(203,213,225,0.04)" stroke="#cbd5e1"/>
+    <text x="616" y="116" fill="#f3f6fa" font-size="13" font-weight="700">local_matrix()</text>
+    <text x="616" y="140" fill="#d9dfe8" font-size="12" class="mono">base</text>
+    <text x="616" y="160" fill="#d9dfe8" font-size="12" class="mono">  · faded(animation, 1.0)</text>
+    <text x="616" y="180" fill="#d9dfe8" font-size="12" class="mono">  · faded(correction, 0.4)</text>
+    <text x="616" y="212" fill="#f3f6fa" font-size="13" font-weight="700">world_matrix()</text>
+    <text x="616" y="236" fill="#d9dfe8" font-size="12" class="mono">ParentWorld · local_matrix()</text>
+    <text x="616" y="266" fill="#8b97a9" font-size="11">layers at α 0 or identity are skipped</text>
+    <path d="M210 257 H268" stroke="#5d6879" stroke-width="1.6" marker-end="url(#t1)"/>
+    <path d="M540 190 H598" stroke="#5d6879" stroke-width="1.6" marker-end="url(#t1)"/>
+</svg>
+<figcaption><code>faded(m, α)</code> splits the matrix into position, rotation and scale, fades each toward identity (rotation takes the shortest way round), and builds it again.</figcaption>
+</figure>
+
+<h2 id="try-it">Try it: a layered arm</h2>
+<div class="widget k-trait" id="layer-demo">
+    <h4>Three bones, two layers</h4>
+    <div class="hint">The base layer is the rest pose. The animation layer adds a rotation to every bone; its alpha fades the whole layer. The dashed chain is <code>base_world_matrix()</code>, which is what the skin binds to.</div>
+    <div class="controls">
+        <label>base bend <input type="range" id="ld-base" min="-60" max="60" value="10"></label>
+        <label>animation rotate <input type="range" id="ld-anim" min="-90" max="90" value="35"></label>
+        <label>animation α <input type="range" id="ld-alpha" min="0" max="100" value="100"></label>
+        <span class="out" id="ld-out"></span>
+    </div>
+    <svg id="ld-svg" viewBox="0 0 900 300" width="100%"></svg>
+</div>
+
+<h2 id="api">Working with layers</h2>
+<pre><code>arm = scene.add_item("bone")
+
+arm.layers()                         # ['base']
+arm.add_layer("animation")           # undoable, identity until given a value
+arm.set_euler_rotation([0, 0, 35], layer_name="animation")
+arm.set_layer_alpha("animation", 0.5)
+
+arm.set_active_layer("animation")    # methods without layer_name now write here
+arm.set_position([0, 0.1, 0])        # → animation layer
+arm.set_active_layer(None)           # back to base
+
+arm.matrix("animation")              # one layer, without its alpha
+arm.local_matrix()                   # all layers combined
+arm.world_matrix()                   # cached until something above moves
+arm.base_world_matrix()              # base layers only, all the way up</code></pre>
+
+<div class="table-wrap"><table>
+    <thead><tr><th>Read</th><th>Write</th><th>Notes</th></tr></thead>
+    <tbody>
+        <tr><td><code>get_position(layer_name=None)</code></td><td><code>set_position(position, layer_name=None)</code></td><td><code>Vector3</code></td></tr>
+        <tr><td><code>get_euler_rotation(…)</code></td><td><code>set_euler_rotation(euler, …)</code></td><td>XYZ degrees</td></tr>
+        <tr><td><code>get_quaternion_rotation(…)</code></td><td><code>set_quaternion_rotation(q, …)</code></td><td>[x, y, z, w]</td></tr>
+        <tr><td><code>get_scale(…)</code></td><td><code>set_scale(scale, …)</code></td><td><code>Vector3</code></td></tr>
+        <tr><td><code>matrix(layer_name=None)</code></td><td><code>set_matrix(matrix, layer_name=None)</code></td><td><code>Matrix4</code>, 4×4 list or flat 16</td></tr>
+    </tbody>
+</table></div>
+
+<h2 id="world-cache">World matrices are cached</h2>
+<p><code>world_matrix()</code> is only worked out when something has changed since it was last asked for. A change calls <code>clear_world_matrix()</code>, which clears this item and everything below it, then emits <code>world_changed</code>. If an item is already clear, so is everything below it, so repeated changes stop early.</p>
+<div class="callout tip"><strong>Follow world positions with <code>world_changed</code></strong><p><code>changed</code> is only emitted on the item that moved. <code>world_changed</code> is emitted on every item whose world matrix went out of date, including children of a moved parent and items that were reparented.</p></div>
+
+<h2 id="transform-stack">Scene-wide layers: the transform stack</h2>
+<p>Adding a layer to every bone by hand is tedious and fragile. A <a href="../plugins/traits/transform_stack.html"><span class="tag trait">transform_stack</span></a> item holds the list of layers, their alphas and the active layer for a <strong>whole scene</strong>, and keeps every transform in step, including transforms added later.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 940 260" width="940">
+    <defs><marker id="t2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <rect x="20" y="70" width="230" height="130" rx="12" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf" stroke-width="1.5"/>
+    <text x="36" y="96" fill="#2dd4bf" font-weight="700" font-size="13.5" class="mono">transform_stack</text>
+    <text x="36" y="118" fill="#8b97a9" font-size="11.5">one per scene</text>
+    <g font-size="11.5" class="mono"><text x="36" y="144" fill="#d9dfe8">animation  α 1.0</text><text x="36" y="162" fill="#d9dfe8">correction α 0.4</text><text x="36" y="184" fill="#fbbf24">active: animation</text></g>
+
+    <g font-size="11.5" class="mono">
+        <g transform="translate(330,20)">
+            <rect width="180" height="100" rx="10" fill="#161b23" stroke="#3b4757"/>
+            <text x="12" y="22" fill="#f3f6fa" font-weight="700">spine</text>
+            <rect x="12" y="32" width="156" height="18" rx="4" fill="rgba(45,212,191,0.16)"/><text x="18" y="45" fill="#fff">base</text>
+            <rect x="12" y="54" width="156" height="18" rx="4" fill="rgba(45,212,191,0.08)"/><text x="18" y="67" fill="#5eead4">animation</text>
+            <rect x="12" y="76" width="156" height="18" rx="4" fill="rgba(45,212,191,0.08)"/><text x="18" y="89" fill="#5eead4">correction</text>
+        </g>
+        <g transform="translate(540,20)">
+            <rect width="180" height="122" rx="10" fill="#161b23" stroke="#3b4757"/>
+            <text x="12" y="22" fill="#f3f6fa" font-weight="700">arm_l</text>
+            <rect x="12" y="32" width="156" height="18" rx="4" fill="rgba(45,212,191,0.16)"/><text x="18" y="45" fill="#fff">base</text>
+            <rect x="12" y="54" width="156" height="18" rx="4" fill="rgba(45,212,191,0.08)"/><text x="18" y="67" fill="#5eead4">animation</text>
+            <rect x="12" y="76" width="156" height="18" rx="4" fill="rgba(45,212,191,0.08)"/><text x="18" y="89" fill="#5eead4">correction</text>
+            <rect x="12" y="98" width="156" height="18" rx="4" fill="rgba(251,146,60,0.12)" stroke="#fb923c" stroke-dasharray="3 2"/><text x="18" y="111" fill="#fdba74">own: twist_fix</text>
+        </g>
+        <g transform="translate(750,20)">
+            <rect width="170" height="100" rx="10" fill="#161b23" stroke="#3b4757" stroke-dasharray="4 3"/>
+            <text x="12" y="22" fill="#f3f6fa" font-weight="700">added later</text>
+            <rect x="12" y="32" width="146" height="18" rx="4" fill="rgba(45,212,191,0.16)"/><text x="18" y="45" fill="#fff">base</text>
+            <rect x="12" y="54" width="146" height="18" rx="4" fill="rgba(45,212,191,0.08)"/><text x="18" y="67" fill="#5eead4">animation</text>
+            <rect x="12" y="76" width="146" height="18" rx="4" fill="rgba(45,212,191,0.08)"/><text x="18" y="89" fill="#5eead4">correction</text>
+        </g>
+    </g>
+    <g stroke="#2dd4bf" stroke-width="1.5" fill="none" marker-end="url(#t2)">
+        <path d="M250 120 C290 120, 290 70, 328 70"/>
+        <path d="M250 130 C400 160, 480 120, 538 100"/>
+        <path d="M250 140 C450 230, 700 200, 800 122" stroke-dasharray="5 4"/>
+    </g>
+    <text x="560" y="230" fill="#8b97a9" font-size="11.5">synced as it arrives (item_added), not undoable on its own</text>
+    <text x="560" y="164" fill="#fdba74" font-size="11.5">a transform's own layers stay above the stack's</text>
+</svg>
+</figure>
+<pre><code>stack = scene.add_item("transform_stack")      # a second one raises ValueError
+stack.add_layer("animation")                    # every transform gets it
+stack.set_layer_alpha("animation", 0.5)         # on every transform
+stack.set_active_layer("animation")
+
+# -- Pose many bones on one layer by name; unknown names are returned
+missing = stack.set_transforms_on_layer(
+    "animation",
+    {"spine": spine_matrix, "arm_l": arm_matrix, "tail": tail_matrix},
+)
+# missing == ['tail']</code></pre>
+<p>The stack only knows which layers exist; the matrices belong to the transforms. Removing a stack layer removes it from every transform, and undo puts each transform's matrices back. A transform that leaves the scene keeps its layers.</p>
+
+<h2 id="starting-layers">What a scene starts with</h2>
+<p><code>App</code> gives every new scene a stack with one empty layer, <code>Offset</code>, which is active. The <a href="../plugins/panels/transform-layers.html">Transform Layers</a> panel shows it above <strong>Bind Transform</strong>, its name for <code>base</code>. Moving a bone therefore poses it, and the bind transform only changes once it is made active. A bare <code>Scene()</code>, or one passed to <code>App(scene=...)</code>, is left as it is.</p>
+<div class="callout info"><strong>In scripts</strong><p>Methods such as <code>set_position</code> use the active layer when no layer is given. To build a skeleton in the scene of an App, pass <code>layer_name="base"</code>.</p></div>
+<p>Tools which work in the bind pose mute the layers above it and put them back when they finish. With the <code>transforms</code> library: </p>
+<pre><code>bind_pose = skinned_alive.library("transforms").bind_pose(scene=scene)
+problem, muted = bind_pose.enter()
+...
+bind_pose.leave()                # what was changed in the meantime is left alone</code></pre>
+
+<h2 id="tools">Moving things: the options of the tools</h2>
+<p>In the Transformation domain the tools column starts with the numbers of what is selected. Below them Move, Rotate and Scale are in one border, and what they share is in another. The options are kept between sessions. To begin with child compensation is off, the space is Layer and the pivot is Individual Objects.</p>
+<table>
+<thead><tr><th>Button</th><th>Preference</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Child Compensation</td><td><code>tools.transform.child_compensation</code></td><td>What is directly below a moved item, and is not selected itself, stays where it is in the world. Its own active layer is changed for that, in the same undo step.</td></tr>
+<tr><td>World Space</td><td><code>tools.transform.space</code> = <code>world</code></td><td>The handles point along the axes of the world.</td></tr>
+<tr><td>Local Space</td><td><code>local</code></td><td>The handles point along the axes of the item itself.</td></tr>
+<tr><td>Parent Space</td><td><code>parent</code></td><td>The handles point along the axes of its parent, or of the mesh for a vertex.</td></tr>
+<tr><td>Layer Space</td><td><code>layer</code></td><td>The handles point along the axes of the transform layer below the active one. On the base layer, and for a vertex, it is the same as Parent Space.</td></tr>
+<tr><td>Center of Selection</td><td><code>tools.transform.pivot</code> = <code>center</code></td><td>Everything selected turns and scales around the middle of the selection.</td></tr>
+<tr><td>Individual Objects</td><td><code>individual</code></td><td>Each object turns and scales around its own transform, along its own axes in Local, Parent and Layer Space. One below another selected object is changed on top of what its parent does, so a chain of bones curls. The handles are on the last selected object which is not below another. A move is the same for either, and vertices use the middle.</td></tr>
+</tbody>
+</table>
+<p>With several items selected the axes are those of the last one, or of the first if the pivot is set to First. The pivots First and Last, and whether to work on objects or vertices, are in a right-click on any of the three. A layer has no shear, so a child below an uneven scale keeps its position but not always its exact shape.</p>
+<h3>The numbers</h3>
+<p>Drag a field sideways to change its number, or click it to type one. Enter keeps it, tab keeps it and goes on to the next field, and escape goes back, also during a drag. Each change is one undo step, and child compensation counts for it as it does for the handles.</p>
+<table>
+<thead><tr><th>Space</th><th>What the fields show</th></tr></thead>
+<tbody>
+<tr><td>World, Parent</td><td>The position, rotation and scale the item has in the world, or relative to its parent.</td></tr>
+<tr><td>Layer</td><td>The position, rotation and scale of the active layer, relative to the layer below. The layers above it and its alpha make no difference.</td></tr>
+<tr><td>Local</td><td>Offsets: 0 for the position and rotation, and 1 for the scale. A number moves the item along its own axes, turns it around them or multiplies its scale, and the field then goes back.</td></tr>
+</tbody>
+</table>
+<p>They are the final values, with every layer, and a change goes onto the active layer. With several items selected they are those of the item the axes come from, and the others change by the same amount. A scale is always along the axes of the item itself. Vertices have the position of the pivot, and their rotation and scale are offsets in every space. In code, the <code>Values</code> in <code>transform/values.py</code> give the numbers and the change which another number needs, and <code>begin_edit()</code> of a transform tool makes that change.</p>
+
+<h2 id="skinning">Layers and skinning</h2>
+<p>A skin binds against the <strong>base</strong> layer only (<code>base_world_matrix</code>). Any other layer moves bones away from the bind pose and therefore deforms the mesh, which is what makes layers useful for corrective poses and animation on top of a rig.</p>
+<p>Move, Rotate, Scale, Match, Aim and Mirror treat a move on <strong>Bind Transform</strong> as a change to the bind pose: the skins are bound again to match, in the same undo step, so no mesh changes its shape at rest. A mesh which is also posed on another layer keeps its rest shape, but bends around the new joint position. In a plugin, call <code>rest_shapes(scene)</code> of the <code>transforms</code> library before moving bones and <code>keep()</code> on the result afterwards. Setting a transform directly does not bind anything again.</p>
+
+<script>
+window.pageInit = function () {
+    const svg = document.getElementById("ld-svg");
+    const out = document.getElementById("ld-out");
+    const inputs = ["ld-base", "ld-anim", "ld-alpha"].map(id => document.getElementById(id));
+    const rad = d => d * Math.PI / 180;
+    const chain = (angles) => {
+        let x = 180, y = 250, a = -90;
+        const pts = [[x, y]];
+        angles.forEach(angle => {
+            a += angle;
+            x += 95 * Math.cos(rad(a));
+            y += 95 * Math.sin(rad(a));
+            pts.push([x, y]);
+        });
+        return pts;
+    };
+    const draw = () => {
+        const base = +inputs[0].value, anim = +inputs[1].value, alpha = +inputs[2].value / 100;
+        const restAngles = [0, base, base];
+        const finalAngles = restAngles.map(a => a + anim * alpha);
+        const rest = chain(restAngles), posed = chain(finalAngles);
+        const line = (pts, colour, dash, width) => `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-dasharray="${dash}" stroke-linecap="round"/>`;
+        let html = `<line x1="20" y1="260" x2="880" y2="260" stroke="#2a3240"/>`;
+        html += line(rest, "#5d6879", "6 5", 3);
+        html += line(posed, "#2dd4bf", "", 4);
+        posed.forEach((p, i) => { html += `<circle cx="${p[0]}" cy="${p[1]}" r="${i === 0 ? 9 : 7}" fill="#0d1015" stroke="#2dd4bf" stroke-width="2.5"/>`; });
+        rest.forEach((p, i) => { if (i) html += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#5d6879"/>`; });
+        // -- the stack beside it
+        const rows = [["base", `rotate ${base}° (bones 2, 3)`, 1, "#2dd4bf"], ["animation", `rotate ${anim}°`, alpha, "#5eead4"]];
+        rows.reverse().forEach((r, i) => {
+            const y = 60 + i * 70;
+            html += `<rect x="520" y="${y}" width="340" height="54" rx="9" fill="rgba(45,212,191,${0.05 + 0.15 * r[2]})" stroke="${r[3]}" stroke-dasharray="${r[2] < 1 ? "5 3" : ""}"/>`;
+            html += `<text x="536" y="${y + 23}" fill="#f3f6fa" font-size="13" font-weight="700" font-family="monospace">${r[0]}</text>`;
+            html += `<text x="844" y="${y + 23}" fill="#5eead4" font-size="12" text-anchor="end" font-family="monospace">α ${r[2].toFixed(2)}</text>`;
+            html += `<text x="536" y="${y + 42}" fill="#8b97a9" font-size="12">${r[1]}</text>`;
+        });
+        html += `<text x="520" y="230" fill="#8b97a9" font-size="12">— — base_world_matrix (bind pose)</text>`;
+        html += `<text x="520" y="250" fill="#2dd4bf" font-size="12">——— world_matrix (what deforms the mesh)</text>`;
+        svg.innerHTML = html;
+        out.textContent = `effective animation rotation per bone: ${(anim * alpha).toFixed(1)}°`;
+    };
+    inputs.forEach(input => input.addEventListener("input", draw));
+    draw();
+};
+</script>
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mid Surface · Skinned Alive</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-creation">Creation tool</div>
+    <h1>Mid Surface</h1>
+    <p class="lead">Makes a mesh with no thickness half way through one which has some. Skin that, then give the weights back to both sides.</p>
+</div>
+
+<div class="facts"><div><dt>Where</dt><dd class="plain"><span>Creation domain (<kbd>5</kbd>), under Mid Surface</span></dd></div><div><dt>Shortcut</dt><dd class="plain"><span>None to begin with. <a href="../shortcuts.html#change">Give it one</a></span></dd></div><div><dt>Select first</dt><dd class="plain"><span>The vertices of both sides</span></dd></div><div><dt>Undo</dt><dd class="plain"><span>One step</span></dd></div></div>
+
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/mid_surface/clip.webp" alt="Mid Surface" loading="lazy"></figure>
+<ol class="steps">
+    <li><span>Select the vertices of both sides of the mesh, such as all of a coat.</span></li>
+    <li><span>Press <strong>Create Mid Surface</strong>. The original is hidden, and the new mesh starts with the average weights of the two sides.</span></li>
+    <li><span>Skin the mid surface as you would any mesh.</span></li>
+    <li><span>Press <strong>Copy Back</strong>. Both sides and the rim get its weights, on the active layer of the original.</span></li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Create Mid Surface</td><td>Makes one for each mesh with selected vertices</td></tr>
+<tr><td>Copy Back</td><td>Gives the weights back. Nothing needs selecting if there is only one mid surface</td></tr>
+<tr><td>Swap</td><td>Shows the original in its place, or the mid surface again</td></tr>
+<tr><td>Mid Surface Topology</td><td>Which side the polygons are taken from. <strong>Outer Side</strong> is the one with the larger area, and <strong>Inner Side</strong> suits a lining with simpler polygons</td></tr>
+<tr><td>Thickness Depth</td><td>How far through to look for the other side. Drag it to see what it finds</td></tr>
+</tbody>
+</table></div>
+<div class="clips">
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/mid_surface_topology/clip.webp" alt="Mid Surface Topology" loading="lazy"><figcaption><strong>Mid Surface Topology</strong>. Which side the polygons come from.</figcaption></figure>
+<figure class="clip"><img src="../../../skinned_alive/extensions/help/plugins/thickness_depth/clip.webp" alt="Thickness Depth" loading="lazy"><figcaption><strong>Thickness Depth</strong>. Green lines reach the other side. Orange ones find nothing.</figcaption></figure>
+</div>
+<p>It remembers what it was made from when you save a <code>.sa</code> file. It has no textures.</p>
+<div class="callout warn"><strong>If you change either mesh</strong><p>When vertices are added or removed, the two no longer fit. Make the mid surface again.</p></div>
+<h2 id="related">Related</h2>
+<p><a class="btn" href="../tools/match-sides.html">Match Sides</a> <a class="btn" href="../tools/duplicate-mesh.html">Duplicate Mesh</a></p>
+
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

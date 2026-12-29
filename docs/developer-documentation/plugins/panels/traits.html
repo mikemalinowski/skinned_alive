@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>traits · Panel plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow">Panel plugin</div>
+    <h1><code>traits</code></h1>
+    <p class="lead">Shows the traits of the item which was selected last, each with its own widget.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>traits</code></dd></div><div><dt>Class</dt><dd><code>TraitsPanel</code></dd></div><div><dt>Menu</dt><dd>Window &gt; Panels</dd></div><div><dt>Copies</dt><dd>as many as you like</dd></div><div><dt>Remembers</dt><dd>the trait shown</dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/panels/traits.html">Traits</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>There is a tab down the left, with the name of the trait, for each trait which implements <code>ui()</code>, and the page is the widget it returns. Every item has at least that of <a href="../traits/default.html"><code>default</code></a>, with its name and visibility, which comes last. <code>skin</code>, <code>blendshape</code> and <code>deformer_stack</code> have one too.</p>
+<ul>
+    <li>The tab you choose stays chosen for the next item which has that trait.</li>
+    <li>The lock in the title bar keeps the panel on its item, whatever is selected. If that item is deleted the panel says so, and follows the selection again.</li>
+    <li>Each click on the menu entry opens another copy. Lock one to compare two items.</li>
+</ul>
+<p>A page is made when its tab is first shown. A trait whose <code>ui()</code> fails is logged.</p>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class">
+    <header>
+        <h3>TraitsPanel <span class="badge muted">Panel</span></h3>
+        <div class="path">skinned_alive/extensions/panels/plugins/traits.py</div>
+        <p>Everything a <a href="../../factories/panels.html#contract">Panel</a> has is available.</p>
+    </header>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="explorer.html">explorer panel</a> <a class="btn" href="skin-layers.html">skin_layers panel</a> <a class="btn" href="../../factories/traits.html">Traits factory</a> <a class="btn" href="../../factories/panels.html">Panels factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

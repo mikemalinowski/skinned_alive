@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>shortcuts · Panel plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow">Panel plugin</div>
+    <h1><code>shortcuts</code></h1>
+    <p class="lead">Lists what every key does, and lets the user choose others.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>shortcuts</code></dd></div><div><dt>Class</dt><dd><code>ShortcutsPanel</code></dd></div><div><dt>Menu</dt><dd>Edit &gt; Shortcuts</dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/shortcuts.html">Shortcuts</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<ul>
+    <li>Click a key and press another to replace it, or use the plus button to add one. Escape gives up. The first key is the one shown on buttons and in menus.</li>
+    <li>The cross takes a key away, and an action can have none. The arrow goes back to its default keys, and Reset All does that for everything, after asking.</li>
+    <li>Many tools list actions with no key to begin with, such as Copy Weights and Forward Flood, so that you can give them one.</li>
+    <li>A key which something else has is only moved once you agree. The other action keeps its other keys.</li>
+    <li>The keys of a tool are used before all others while it runs, so one key can do both. The panel says so, but allows it.</li>
+    <li>Search for words in what an action does, the tool it belongs to, or its keys.</li>
+    <li>Dimmed rows can not be changed: escape, the number keys of the domains, and what is held during a drag. A number on its own can not be used for anything else. Keys which work inside a panel, such as delete in the Explorer, are not listed.</li>
+</ul>
+<p>Changes work at once and are remembered. See <a href="../../api/application.html#chosen-keys">keys the user has chosen</a> for how they are stored and how a tool adds its own.</p>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class">
+    <header>
+        <h3>ShortcutsPanel <span class="badge muted">Panel</span></h3>
+        <div class="path">skinned_alive/extensions/panels/plugins/shortcuts.py</div>
+        <p>Everything a <a href="../../factories/panels.html#contract">Panel</a> has is available.</p>
+    </header>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../../api/application.html">Application</a> <a class="btn" href="../../factories/panels.html">Panels factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

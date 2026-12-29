@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tube_skin · Tool plugin · Skinned Alive</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<main class="content">
+
+<div class="page-head">
+    <div class="eyebrow c-tool">Tool plugin</div>
+    <h1><code>tube_skin</code></h1>
+    <p class="lead">Gives the ring round a limb at each selected vertex the weights of that vertex.</p>
+</div>
+
+<div class="facts"><div><dt>Identifier</dt><dd><code>tube_skin</code></dd></div><div><dt>Class</dt><dd><code>TubeSkinTool</code></dd></div><div><dt>Label</dt><dd>Tube Skin</dd></div><div><dt>Reads</dt><dd>the <code>vertices</code> selection</dd></div><div><dt>Source file</dt><dd><code>tools/plugins/tube_skin.py</code></dd></div></div>
+
+<p class="c-muted">How to use it is in the User Documentation, under <a href="../../../user-documentation/tools/tube-skin.html">Tube Skin</a>.</p>
+
+<h2 id="overview">Overview</h2>
+<p>Weight one line of vertices along a limb, select it, and every ring follows. It is one undo step.</p>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Tube Skin</td><td>Fills the ring at each selected vertex</td></tr>
+</table>
+
+<h2 id="example">Example</h2>
+<pre><code># app: an App whose scene has a skinned mesh, body, and some bones
+app.selection().select("vertices", {body: [4, 12, 20]})
+app.tool("tube_skin").fill_rings()</code></pre>
+
+<h2 id="reference">Reference</h2>
+<div class="api-class k-tool">
+    <header>
+        <h3>TubeSkinTool <span class="badge tool">Tool</span></h3>
+        <div class="path">skinned_alive/extensions/tools/plugins/tube_skin.py</div>
+        <p>Methods this plugin defines itself, from the source. Everything a <a href="../../factories/tools.html#contract">Tool</a> has is available too.</p>
+    </header>
+    <div class="body">
+<!-- members:plugin:tools:tube_skin -->
+<div class="member" id="TubeSkinTool.__init__"><span class="flags"></span><div class="sig"><span class="n">__init__</span>(<span class="p">application</span>: <span class="t">Any</span>)</div><div class="desc">Registers what the user can choose keys for.</div></div>
+<div class="member" id="TubeSkinTool.fill_rings"><span class="flags"></span><div class="sig"><span class="n">fill_rings</span>(<span class="p">*args</span>) → <span class="r">None</span></div><div class="desc">Gives the ring through each selected vertex the weights of that vertex, with every layer combined.</div></div>
+<div class="member" id="TubeSkinTool.ui"><span class="flags"></span><div class="sig"><span class="n">ui</span>(<span class="p">domain</span>: <span class="t">type[Domain] | None</span> = <span class="d">None</span>) → <span class="r">QtWidgets.QWidget</span></div><div class="desc">Builds the widget for this tool. <span class="returns">Returns: The widget.</span></div></div>
+<!-- /members -->
+    </div>
+</div>
+
+<h2 id="see-also">See also</h2>
+<p><a class="btn" href="../traits/skin.html#editing">Editing and locks</a> <a class="btn" href="../../factories/tools.html">Tools factory</a></p>
+
+</main>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>
