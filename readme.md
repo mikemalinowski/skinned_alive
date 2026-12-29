@@ -54,9 +54,13 @@ from [python.org](https://www.python.org/downloads/windows/).
 1. Download the project. If it is a zip, extract all of it.
 2. Double-click **`run_skinned_alive.bat`**.
 
-The first time, it finds the newest Python it can use and installs everything the application needs, inside the
-project folder. That takes a few minutes and needs the internet. After that, the same file just starts the
-application. Windows may warn you about a file from the internet: choose *More info*, then *Run anyway*.
+> [!IMPORTANT]
+>The first time, it finds the newest Python it can use and installs everything the application 
+>needs, inside the
+>project folder. That takes a few minutes and needs the internet. After that, the same file just 
+>starts the
+>application. Windows may warn you about a file from the internet: choose *More info*, then *Run > anyway*.
+
 
 ### By hand
 
