@@ -6,6 +6,8 @@
 > Things will change, and some of them will break. Keep a copy of your original files, save often, and
 > check the weights in your own application before relying on them. File formats, preferences and the
 > Python API may still change between versions.
+> 
+> Bug reports, contributions and testers are always welcome. As of right now this has only been tested on Windows and the primary DCC Connection testing has been done through Maya 2026.
 
 Skinned Alive is a standalone application for skinning 3D geometry. Open an FBX, paint and edit its
 weights, pose it to see how it deforms, and send the result back. It can also follow a skeleton live
